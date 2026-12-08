@@ -11,6 +11,10 @@ import server
 
 def test_index_and_bootstrap():
     client = TestClient(server.app)
+    health = client.get("/api/health")
+    assert health.status_code == 200
+    assert health.json()["status"] == "ok"
+
     idx = client.get("/")
     assert idx.status_code == 200
     assert "ReachBridge" in idx.text
@@ -20,6 +24,25 @@ def test_index_and_bootstrap():
     data = boot.json()
     assert len(data["presets"]) == 3
     assert isinstance(data["available_providers"], list)
+    assert "demo_thread_id" in data
+
+
+def test_seed_demo_snapshot_empty_db(tmp_path):
+    from pathlib import Path
+    from src.db import ReachBridgeDB
+
+    snap_file = Path(__file__).resolve().parent.parent / "data" / "demo_snapshot.json"
+    if not snap_file.exists():
+        return
+    seeded_db = ReachBridgeDB(tmp_path / "seeded_test.db")
+    assert seeded_db.list_runs() == []
+    tid = server._seed_demo_snapshot(seeded_db, snap_file)
+    assert tid == "thread_calcom_demo_v1"
+    runs = seeded_db.list_runs()
+    assert len(runs) == 1
+    assert runs[0]["status"] == "awaiting_human"
+    cands = seeded_db.list_candidates_for_run(runs[0]["run_id"])
+    assert len(cands) > 0
 
 
 @respx.mock

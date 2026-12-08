@@ -121,6 +121,32 @@ export default function App() {
         setTesters(boot.tester_logs || []);
         const names = Object.keys(boot.presets || {});
         if (names.length) applyPreset(names[0], boot.presets[names[0]]);
+
+        if (boot.demo_thread_id) {
+          fetch(`/api/threads/${boot.demo_thread_id}`)
+            .then((r) => (r.ok ? r.json() : null))
+            .then((data: RunDataPayload | null) => {
+              if (!data || !data.state?.candidates?.length) return;
+              setRunData(data);
+              setRunId(data.run_id);
+              setThreadId(data.thread_id);
+              if (data.state.startup_profile) {
+                const matchedKey =
+                  names.find((k) => boot.presets[k]?.name === data.state.startup_profile?.name) || names[0] || "loaded";
+                applyPreset(matchedKey, data.state.startup_profile);
+              }
+              const loadedStatus = data.state.status || (data.run_meta as { status?: string })?.status || "awaiting_human";
+              setStatus(loadedStatus);
+              setStage(loadedStatus === "completed" ? "checkpoint" : "critic");
+              const firstViable = data.state.candidates.find((c) => !c.status.startsWith("killed"));
+              setSelectedCand(firstViable || data.state.candidates[0] || null);
+              if (data.override_logs) setOverrideLogs(data.override_logs);
+              setMissionMsg(
+                `Pre-loaded Verified Snapshot (${data.run_id}) — inspect evidence & Decision Gate, or click Run Verification Scan for a fresh live crawl.`
+              );
+            })
+            .catch(() => undefined);
+        }
       })
       .catch((err) => setRunError(`Bootstrap API failed: ${(err as Error).message}`));
     return () => sseRef.current?.close();

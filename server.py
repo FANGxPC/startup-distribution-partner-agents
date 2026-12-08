@@ -32,10 +32,9 @@ from src.tools.profile_extractor import extract_startup_from_url
 
 load_dotenv()
 
-WEB_DIR = Path(__file__).resolve().parent / "web"
 FRONTEND_DIST = Path(__file__).resolve().parent / "frontend" / "dist"
+DEMO_SNAPSHOT_PATH = Path(__file__).resolve().parent / "data" / "demo_snapshot.json"
 app = FastAPI(title="ReachBridge API", version="2.1.0")
-app.mount("/static", StaticFiles(directory=str(WEB_DIR)), name="static")
 if (FRONTEND_DIST / "assets").exists():
     app.mount("/assets", StaticFiles(directory=str(FRONTEND_DIST / "assets")), name="assets")
 
@@ -188,12 +187,59 @@ def _load_thread_payload(thread_id: str, run_id: str, router: FreeLLMRouter) -> 
     }
 
 
+def _seed_demo_snapshot(target_db: ReachBridgeDB, snapshot_path: Path = DEMO_SNAPSHOT_PATH) -> Optional[str]:
+    """Hydrate one verified real-feed Cal.com snapshot into an empty SQLite DB on cold start."""
+    if target_db.list_runs(limit=1) or not snapshot_path.exists():
+        return None
+    try:
+        payload = json.loads(snapshot_path.read_text(encoding="utf-8"))
+        run_id = str(payload["run_id"])
+        thread_id = str(payload["thread_id"])
+        state_vals = dict(payload["state"])
+        profile = StartupProfile.model_validate(state_vals["startup_profile"])
+        target_db.save_run_start(run_id, thread_id, profile)
+        target_db.update_run_status(
+            run_id,
+            status="awaiting_human",
+            agent_duration_secs=float(payload.get("agent_duration_secs", 0.0)),
+            manual_baseline_mins=float(payload.get("manual_baseline_mins", 390.0)),
+        )
+        cands = [PartnerCandidate.model_validate(c) for c in state_vals.get("candidates", [])]
+        if cands:
+            target_db.save_candidates(run_id, cands)
+        for d in state_vals.get("debate_history", []):
+            target_db.save_debate(run_id, CritiqueResult.model_validate(d))
+
+        router = _make_router(ProviderCredentials(use_local_ollama=False, allow_zero_key_fallback=True))
+        graph = build_reachbridge_graph(target_db, router)
+        cfg = {"configurable": {"thread_id": thread_id}}
+        graph.update_state(cfg, state_vals, as_node="critic")
+        for _ in graph.stream(None, cfg):
+            pass
+        return thread_id
+    except Exception:
+        return None
+
+
+_seed_demo_snapshot(db)
+
+
+@app.get("/api/health")
+def healthcheck() -> Dict[str, Any]:
+    return {
+        "status": "ok",
+        "version": app.version,
+        "frontend_built": (FRONTEND_DIST / "index.html").exists(),
+        "demo_snapshot_available": DEMO_SNAPSHOT_PATH.exists(),
+    }
+
+
 @app.get("/")
 def serve_index() -> FileResponse:
     dist_idx = FRONTEND_DIST / "index.html"
     if dist_idx.exists():
         return FileResponse(str(dist_idx))
-    return FileResponse(str(WEB_DIR / "index.html"))
+    raise HTTPException(status_code=503, detail="Frontend bundle not built. Run 'npm run build' inside frontend/.")
 
 
 @app.get("/api/bootstrap")
@@ -202,13 +248,19 @@ def bootstrap() -> Dict[str, Any]:
     router = _make_router(creds)
     avail = router.available_providers()
     ollama_models = list_ollama_models(creds.ollama_url)
+    runs = db.list_runs(limit=20)
+    demo_thread_id = next(
+        (str(r["thread_id"]) for r in runs if str(r.get("run_id", "")).startswith("run_calcom_demo")),
+        str(runs[0]["thread_id"]) if runs else "",
+    )
     return {
         "presets": QUICK_FILL_INPUTS,
         "parameter_docs": PARAMETER_DOCS,
         "default_parameters": RunParameters().model_dump(),
         "available_providers": avail,
         "ollama_models": ollama_models,
-        "past_runs": db.list_runs(limit=20),
+        "past_runs": runs,
+        "demo_thread_id": demo_thread_id,
         "outcomes": db.list_outcomes(),
         "override_logs": db.list_override_logs(limit=50),
         "tester_logs": db.list_tester_logs(),

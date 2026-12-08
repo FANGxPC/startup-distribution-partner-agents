@@ -37,6 +37,7 @@ class ReachBridgeState(TypedDict):
     parameters: Dict[str, Any]
     margin_limits: Dict[str, Any]
     started_perf: float
+    elapsed_secs: float
     raw_candidates: List[Dict[str, Any]]
     candidates: List[Dict[str, Any]]
     analyzed_ids: List[str]
@@ -256,11 +257,15 @@ def build_reachbridge_graph(
     def human_checkpoint_node(state: ReachBridgeState) -> Dict[str, Any]:
         emit("checkpoint", "Paused at Durable Human Judgment Gate — awaiting founder trade-offs & approval.")
         params = RunParameters.model_validate(state.get("parameters") or {})
-        elapsed_so_far = max(1.0, time.perf_counter() - float(state.get("started_perf", time.perf_counter())))
+        preset_elapsed = float(state.get("elapsed_secs") or 0.0)
+        elapsed_so_far = preset_elapsed if preset_elapsed > 0 else round(
+            max(1.0, time.perf_counter() - float(state.get("started_perf", time.perf_counter()))),
+            1,
+        )
         db.update_run_status(
             state["run_id"],
             "awaiting_human",
-            agent_duration_secs=round(elapsed_so_far, 1),
+            agent_duration_secs=elapsed_so_far,
             manual_baseline_mins=float(params.manual_baseline_mins or 0.0),
         )
 
@@ -277,6 +282,7 @@ def build_reachbridge_graph(
         decisions_raw = interrupt(payload)
         return {
             "human_decisions": decisions_raw if isinstance(decisions_raw, list) else [],
+            "elapsed_secs": elapsed_so_far,
             "status": "human_decided",
         }
 
@@ -330,9 +336,21 @@ def build_reachbridge_graph(
 
         db.save_candidates(run_id, candidates)
         db.save_human_decisions(run_id, decisions)
-        elapsed_total = max(1.0, time.perf_counter() - float(state.get("started_perf", time.perf_counter())))
+        stored_elapsed = next(
+            (float(r.get("agent_duration_secs") or 0.0) for r in db.list_runs(limit=30) if r["run_id"] == run_id),
+            0.0,
+        )
+        elapsed_total = stored_elapsed if stored_elapsed > 0 else float(state.get("elapsed_secs") or 0.0)
+        if elapsed_total <= 0:
+            raw_delta = time.perf_counter() - float(state.get("started_perf", time.perf_counter()))
+            elapsed_total = round(max(1.0, raw_delta), 1)
         params = RunParameters.model_validate(state.get("parameters") or {})
-        db.update_run_status(run_id, "completed", agent_duration_secs=round(elapsed_total, 1), manual_baseline_mins=float(params.manual_baseline_mins or 0.0))
+        db.update_run_status(
+            run_id,
+            "completed",
+            agent_duration_secs=round(elapsed_total, 1),
+            manual_baseline_mins=float(params.manual_baseline_mins or 0.0),
+        )
 
         return {
             "candidates": [c.model_dump() for c in candidates],
@@ -379,6 +397,7 @@ def initial_graph_state(
         "parameters": p.model_dump(),
         "margin_limits": limits.model_dump(),
         "started_perf": time.perf_counter(),
+        "elapsed_secs": 0.0,
         "raw_candidates": [],
         "candidates": [],
         "analyzed_ids": [],

@@ -2,6 +2,18 @@ export type ChannelType = "podcast" | "newsletter";
 
 export type WorkspaceId = "discovery" | "checkpoint" | "kits" | "breakeven" | "audit";
 
+export type GraphFilter = "viable" | "all" | "green" | "amber" | "red";
+
+export type DrawerKind = "settings" | "guardrails" | "trace";
+
+export interface DrawerState {
+  title: string;
+  kind: DrawerKind;
+  nodeId?: string;
+}
+
+export type ReachOverrides = Record<string, number | null>;
+
 export interface ProviderCredentials {
   groq: string;
   gemini: string;
@@ -151,6 +163,27 @@ export interface HumanDecision {
   prediction_notes?: string;
 }
 
+export interface UsageModelStats {
+  calls: number;
+  prompt_tokens: number;
+  completion_tokens: number;
+  cached_calls: number;
+}
+
+export interface UsageLogRow {
+  id?: number;
+  run_id?: string;
+  provider: string;
+  model: string;
+  node_name: string;
+  prompt_tokens: number;
+  completion_tokens: number;
+  cached: number | boolean;
+  failover_from?: string;
+  latency_ms: number;
+  created_at?: string;
+}
+
 export interface UsageSummary {
   total_calls: number;
   live_calls: number;
@@ -160,6 +193,8 @@ export interface UsageSummary {
   total_tokens: number;
   estimated_cost_usd: number;
   failovers: string[];
+  by_model?: Record<string, UsageModelStats>;
+  logs?: UsageLogRow[];
 }
 
 export interface SensitivityRow {
@@ -205,9 +240,18 @@ export interface RunDataPayload {
   thread_id: string;
   state: {
     startup_profile?: StartupProfile;
-    margin_limits?: { max_safe_cpa_eur: number; max_safe_rev_share_pct: number };
+    parameters?: RunParameters;
+    margin_limits?: {
+      max_safe_cpa_eur: number;
+      max_safe_rev_share_pct: number;
+      risk_buffer?: number;
+      max_rev_share_cap_pct?: number;
+      margin_rev_share_fraction?: number;
+    };
     candidates?: PartnerCandidate[];
     proposals?: Record<string, DealProposal>;
+    critiques?: Record<string, CritiqueHistoryItem>;
+    strategist_meta?: Record<string, { provider: string; model_label: string }>;
     debate_history?: CritiqueHistoryItem[];
     revision_count?: number;
     stripped_quotes_count?: number;
@@ -216,7 +260,11 @@ export interface RunDataPayload {
     status?: string;
   };
   usage?: UsageSummary;
-  run_meta?: { agent_duration_secs?: number; manual_baseline_mins?: number };
+  run_meta?: {
+    agent_duration_secs?: number;
+    manual_baseline_mins?: number;
+    status?: string;
+  };
   competitor_matrix?: Record<string, Record<string, number>>;
   override_logs?: Array<Record<string, unknown>>;
 }

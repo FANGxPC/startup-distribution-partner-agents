@@ -91,7 +91,7 @@ Agents automate high-friction discovery and adversarial verification; the **foun
 ## Time-Saved & Outside-Tester Log
 
 - **Manual Baseline Default:** `390` minutes (`6.5 hours`) across hunting candidate podcasts/newsletters, checking dead links/dates, reading episodes for competitor mentions, computing sponsorship margin limits, and writing bespoke outreach kits (`PARAMETER_DOCS["manual_baseline_mins"]`).
-- **Measured Snapshot Runtime:** `376.2s` (~6.3 min) end-to-end automated crawl + red-team pipeline on local `ollama:gemma4:e2b` (`~15–45s` on Groq/Gemini free cloud tiers or Zero-Key Extractive Mode).
+- **Measured Snapshot Runtime:** `41.5s` end-to-end crawl + deterministic verification + kit drafting (`data/demo_snapshot.json`, Zero-Key Extractive NLP Mode); `537.64s` total across all 3 live presets on local `ollama:gemma4:e2b` in [`benchmark/results_table.md`](benchmark/results_table.md).
 - **Team Roster (HETIC 2–4 Members Required):**
   - `[TODO: Member 1 Name — Role]`
   - `[TODO: Member 2 Name — Role]`

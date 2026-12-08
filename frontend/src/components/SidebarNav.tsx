@@ -5,11 +5,13 @@ import {
   Compass,
   KeyRound,
   Mail,
+  PauseCircle,
+  ShieldCheck,
   UserCheck,
 } from "lucide-react";
 import type { UsageSummary, WorkspaceId } from "../types";
 
-interface SidebarNavProps {
+export interface SidebarNavProps {
   workspace: WorkspaceId;
   setWorkspace: (w: WorkspaceId) => void;
   status: string;
@@ -25,6 +27,7 @@ interface SidebarNavProps {
   setSelectedRunThread: (t: string) => void;
   onLoadThread: () => void;
   onOpenSettings: () => void;
+  zeroKeyActive?: boolean;
 }
 
 export const SidebarNav: React.FC<SidebarNavProps> = ({
@@ -43,38 +46,46 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
   setSelectedRunThread,
   onLoadThread,
   onOpenSettings,
+  zeroKeyActive,
 }) => {
+  const isZeroKey = zeroKeyActive ?? availableProviders.length === 0;
+  const awaitingHuman = status === "awaiting_human";
+
   const navGroups: Array<{
     heading: string;
     items: Array<{
       id: WorkspaceId;
+      step: string;
       label: string;
       subtitle: string;
       Icon: React.ElementType;
       badge?: number;
-      pulse?: boolean;
+      paused?: boolean;
     }>;
   }> = [
     {
-      heading: "Verification Pipeline",
+      heading: "Sequential Pipeline",
       items: [
         {
           id: "discovery",
-          label: "Discovery & Graph",
+          step: "01",
+          label: "Discovery",
           subtitle: "Live RSS & claim audit",
           Icon: Compass,
           badge: activeCandidatesCount || undefined,
         },
         {
           id: "checkpoint",
+          step: "02",
           label: "Decision Gate",
-          subtitle: "Briefs & sign-off",
+          subtitle: awaitingHuman ? "Awaiting founder sign-off" : "Briefs & sign-off",
           Icon: UserCheck,
           badge: proposalsCount || undefined,
-          pulse: status === "awaiting_human",
+          paused: awaitingHuman,
         },
         {
           id: "kits",
+          step: "03",
           label: "Outreach Kits",
           subtitle: "Copy, UTM & exports",
           Icon: Mail,
@@ -83,18 +94,20 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
       ],
     },
     {
-      heading: "Economics & Calibration",
+      heading: "Analytical Tools",
       items: [
         {
           id: "breakeven",
+          step: "04",
           label: "Break-Even Desk",
-          subtitle: "ROI & sensitivity",
+          subtitle: "Unit economics & frontier",
           Icon: Calculator,
         },
         {
           id: "audit",
+          step: "05",
           label: "Audit & Outcomes",
-          subtitle: "Calibration & traces",
+          subtitle: "HTTP ledger & calibration",
           Icon: ClipboardList,
           badge: auditCount || undefined,
         },
@@ -104,11 +117,11 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
 
   return (
     <aside className="lg:w-[272px] shrink-0 bg-[#0C2422] text-[#F8F5EE] border-b lg:border-b-0 lg:border-r border-[#173A37] flex flex-col justify-between p-4 lg:sticky lg:top-0 lg:h-screen shadow-xl">
-      <div className="space-y-5">
+      <div className="space-y-4">
         {/* Brand Lockup */}
         <div className="flex items-center justify-between gap-2 px-1.5 pt-0.5">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#DF4E31] to-[#B83218] text-white flex items-center justify-center shadow-lg shadow-[#D9482B]/25">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#DF4E31] to-[#B83218] text-white flex items-center justify-center shadow-lg shadow-[#D9482B]/25">
               <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.1">
                 <circle cx="5.5" cy="12" r="2.4" />
                 <circle cx="18.5" cy="6.5" r="2.4" />
@@ -126,18 +139,18 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
 
           <button
             onClick={onOpenSettings}
-            className="lg:hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#143633] border border-[#24534F] text-[11px] font-semibold text-[#F8F5EE]"
+            className="lg:hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#143633] border border-[#24534F] text-[11px] font-semibold text-[#F8F5EE] cursor-pointer"
             title="Free provider configuration"
           >
             <KeyRound className="w-3.5 h-3.5 text-[#E29D38]" />
-            Keys
+            Providers
           </button>
         </div>
 
-        {/* Grouped Navigation (Desktop rail / Mobile clean wrap strip) */}
+        {/* Grouped Navigation (Mobile pill wrap / Desktop grouped vertical rail) */}
         <div className="lg:space-y-4">
           <nav className="flex flex-wrap lg:hidden items-center gap-1.5">
-            {navGroups.flatMap((g) => g.items).map(({ id, label, Icon, badge, pulse }) => {
+            {navGroups.flatMap((g) => g.items).map(({ id, step, label, Icon, badge, paused }) => {
               const active = workspace === id;
               return (
                 <button
@@ -149,9 +162,14 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
                       : "bg-[#081917] border-[#183E3A] text-[#B4D0CD]"
                   }`}
                 >
+                  <span className="font-mono text-[10px] text-[#7AA39E]">{step}</span>
                   <Icon className={`w-3.5 h-3.5 ${active ? "text-[#E29D38]" : "text-[#7AA39E]"}`} />
                   <span>{label}</span>
-                  {pulse && <span className="w-1.5 h-1.5 rounded-full bg-[#E29D38] animate-ping" />}
+                  {paused && (
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#C47D18] text-[#0C2422] font-mono text-[9px] font-extrabold uppercase">
+                      Paused
+                    </span>
+                  )}
                   {badge !== undefined && badge > 0 && (
                     <span className="px-1.5 py-0.2 rounded bg-[#E29D38] text-[#0C2422] font-mono text-[10px] font-bold">
                       {badge}
@@ -168,40 +186,70 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
                 {group.heading}
               </div>
               <nav className="grid grid-cols-1 gap-1">
-                {group.items.map(({ id, label, subtitle, Icon, badge, pulse }) => {
+                {group.items.map(({ id, step, label, subtitle, Icon, badge, paused }) => {
                   const active = workspace === id;
                   return (
                     <button
                       key={id}
                       onClick={() => setWorkspace(id)}
-                      className={`group flex items-center justify-between px-3 py-2.5 rounded-xl border text-left transition-all duration-150 cursor-pointer ${
+                      className={`group flex flex-col gap-1.5 px-3 py-2.5 rounded-xl border text-left transition-all duration-150 cursor-pointer ${
                         active
                           ? "bg-[#143633] border-[#E29D38]/55 text-white shadow-sm"
+                          : paused
+                          ? "bg-[#122D2A] border-[#C47D18]/45 text-[#F8F5EE] hover:bg-[#163633]"
                           : "bg-transparent border-transparent text-[#B4D0CD] hover:bg-[#112E2B] hover:text-white"
                       }`}
                     >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <Icon
-                          className={`w-4 h-4 shrink-0 transition-colors ${
-                            active ? "text-[#E29D38]" : "text-[#7AA39E] group-hover:text-[#B4D0CD]"
-                          }`}
-                        />
-                        <div className="min-w-0">
-                          <div className="text-xs font-semibold truncate">{label}</div>
-                          <div className="text-[10.5px] text-[#83ABA6] truncate hidden lg:block">{subtitle}</div>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        {pulse && <span className="w-2 h-2 rounded-full bg-[#E29D38] animate-ping" />}
-                        {badge !== undefined && badge > 0 && (
+                      <div className="flex items-center justify-between gap-2 w-full">
+                        <div className="flex items-center gap-2 min-w-0">
                           <span
-                            className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold ${
+                            className={`font-mono text-[10px] font-bold px-1.5 py-0.5 rounded ${
                               active
                                 ? "bg-[#E29D38] text-[#0C2422]"
-                                : "bg-[#081A18] text-[#CDE1DF] border border-[#1E4743]"
+                                : paused
+                                ? "bg-[#C47D18]/25 text-[#FCD34D]"
+                                : "bg-[#081A18] text-[#8BB3AE]"
                             }`}
                           >
-                            {badge}
+                            {step}
+                          </span>
+                          <Icon
+                            className={`w-3.5 h-3.5 shrink-0 transition-colors ${
+                              active
+                                ? "text-[#E29D38]"
+                                : paused
+                                ? "text-[#FBBF24]"
+                                : "text-[#7AA39E] group-hover:text-[#B4D0CD]"
+                            }`}
+                          />
+                          <span className="text-xs font-semibold truncate">{label}</span>
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {paused && (
+                            <span className="relative flex h-2 w-2">
+                              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#FBBF24] opacity-75" />
+                              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#E29D38]" />
+                            </span>
+                          )}
+                          {badge !== undefined && badge > 0 && (
+                            <span
+                              className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold ${
+                                active
+                                  ? "bg-[#E29D38] text-[#0C2422]"
+                                  : "bg-[#081A18] text-[#CDE1DF] border border-[#1E4743]"
+                              }`}
+                            >
+                              {badge}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between gap-2 pl-7">
+                        <span className="text-[10.5px] text-[#83ABA6] truncate">{subtitle}</span>
+                        {paused && (
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#3A270B] border border-[#C47D18]/60 text-[#FDE68A] font-mono text-[9px] font-extrabold tracking-wider uppercase shrink-0">
+                            <PauseCircle className="w-2.5 h-2.5 text-[#FBBF24]" />
+                            INTERRUPT PAUSED
                           </span>
                         )}
                       </div>
@@ -225,8 +273,9 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
               ${(activeUsage?.estimated_cost_usd || 0).toFixed(2)}
             </span>
           </div>
+
           <div className="flex flex-wrap gap-1.5">
-            {availableProviders.length > 0 ? (
+            {!isZeroKey && availableProviders.length > 0 ? (
               availableProviders.map((p) => (
                 <span
                   key={p}
@@ -237,12 +286,22 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
                 </span>
               ))
             ) : (
-              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-[#2E210D] border border-[#6E4D1B] text-[#FDE68A] text-[10px] font-semibold">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#E29D38]" />
-                ZERO-KEY EXTRACTIVE MODE
-              </span>
+              <div className="w-full rounded-lg bg-[#0D2E25] border border-[#1E6B4B] px-2.5 py-2 space-y-0.5">
+                <div className="flex items-center justify-between gap-1.5">
+                  <span className="inline-flex items-center gap-1.5 text-[#A7F3D0] text-[10.5px] font-bold tracking-wide">
+                    <span className="w-2 h-2 rounded-full bg-[#34D399]" />
+                    Zero-Key Extractive NLP
+                  </span>
+                  <span className="font-mono text-[10px] font-bold text-[#6EE7B7]">$0.00</span>
+                </div>
+                <div className="flex items-center gap-1 text-[10px] text-[#83C5AD]">
+                  <ShieldCheck className="w-3 h-3 text-[#34D399] shrink-0" />
+                  <span>Deterministic fallback active · 0 paid keys</span>
+                </div>
+              </div>
             )}
           </div>
+
           <div className="flex items-center justify-between text-[11px] text-[#88AFA9] font-mono pt-1.5 border-t border-[#143330]">
             <span>Tok: {(activeUsage?.total_tokens || 0).toLocaleString()}</span>
             <span>

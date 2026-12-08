@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, Layers, X } from "lucide-react";
+import { AlertTriangle, ArrowRight, Layers, Sparkles, X } from "lucide-react";
 import { CommandHero } from "./components/CommandHero";
 import { InspectorDrawer } from "./components/InspectorDrawer";
 import { KpiStrip } from "./components/KpiStrip";
@@ -9,10 +9,13 @@ import {
   DEFAULT_CREDS,
   DEFAULT_PARAMETERS,
   type CritiqueHistoryItem,
+  type DrawerState,
+  type GraphFilter,
   type HumanDecision,
   type NegotiationResult,
   type PartnerCandidate,
   type ProviderCredentials,
+  type ReachOverrides,
   type RunDataPayload,
   type RunParameters,
   type StartupProfile,
@@ -43,7 +46,6 @@ export default function App() {
   const [capsText, setCapsText] = useState("Open-source Apache-2.0 core\nSelf-hostable Docker deployment");
   const [keywordsText, setKeywordsText] = useState("scheduling, productivity, saas");
   const [competitorsText, setCompetitorsText] = useState("Calendly, SavvyCal");
-  const [showParameters, setShowParameters] = useState(false);
   const [runParams, setRunParams] = useState<RunParameters>(DEFAULT_PARAMETERS);
   const [paramDocs, setParamDocs] = useState<
     Record<string, { default: number; unit: string; description: string }>
@@ -74,12 +76,16 @@ export default function App() {
   } | null>(null);
 
   const [workspace, setWorkspace] = useState<WorkspaceId>("discovery");
-  const [graphFilter, setGraphFilter] = useState<"all" | "green" | "amber" | "red">("all");
+  const [graphFilter, setGraphFilter] = useState<GraphFilter>("viable");
   const [selectedCand, setSelectedCand] = useState<PartnerCandidate | null>(null);
+  const [reachOverrides, setReachOverrides] = useState<ReachOverrides>({});
+  const [selectedNegCandId, setSelectedNegCandId] = useState<string | null>(null);
 
   const [draftDecisions, setDraftDecisions] = useState<Record<string, HumanDecision>>({});
+  const [reviewedMap, setReviewedMap] = useState<Record<string, boolean>>({});
   const [checkpointError, setCheckpointError] = useState<string>("");
   const [resuming, setResuming] = useState<boolean>(false);
+  const [showShowcaseStrip, setShowShowcaseStrip] = useState<boolean>(true);
 
   const [negPartner, setNegPartner] = useState("SaaS Growth Weekly");
   const [negFee, setNegFee] = useState(400);
@@ -93,7 +99,7 @@ export default function App() {
   const [computingNeg, setComputingNeg] = useState<boolean>(false);
 
   const [disclosureMd, setDisclosureMd] = useState("");
-  const [drawer, setDrawer] = useState<{ title: string; kind: "settings" | "trace"; nodeId?: string } | null>(null);
+  const [drawer, setDrawer] = useState<DrawerState | null>(null);
   const [copiedId, setCopiedId] = useState<string>("");
 
   const sseRef = useRef<EventSource | null>(null);
@@ -137,10 +143,17 @@ export default function App() {
               }
               const loadedStatus = data.state.status || (data.run_meta as { status?: string })?.status || "awaiting_human";
               setStatus(loadedStatus);
-              setStage(loadedStatus === "completed" ? "checkpoint" : "critic");
+              setStage(
+                loadedStatus === "completed"
+                  ? "finalize"
+                  : loadedStatus === "awaiting_human"
+                  ? "checkpoint"
+                  : "scout"
+              );
               const firstViable = data.state.candidates.find((c) => !c.status.startsWith("killed"));
               setSelectedCand(firstViable || data.state.candidates[0] || null);
               if (data.override_logs) setOverrideLogs(data.override_logs);
+              setShowShowcaseStrip(true);
               setMissionMsg(
                 `Pre-loaded Verified Snapshot (${data.run_id}) — inspect evidence & Decision Gate, or click Run Verification Scan for a fresh live crawl.`
               );
@@ -153,12 +166,30 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    setReachOverrides({});
+    setSelectedNegCandId(null);
+  }, [runData?.run_id]);
+
+  useEffect(() => {
     const proposals = runData?.state?.proposals;
+    const committedDecisions = runData?.state?.human_decisions || [];
     const cands = runData?.state?.candidates || [];
-    if (!proposals) return;
+    if (!proposals && committedDecisions.length === 0) return;
+
     const cMap = Object.fromEntries(cands.map((c) => [c.id, c]));
+    const committedByPartner = Object.fromEntries(
+      committedDecisions.map((d) => [d.partner_id, d])
+    );
     const next: Record<string, HumanDecision> = {};
-    Object.entries(proposals).forEach(([cid, prop]) => {
+    const nextReviewed: Record<string, boolean> = {};
+
+    Object.entries(proposals || {}).forEach(([cid, prop]) => {
+      const committed = committedByPartner[cid];
+      if (committed) {
+        next[cid] = { ...committed };
+        nextReviewed[cid] = true;
+        return;
+      }
       const c = cMap[cid];
       const flagged = c?.status === "killed_critic";
       next[cid] = {
@@ -166,7 +197,9 @@ export default function App() {
         decision: flagged ? "reject" : "approve",
         deal_format: prop.deal_format,
         offer_type:
-          prop.proposed_cpa_eur === 0 && prop.proposed_rev_share_pct === 0 ? "Zero-Cash Swap" : "Capped Rev-Share",
+          prop.proposed_cpa_eur === 0 && prop.proposed_rev_share_pct === 0
+            ? "Zero-Cash Swap"
+            : "Capped Rev-Share",
         offer_value: prop.offer_summary,
         edited_pitch: prop.pitch_body,
         rationale: `Verified ${c?.channel_type || "partner"} fit within safe unit-economics limits.`,
@@ -175,9 +208,19 @@ export default function App() {
         predicted_signups: 1,
         prediction_notes: "",
       };
+      nextReviewed[cid] = false;
     });
+
+    committedDecisions.forEach((hd) => {
+      if (!next[hd.partner_id]) {
+        next[hd.partner_id] = { ...hd };
+        nextReviewed[hd.partner_id] = true;
+      }
+    });
+
     setDraftDecisions(next);
-  }, [runData?.run_id, runData?.state?.proposals]);
+    setReviewedMap(nextReviewed);
+  }, [runData?.run_id, runData?.state?.proposals, runData?.state?.human_decisions]);
 
   useEffect(() => {
     if (!threadId) return;
@@ -299,7 +342,6 @@ export default function App() {
       if (!resp.ok) throw new Error(body.detail || "Extraction failed");
       applyPreset("custom", body.profile);
       setMissionMsg(body.source_status);
-      setShowParameters(true);
     } catch (e) {
       setRunError(`URL extraction error: ${(e as Error).message}`);
       setMissionMsg("");
@@ -316,6 +358,10 @@ export default function App() {
     setRunData(null);
     setLivePartial(null);
     setSelectedCand(null);
+    setReviewedMap({});
+    setCheckpointError("");
+    setReachOverrides({});
+    setSelectedNegCandId(null);
     setLogs([
       {
         stage: "init",
@@ -354,6 +400,7 @@ export default function App() {
         if (prog.status === "awaiting_human" || prog.status === "completed") {
           es.close();
           setRunData(payload.data);
+          setStage(prog.status === "completed" ? "finalize" : "checkpoint");
           const firstViable = payload.data?.state?.candidates?.find(
             (c: PartnerCandidate) => !c.status.startsWith("killed")
           );
@@ -401,7 +448,13 @@ export default function App() {
       applyPreset("loaded", data.state.startup_profile);
     }
     const loadedStatus = data.state?.status || (data.run_meta as { status?: string })?.status || "idle";
-    setStage(loadedStatus === "completed" ? "checkpoint" : "scout");
+    setStage(
+      loadedStatus === "completed"
+        ? "finalize"
+        : loadedStatus === "awaiting_human"
+        ? "checkpoint"
+        : "scout"
+    );
     setStatus(loadedStatus);
     setSelectedCand(data.state?.candidates?.[0] || null);
     if (data.override_logs) setOverrideLogs(data.override_logs);
@@ -415,6 +468,29 @@ export default function App() {
 
   const handleResumeGraph = async () => {
     setCheckpointError("");
+    const proposalIds = Object.keys(runData?.state?.proposals || {});
+    const unreviewedCount = proposalIds.filter((cid) => !reviewedMap[cid]).length;
+    if (unreviewedCount > 0) {
+      setCheckpointError(
+        `${unreviewedCount} proposal(s) still pending review. Confirm sign-off on every partner before committing.`
+      );
+      return;
+    }
+    for (const dec of Object.values(draftDecisions)) {
+      if (dec.rationale.trim().length < 3) {
+        setCheckpointError(
+          `Validation failed for ${dec.partner_id}: Rationale must be at least 3 characters.`
+        );
+        return;
+      }
+      const mins = Number(dec.allocated_minutes);
+      if (!Number.isFinite(mins) || mins < 5 || mins > 180) {
+        setCheckpointError(
+          `Validation failed for ${dec.partner_id}: Focus minutes must be between 5 and 180.`
+        );
+        return;
+      }
+    }
     if (totalAllocatedMins > budgetMins) {
       setCheckpointError(`Weekly focus cap exceeded: ${totalAllocatedMins} mins > ${budgetMins} min budget.`);
       return;
@@ -429,6 +505,7 @@ export default function App() {
       const body = await resp.json();
       if (!resp.ok) throw new Error(body.detail || "Resume failed");
       setRunData(body);
+      setStage("finalize");
       setStatus("completed");
       setWorkspace("kits");
       if (body.override_logs) setOverrideLogs(body.override_logs);
@@ -489,6 +566,96 @@ export default function App() {
       .map((s) => s.trim())
       .filter(Boolean);
 
+  const isCompact = workspace !== "discovery";
+  const flaggedCandidatesCount = activeCandidates.filter((c) => c.status === "killed_critic").length;
+  const manualBaselineMins =
+    runData?.run_meta?.manual_baseline_mins ?? runParams.manual_baseline_mins;
+
+  const showcaseCapabilities: Array<{ id: WorkspaceId; step: string; label: string }> = [
+    { id: "discovery", step: "01", label: "Discovery" },
+    { id: "checkpoint", step: "02", label: "Decision Gate" },
+    { id: "kits", step: "03", label: "Outreach Kits" },
+    { id: "breakeven", step: "04", label: "Break-Even Desk" },
+    { id: "audit", step: "05", label: "Audit & Outcomes" },
+  ];
+
+  const nextActionCta = (() => {
+    if (workspace === "discovery" && status === "awaiting_human") {
+      return {
+        message: "Verification & Critic debate paused at durable Human Checkpoint.",
+        label: "Proceed to 02 Decision Gate →",
+        target: "checkpoint" as WorkspaceId,
+      };
+    }
+    if (workspace === "discovery" && status === "completed") {
+      return {
+        message: "Human decisions committed — signed-off partner kits & exports are ready.",
+        label: "Inspect 03 Outreach Kits →",
+        target: "kits" as WorkspaceId,
+      };
+    }
+    if (workspace === "checkpoint" && status === "completed") {
+      return {
+        message: "Audit verdicts committed to SQLite — jump to generated correspondence.",
+        label: "Open 03 Outreach Kits →",
+        target: "kits" as WorkspaceId,
+      };
+    }
+    return null;
+  })();
+
+  const commandHeroProps = {
+    presets,
+    activePreset,
+    onApplyPreset: applyPreset,
+    profile,
+    setProfile,
+    competitorsText,
+    setCompetitorsText,
+    keywordsText,
+    setKeywordsText,
+    capsText,
+    setCapsText,
+    status,
+    missionMsg,
+    extracting,
+    runParams,
+    setRunParams,
+    paramDocs,
+    onAutoExtract: handleAutoExtract,
+    onLaunchScan: handleLaunchScan,
+    onStopStream: handleStopStream,
+    compact: isCompact,
+    onOpenGuardrails: () => setDrawer({ title: "Guardrails & Truth-Base", kind: "guardrails" }),
+  };
+
+  const kpiStripProps = {
+    activeCandidatesCount: activeCandidates.length,
+    viableCandidatesCount,
+    inactiveCutoffDays: runParams.inactive_cutoff_days,
+    verifiedClaimsTotal,
+    strippedQuotesCount: runData?.state?.stripped_quotes_count ?? 0,
+    computedMaxSafeCpa,
+    computedMaxSafeRev,
+    profile,
+    runParams,
+    agentDurationSecs: runData?.run_meta?.agent_duration_secs,
+    activeUsage,
+    compact: isCompact,
+    manualBaselineMins,
+  };
+
+  const langGraphProps = {
+    stage,
+    status,
+    revisionCount: runData?.state?.revision_count || 0,
+    compact: isCompact,
+    candidatesCount: activeCandidates.length,
+    flaggedCount: flaggedCandidatesCount,
+    onInspectNode: (nodeId: string, label: string) =>
+      setDrawer({ title: `Node Inspection: ${label}`, kind: "trace", nodeId }),
+  };
+
   return (
     <div className="min-h-screen flex flex-col lg:flex-row text-[#112220]">
       <SidebarNav
@@ -507,48 +674,37 @@ export default function App() {
         setSelectedRunThread={setSelectedRunThread}
         onLoadThread={handleLoadThread}
         onOpenSettings={() => setDrawer({ title: "Free Provider Configuration ($0.00)", kind: "settings" })}
+        zeroKeyActive={availableProviders.length === 0}
       />
 
       <main className="flex-1 min-w-0">
-        <div className="max-w-[1320px] mx-auto px-5 sm:px-8 py-6 space-y-5">
-          <CommandHero
-            presets={presets}
-            activePreset={activePreset}
-            onApplyPreset={applyPreset}
-            profile={profile}
-            setProfile={setProfile}
-            competitorsText={competitorsText}
-            setCompetitorsText={setCompetitorsText}
-            keywordsText={keywordsText}
-            setKeywordsText={setKeywordsText}
-            capsText={capsText}
-            setCapsText={setCapsText}
-            status={status}
-            missionMsg={missionMsg}
-            extracting={extracting}
-            showParameters={showParameters}
-            setShowParameters={setShowParameters}
-            runParams={runParams}
-            setRunParams={setRunParams}
-            paramDocs={paramDocs}
-            onAutoExtract={handleAutoExtract}
-            onLaunchScan={handleLaunchScan}
-            onStopStream={handleStopStream}
-          />
-
-          <KpiStrip
-            activeCandidatesCount={activeCandidates.length}
-            viableCandidatesCount={viableCandidatesCount}
-            inactiveCutoffDays={runParams.inactive_cutoff_days}
-            verifiedClaimsTotal={verifiedClaimsTotal}
-            strippedQuotesCount={runData?.state?.stripped_quotes_count ?? 0}
-            computedMaxSafeCpa={computedMaxSafeCpa}
-            computedMaxSafeRev={computedMaxSafeRev}
-            profile={profile}
-            runParams={runParams}
-            agentDurationSecs={runData?.run_meta?.agent_duration_secs}
-            activeUsage={activeUsage}
-          />
+        <div className="max-w-[1320px] mx-auto px-5 sm:px-8 py-4 space-y-3.5">
+          {isCompact ? (
+            <div className="sticky top-0 z-20 bg-[#F8F5EE]/95 backdrop-blur-sm pt-3 pb-2 -mt-3 border-b border-[#E5DDD0] space-y-2">
+              <CommandHero {...commandHeroProps} />
+              <KpiStrip {...kpiStripProps} />
+              <LangGraphFlow {...langGraphProps} />
+            </div>
+          ) : (
+            <>
+              <CommandHero {...commandHeroProps} />
+              <KpiStrip {...kpiStripProps} />
+              <section className={`editorial-card rounded-2xl p-3 ${status === "running" ? "scan-beam" : ""}`}>
+                <div className="flex items-center justify-between mb-2 px-1 flex-wrap gap-2">
+                  <div className="flex items-center gap-2">
+                    <Layers className="w-3.5 h-3.5 text-[#D9482B]" />
+                    <span className="text-[11px] font-extrabold text-[#0C2422] uppercase tracking-[0.11em]">
+                      Verification State Graph
+                    </span>
+                  </div>
+                  <span className="text-[11px] text-[#6B7C78]">
+                    Click any pipeline stage to inspect live execution trace
+                  </span>
+                </div>
+                <LangGraphFlow {...langGraphProps} />
+              </section>
+            </>
+          )}
 
           {runError && (
             <div className="rounded-xl border border-[#F5C2CC] bg-[#FDF1F3] px-4 py-3 text-xs text-[#881337] flex items-center justify-between gap-2 shadow-xs">
@@ -565,7 +721,7 @@ export default function App() {
           )}
 
           {(cachedCandidatesCount > 0 || failedCandidatesCount > 0) && (
-            <div className="rounded-xl border border-[#EAD29C] bg-[#FCF6E8] px-4 py-2.5 text-xs text-[#78490A] flex items-center justify-between flex-wrap gap-2">
+            <div className="rounded-xl border border-[#EAD29C] bg-[#FCF6E8] px-4 py-2 text-xs text-[#78490A] flex items-center justify-between flex-wrap gap-2">
               <span>
                 <strong>HTTP Source Notice:</strong>{" "}
                 {cachedCandidatesCount > 0 &&
@@ -576,26 +732,61 @@ export default function App() {
             </div>
           )}
 
-          {/* Pipeline Architectural Strip */}
-          <section className={`editorial-card rounded-2xl p-4 ${status === "running" ? "scan-beam" : ""}`}>
-            <div className="flex items-center justify-between mb-2.5 px-1 flex-wrap gap-2">
-              <div className="flex items-center gap-2">
-                <Layers className="w-4 h-4 text-[#D9482B]" />
-                <span className="text-xs font-extrabold text-[#0C2422] uppercase tracking-[0.11em]">
-                  Verification State Graph
+          {/* Cold-Start Guided Showcase Strip */}
+          {showShowcaseStrip && (
+            <section className="rounded-xl border border-[#193F3C] bg-[#0C2422] text-[#F8F5EE] px-3.5 py-2 flex items-center justify-between gap-3 flex-wrap shadow-xs">
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <span className="inline-flex items-center gap-1.5 text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-[#6EE7B7]">
+                  <Sparkles className="w-3.5 h-3.5 text-[#E29D38]" />
+                  5-Capability Showcase
                 </span>
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {showcaseCapabilities.map((cap) => {
+                    const active = workspace === cap.id;
+                    return (
+                      <button
+                        key={cap.id}
+                        type="button"
+                        onClick={() => setWorkspace(cap.id)}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer ${
+                          active
+                            ? "bg-[#E29D38] border-[#E29D38] text-[#0C2422] font-bold"
+                            : "bg-[#143633] border-[#24534F] text-[#DCEAE8] hover:border-[#E29D38]/70 hover:text-white"
+                        }`}
+                      >
+                        <span className="font-mono text-[10px] opacity-80">{cap.step}</span>
+                        <span>{cap.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-              <span className="text-xs text-[#6B7C78]">Click any pipeline stage to inspect live execution trace</span>
+              <button
+                type="button"
+                aria-label="Dismiss showcase strip"
+                onClick={() => setShowShowcaseStrip(false)}
+                className="p-1 rounded-lg text-[#9BC0BC] hover:text-white hover:bg-[#143633] cursor-pointer"
+                title="Dismiss guided showcase strip"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </section>
+          )}
+
+          {/* Contextual Next-Action CTA */}
+          {nextActionCta && (
+            <div className="rounded-xl border border-[#F5C7BA] bg-[#FDF2EE] px-4 py-2 text-xs text-[#982510] flex items-center justify-between gap-3 flex-wrap">
+              <span className="font-semibold">{nextActionCta.message}</span>
+              <button
+                type="button"
+                onClick={() => setWorkspace(nextActionCta.target)}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#D9482B] hover:bg-[#C0391E] text-white text-[11px] font-bold transition-colors cursor-pointer shrink-0"
+              >
+                <span>{nextActionCta.label}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
             </div>
-            <LangGraphFlow
-              stage={stage}
-              status={status}
-              revisionCount={runData?.state?.revision_count || 0}
-              onSelectNode={(nodeId) =>
-                setDrawer({ title: `Node Inspection: ${nodeId.toUpperCase()}`, kind: "trace", nodeId })
-              }
-            />
-          </section>
+          )}
 
           {workspace === "discovery" && (
             <DiscoveryWorkspace
@@ -604,11 +795,24 @@ export default function App() {
               competitors={competitorsList}
               activeCandidates={activeCandidates}
               graphFilter={graphFilter}
-              setGraphFilter={setGraphFilter}
+              setGraphFilter={(f) => setGraphFilter(f)}
+              onGraphFilterChange={setGraphFilter}
               selectedCand={selectedCand}
               setSelectedCand={setSelectedCand}
               onSyncReach={(val) => setNegReach(val)}
               logs={logs}
+              reachOverrides={reachOverrides}
+              onUpdateReachOverride={(partnerId, reach) =>
+                setReachOverrides((prev) => ({ ...prev, [partnerId]: reach }))
+              }
+              onStressTestQuote={(cand) => {
+                setNegPartner(cand.name);
+                const eff =
+                  cand.id in reachOverrides ? reachOverrides[cand.id] : cand.estimated_reach;
+                setNegReach(eff && eff > 0 ? String(eff) : "");
+                setSelectedNegCandId(cand.id);
+                setWorkspace("breakeven");
+              }}
             />
           )}
 
@@ -627,6 +831,9 @@ export default function App() {
               resuming={resuming}
               onResumeGraph={handleResumeGraph}
               onGoToKits={() => setWorkspace("kits")}
+              reviewedMap={reviewedMap}
+              setReviewedMap={setReviewedMap}
+              reachOverrides={reachOverrides}
             />
           )}
 
@@ -637,6 +844,8 @@ export default function App() {
               startupUrl={runData?.state?.startup_profile?.url || profile.url}
               copiedId={copiedId}
               onCopy={handleCopy}
+              onLogOutcomes={() => setWorkspace("audit")}
+              maxPitchWords={runParams.max_pitch_words}
             />
           )}
 
@@ -665,6 +874,11 @@ export default function App() {
               onNegotiate={handleNegotiate}
               copiedId={copiedId}
               onCopy={handleCopy}
+              reachOverrides={reachOverrides}
+              onUpdateReachOverride={(partnerId, reach) =>
+                setReachOverrides((prev) => ({ ...prev, [partnerId]: reach }))
+              }
+              selectedCandidateId={selectedNegCandId}
             />
           )}
 
@@ -681,6 +895,9 @@ export default function App() {
               disclosureMd={disclosureMd}
               copiedId={copiedId}
               onCopy={handleCopy}
+              activeCandidates={activeCandidates}
+              runData={runData}
+              activeUsage={activeUsage}
             />
           )}
         </div>
@@ -700,6 +917,17 @@ export default function App() {
           status={status}
           runData={runData}
           activeUsage={activeUsage}
+          profile={profile}
+          setProfile={setProfile}
+          competitorsText={competitorsText}
+          setCompetitorsText={setCompetitorsText}
+          keywordsText={keywordsText}
+          setKeywordsText={setKeywordsText}
+          capsText={capsText}
+          setCapsText={setCapsText}
+          runParams={runParams}
+          setRunParams={setRunParams}
+          paramDocs={paramDocs}
         />
       )}
     </div>

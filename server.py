@@ -196,6 +196,7 @@ def _seed_demo_snapshot(target_db: ReachBridgeDB, snapshot_path: Path = DEMO_SNA
         run_id = str(payload["run_id"])
         thread_id = str(payload["thread_id"])
         state_vals = dict(payload["state"])
+        state_vals["elapsed_secs"] = float(payload.get("agent_duration_secs", 0.0))
         profile = StartupProfile.model_validate(state_vals["startup_profile"])
         target_db.save_run_start(run_id, thread_id, profile)
         target_db.update_run_status(
@@ -209,6 +210,10 @@ def _seed_demo_snapshot(target_db: ReachBridgeDB, snapshot_path: Path = DEMO_SNA
             target_db.save_candidates(run_id, cands)
         for d in state_vals.get("debate_history", []):
             target_db.save_debate(run_id, CritiqueResult.model_validate(d))
+        for u in payload.get("usage_logs", []):
+            from src.schemas import LLMUsageRecord
+
+            target_db.log_llm_usage(run_id, LLMUsageRecord.model_validate(u))
 
         router = _make_router(ProviderCredentials(use_local_ollama=False, allow_zero_key_fallback=True))
         graph = build_reachbridge_graph(target_db, router)

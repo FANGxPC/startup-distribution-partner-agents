@@ -9,15 +9,17 @@ import {
   type Edge,
 } from "@xyflow/react";
 import { Mic, Mail, Sparkles, Swords, CheckCircle2, Clock, XCircle } from "lucide-react";
-import type { PartnerCandidate } from "../types";
+import type { GraphFilter, PartnerCandidate } from "../types";
 
 interface OverlapProps {
   startupName: string;
   competitors: string[];
   candidates: PartnerCandidate[];
-  filter: "all" | "green" | "amber" | "red";
+  filter: GraphFilter;
   selectedId: string | null;
   onSelectCandidate: (cand: PartnerCandidate) => void;
+  selectedCompetitor?: string | null;
+  onSelectCompetitor?: (comp: string | null) => void;
 }
 
 export function classifyTier(c: PartnerCandidate): "green" | "amber" | "red" {
@@ -26,27 +28,64 @@ export function classifyTier(c: PartnerCandidate): "green" | "amber" | "red" {
   return "amber";
 }
 
-function HubNode({ data }: { data: { label: string; kind: "startup" | "competitor" } }) {
+export function candidateMatchesCompetitor(c: PartnerCandidate, competitor: string): boolean {
+  const needle = competitor.trim().toLowerCase();
+  if (!needle) return true;
+  if ((c.competitor_overlap || []).some((o) => o.toLowerCase() === needle)) return true;
+  if ((c.evidence_items || []).some((e) => (e.competitor_mentioned || "").toLowerCase() === needle)) return true;
+  if ((c.claims || []).some((cl) => (cl.competitor_mentioned || "").toLowerCase() === needle)) return true;
+  return false;
+}
+
+function HubNode({
+  data,
+}: {
+  data: {
+    label: string;
+    kind: "startup" | "competitor";
+    selected?: boolean;
+    dimmed?: boolean;
+    matchCount?: number;
+    clickable?: boolean;
+  };
+}) {
   const isStartup = data.kind === "startup";
   return (
     <div
-      className={`px-4 py-2.5 rounded-xl border text-center min-w-[158px] shadow-md transition-transform ${
+      className={`px-4 py-2.5 rounded-xl border text-center min-w-[164px] shadow-md transition-all ${
         isStartup
-          ? "bg-[#C0391E] border-[#982510] text-white"
-          : "bg-[#1C3F6E] border-[#142D52] text-white"
-      }`}
+          ? "bg-[#0C2422] border-[#143633] text-[#F8F5EE]"
+          : data.selected
+          ? "bg-[#D9482B] border-[#982510] text-white ring-3 ring-[#D9482B]/35 scale-[1.03]"
+          : "bg-[#F8F5EE] border-[#0C2422]/30 text-[#0C2422] hover:border-[#D9482B]"
+      } ${data.clickable ? "cursor-pointer" : ""} ${data.dimmed ? "opacity-55" : ""}`}
     >
       <Handle type="target" position={Position.Top} className="!opacity-0" />
       <div className="flex items-center justify-center gap-1.5 text-xs font-bold tracking-tight">
         {isStartup ? (
-          <Sparkles className="w-3.5 h-3.5 text-[#FDE047]" />
+          <Sparkles className="w-3.5 h-3.5 text-[#D9482B]" />
         ) : (
-          <Swords className="w-3.5 h-3.5 text-[#93C5FD]" />
+          <Swords className={`w-3.5 h-3.5 ${data.selected ? "text-white" : "text-[#24528A]"}`} />
         )}
         <span className="truncate max-w-[140px]">{data.label}</span>
       </div>
-      <div className={`text-[10px] mt-0.5 font-medium ${isStartup ? "text-[#FED7AA]" : "text-[#BFDBFE]"}`}>
-        {isStartup ? "Your Brand" : "Tracked Competitor"}
+      <div
+        className={`text-[10px] mt-0.5 font-semibold flex items-center justify-center gap-1.5 ${
+          isStartup ? "text-[#D3C9B8]" : data.selected ? "text-[#FED7AA]" : "text-[#455956]"
+        }`}
+      >
+        <span>{isStartup ? "Your Brand" : "Competitor Pill"}</span>
+        {!isStartup && typeof data.matchCount === "number" && (
+          <span
+            className={`px-1.5 py-0.2 rounded font-mono text-[9.5px] border ${
+              data.selected
+                ? "bg-white/20 border-white/35 text-white"
+                : "bg-white border-[#D3C9B8] text-[#0C2422]"
+            }`}
+          >
+            {data.matchCount}
+          </span>
+        )}
       </div>
       <Handle type="source" position={Position.Bottom} className="!opacity-0" />
     </div>
@@ -64,7 +103,7 @@ function PartnerFlowNode({
   const palette = {
     green: "bg-[#EEF8F2] border-[#157A52] text-[#0D4A31]",
     amber: "bg-[#FCF6E8] border-[#C47D18] text-[#78490A]",
-    red: "bg-[#FDF1F3] border-[#B91C3C] text-[#881337] opacity-88",
+    red: "bg-[#FDF1F3] border-[#B91C3C] text-[#881337] opacity-90",
   }[tier];
 
   return (
@@ -102,11 +141,23 @@ export const OverlapNetwork: React.FC<OverlapProps> = ({
   filter,
   selectedId,
   onSelectCandidate,
+  selectedCompetitor = null,
+  onSelectCompetitor,
 }) => {
-  const filtered = useMemo(
-    () => candidates.filter((c) => filter === "all" || classifyTier(c) === filter),
-    [candidates, filter]
-  );
+  const filtered = useMemo(() => {
+    return candidates.filter((c) => {
+      const tier = classifyTier(c);
+      const tierOk =
+        filter === "all"
+          ? true
+          : filter === "viable"
+          ? tier !== "red"
+          : tier === filter;
+      if (!tierOk) return false;
+      if (selectedCompetitor && !candidateMatchesCompetitor(c, selectedCompetitor)) return false;
+      return true;
+    });
+  }, [candidates, filter, selectedCompetitor]);
 
   const { nodes, edges } = useMemo(() => {
     const centerX = 330;
@@ -129,17 +180,31 @@ export const OverlapNetwork: React.FC<OverlapProps> = ({
         competitors.length <= 1
           ? centerX
           : centerX - compSpan / 2 + (idx * compSpan) / (competitors.length - 1);
+      const isSelectedComp = Boolean(selectedCompetitor && selectedCompetitor.toLowerCase() === comp.toLowerCase());
+      const matchCount = candidates.filter((c) => candidateMatchesCompetitor(c, comp)).length;
       nList.push({
         id: cid,
         type: "hub",
         position: { x, y: 120 },
-        data: { label: comp, kind: "competitor" },
+        data: {
+          label: comp,
+          kind: "competitor",
+          selected: isSelectedComp,
+          dimmed: Boolean(selectedCompetitor && !isSelectedComp),
+          matchCount,
+          clickable: Boolean(onSelectCompetitor),
+        },
       });
       eList.push({
         id: `e-start-${cid}`,
         source: "START",
         target: cid,
-        style: { stroke: "#5B84B1", strokeWidth: 1.5, strokeDasharray: "4 3" },
+        style: {
+          stroke: isSelectedComp ? "#D9482B" : "#24528A",
+          strokeWidth: isSelectedComp ? 2.2 : 1.4,
+          strokeDasharray: isSelectedComp ? undefined : "4 3",
+          opacity: selectedCompetitor && !isSelectedComp ? 0.35 : 0.85,
+        },
       });
     });
 
@@ -166,7 +231,8 @@ export const OverlapNetwork: React.FC<OverlapProps> = ({
         source: "START",
         target: cand.id,
         style: {
-          stroke: tier === "red" ? "#F5A3B4" : "#D3C9B8",
+          stroke: tier === "red" ? "#B91C3C" : tier === "amber" ? "#C47D18" : "#D3C9B8",
+          strokeOpacity: tier === "red" ? 0.45 : 0.75,
           strokeWidth: 1.2,
         },
       });
@@ -186,7 +252,7 @@ export const OverlapNetwork: React.FC<OverlapProps> = ({
     });
 
     return { nodes: nList, edges: eList };
-  }, [startupName, competitors, filtered, selectedId]);
+  }, [startupName, competitors, candidates, filtered, selectedId, selectedCompetitor, onSelectCompetitor]);
 
   if (!candidates.length) {
     return (
@@ -222,6 +288,13 @@ export const OverlapNetwork: React.FC<OverlapProps> = ({
         fitView
         fitViewOptions={{ padding: 0.16 }}
         onNodeClick={(_, node) => {
+          if (node.id.startsWith("COMP:") && onSelectCompetitor) {
+            const compName = node.id.slice(5);
+            onSelectCompetitor(
+              selectedCompetitor && selectedCompetitor.toLowerCase() === compName.toLowerCase() ? null : compName
+            );
+            return;
+          }
           const cand = candidates.find((c) => c.id === node.id);
           if (cand) onSelectCandidate(cand);
         }}
@@ -230,6 +303,26 @@ export const OverlapNetwork: React.FC<OverlapProps> = ({
         <Background color="rgba(12, 36, 34, 0.065)" gap={20} size={1} />
         <Controls showInteractive={false} />
       </ReactFlow>
+
+      {filtered.length === 0 && (
+        <div className="pointer-events-none absolute inset-x-0 bottom-14 flex justify-center px-4">
+          <div className="pointer-events-auto px-4 py-2.5 rounded-xl bg-white/95 border border-[#DFD6C7] shadow-sm text-xs text-[#455956] text-center">
+            No channels match the active{" "}
+            <strong className="text-[#0C2422]">
+              {selectedCompetitor ? `${filter} · ${selectedCompetitor}` : filter}
+            </strong>{" "}
+            filter.
+            {selectedCompetitor && onSelectCompetitor && (
+              <button
+                onClick={() => onSelectCompetitor(null)}
+                className="ml-2 text-[#C0391E] font-bold hover:underline cursor-pointer"
+              >
+                Clear competitor
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Compact Legend Pill */}
       <div className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-2 bg-white/95 backdrop-blur-xs border border-[#E5DDD0] px-3 py-1.5 rounded-lg shadow-xs text-[10.5px] font-semibold text-[#455956]">

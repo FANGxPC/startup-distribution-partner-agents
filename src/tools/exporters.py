@@ -1,15 +1,12 @@
-"""Export utilities: Visual Partner Kit HTML, Markdown pitches, CSV tracker, .ics follow-ups, and AI Disclosure."""
+"""Export utilities: Visual Partner Kit HTML, Markdown pitches, CSV tracker, and AI Disclosure."""
 
 from __future__ import annotations
 
 import csv
 import html
 import io
-from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Tuple
 from urllib.parse import urlencode
-
-from icalendar import Calendar, Event
 
 from src.config import PROVIDER_SPECS
 from src.schemas import DealProposal, HumanDecision, PartnerCandidate, StartupProfile
@@ -154,34 +151,6 @@ def export_pipeline_csv(
             ]
         )
     return buf.getvalue()
-
-
-def export_followup_ics(
-    approved_items: List[Tuple[PartnerCandidate, DealProposal, HumanDecision]],
-    start_dt: datetime | None = None,
-) -> bytes:
-    cal = Calendar()
-    cal.add("prodid", "-//ReachBridge//HETIC 2026//EN")
-    cal.add("version", "2.0")
-    base = start_dt or datetime.now(timezone.utc)
-
-    for cand, prop, dec in approved_items:
-        for offset_days, label, body in (
-            (5, "Day-5 Follow-Up", prop.day5_followup),
-            (12, "Day-12 Follow-Up", prop.day12_followup),
-        ):
-            ev = Event()
-            when = base + timedelta(days=offset_days)
-            ev.add("summary", f"[ReachBridge {label}] {cand.name}")
-            ev.add("dtstart", when)
-            ev.add("dtend", when + timedelta(minutes=15))
-            ev.add(
-                "description",
-                f"Channel: {cand.submission_url or cand.homepage_url}\nOffer: {dec.offer_value}\n\nSuggested Message:\n{body}",
-            )
-            cal.add_component(ev)
-
-    return cal.to_ical()
 
 
 def export_ai_disclosure_markdown(usage_summary: Dict[str, Any]) -> str:

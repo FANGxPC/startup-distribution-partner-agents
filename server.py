@@ -24,7 +24,6 @@ from src.schemas import CritiqueResult, DealProposal, HumanDecision, MarginLimit
 from src.tools.deterministic import build_decision_brief
 from src.tools.exporters import (
     export_ai_disclosure_markdown,
-    export_followup_ics,
     export_pipeline_csv,
     export_pitches_markdown,
 )
@@ -50,7 +49,6 @@ _RUN_PROGRESS: Dict[str, Dict[str, Any]] = {}
 class ProviderCredentials(BaseModel):
     groq: str = ""
     gemini: str = ""
-    mistral: str = ""
     openrouter: str = ""
     huggingface: str = ""
     ollama_url: str = "http://localhost:11434"
@@ -115,7 +113,6 @@ def _make_router(creds: ProviderCredentials) -> FreeLLMRouter:
         api_keys={
             "groq": creds.groq,
             "gemini": creds.gemini,
-            "mistral": creds.mistral,
             "openrouter": creds.openrouter,
             "huggingface": creds.huggingface,
         },
@@ -128,7 +125,7 @@ def _make_router(creds: ProviderCredentials) -> FreeLLMRouter:
 def compute_competitor_matrix(candidates: List[Dict[str, Any]], competitors: List[str]) -> Dict[str, Dict[str, int]]:
     """Compute real observed distribution channel breakdown per competitor from fetched feeds."""
     matrix: Dict[str, Dict[str, int]] = {
-        c: {"podcast": 0, "newsletter": 0, "youtube": 0, "saas_partner": 0, "total": 0}
+        c: {"podcast": 0, "newsletter": 0, "total": 0}
         for c in competitors
     }
     for cand in candidates:
@@ -473,13 +470,6 @@ def export_pack(thread_id: str, fmt: str) -> Response:
             content,
             media_type="text/csv",
             headers={"Content-Disposition": f'attachment; filename="{slug}_pipeline.csv"'},
-        )
-    if fmt == "ics":
-        ics_bytes = export_followup_ics(approved)
-        return Response(
-            content=ics_bytes,
-            media_type="text/calendar",
-            headers={"Content-Disposition": f'attachment; filename="{slug}_followups.ics"'},
         )
     raise HTTPException(status_code=400, detail="Unsupported export format")
 

@@ -18,38 +18,38 @@ interface DagProps {
 }
 
 const NODE_META = [
-  { id: "scout", title: "1. Scout", sub: "iTunes · RSS · YT · GH", Icon: Radar },
-  { id: "filter", title: "2. Firewall", sub: "0-Tok >45d & Paths", Icon: ShieldCheck },
-  { id: "analyst", title: "3. Analyst", sub: "Quotes & Topic Gaps", Icon: Microscope },
-  { id: "strategist", title: "4. Strategist", sub: "Offers & Partner Kits", Icon: PenTool },
-  { id: "critic", title: "5. Red-Team Critic", sub: "Anti-Slop & Margin", Icon: Flame },
-  { id: "checkpoint", title: "6. Human Gate", sub: "LangGraph Interrupt", Icon: UserCheck },
+  { id: "scout", title: "1. Scout", sub: "iTunes · RSS · Blogs", Icon: Radar },
+  { id: "filter", title: "2. Firewall", sub: "0-Tok Recency & Paths", Icon: ShieldCheck },
+  { id: "analyst", title: "3. Analyst", sub: "Verbatim Claim Check", Icon: Microscope },
+  { id: "strategist", title: "4. Strategist", sub: "Offers & Outreach Kits", Icon: PenTool },
+  { id: "critic", title: "5. Critic", sub: "Anti-Slop & Margin Cap", Icon: Flame },
+  { id: "checkpoint", title: "6. Human Gate", sub: "Briefs & Sign-off", Icon: UserCheck },
 ];
 
 function DagStepNode({ data }: { data: { title: string; sub: string; state: string; Icon: React.ElementType } }) {
   const { title, sub, state, Icon } = data;
   const styles: Record<string, string> = {
-    idle: "bg-slate-950/90 border-white/10 text-slate-300",
-    running: "bg-sky-950/80 border-sky-400 text-sky-100 shadow-[0_0_24px_rgba(56,189,248,0.35)] ring-2 ring-sky-400/40",
-    done: "bg-emerald-950/60 border-emerald-500/70 text-emerald-100",
-    paused: "bg-amber-950/70 border-amber-400 text-amber-100 shadow-[0_0_24px_rgba(245,158,11,0.3)] ring-2 ring-amber-400/40",
+    idle: "bg-white border-slate-200 text-slate-700 shadow-xs",
+    running: "bg-blue-50 border-blue-600 text-slate-900 shadow-sm ring-2 ring-blue-100",
+    done: "bg-emerald-50/80 border-emerald-500 text-slate-900 shadow-xs",
+    paused: "bg-amber-50 border-amber-500 text-slate-900 shadow-sm ring-2 ring-amber-100",
   };
   const iconCol: Record<string, string> = {
     idle: "text-slate-400",
-    running: "text-sky-400 animate-pulse",
-    done: "text-emerald-400",
-    paused: "text-amber-400 animate-pulse",
+    running: "text-blue-600 animate-pulse",
+    done: "text-emerald-600",
+    paused: "text-amber-600",
   };
 
   return (
-    <div className={`px-3.5 py-2.5 rounded-xl border min-w-[162px] transition-all ${styles[state] || styles.idle}`}>
-      <Handle type="target" position={Position.Left} className="!bg-slate-600 !w-2 !h-2" />
+    <div className={`px-3.5 py-2.5 rounded-lg border min-w-[164px] cursor-pointer transition-colors ${styles[state] || styles.idle}`}>
+      <Handle type="target" position={Position.Left} className="!bg-slate-400 !w-2 !h-2" />
       <div className="flex items-center gap-2">
         <Icon className={`w-4 h-4 shrink-0 ${iconCol[state] || iconCol.idle}`} />
-        <div className="text-xs font-bold tracking-tight">{title}</div>
+        <div className="text-xs font-semibold tracking-tight">{title}</div>
       </div>
-      <div className="text-[10.5px] text-slate-400 mt-1">{sub}</div>
-      <Handle type="source" position={Position.Right} className="!bg-slate-600 !w-2 !h-2" />
+      <div className="text-[11px] text-slate-500 mt-0.5">{sub}</div>
+      <Handle type="source" position={Position.Right} className="!bg-slate-400 !w-2 !h-2" />
     </div>
   );
 }
@@ -71,7 +71,7 @@ export const LangGraphFlow: React.FC<DagProps> = ({ stage, status, revisionCount
       return {
         id: m.id,
         type: "dagStep",
-        position: { x: idx * 205, y: 20 },
+        position: { x: idx * 206, y: 20 },
         data: { title: m.title, sub: m.sub, state: nodeState, Icon: m.Icon },
         draggable: false,
       };
@@ -89,10 +89,10 @@ export const LangGraphFlow: React.FC<DagProps> = ({ stage, status, revisionCount
         target: NODE_META[i + 1].id,
         animated: active,
         style: {
-          stroke: active ? "#38bdf8" : done ? "#22c55e" : "rgba(148,163,184,0.28)",
-          strokeWidth: active ? 2.2 : 1.6,
+          stroke: active ? "#2563eb" : done ? "#10b981" : "#cbd5e1",
+          strokeWidth: active ? 2 : 1.5,
         },
-        markerEnd: { type: MarkerType.ArrowClosed, color: active ? "#38bdf8" : done ? "#22c55e" : "#475569" },
+        markerEnd: { type: MarkerType.ArrowClosed, color: active ? "#2563eb" : done ? "#10b981" : "#94a3b8" },
       });
     }
     const loopTriggered = revisionCount > 1 || (status === "running" && stage === "critic");
@@ -101,12 +101,12 @@ export const LangGraphFlow: React.FC<DagProps> = ({ stage, status, revisionCount
       source: "critic",
       target: "strategist",
       label: `Revision Loop (${revisionCount})`,
-      labelStyle: { fill: loopTriggered ? "#fbbf24" : "#64748b", fontSize: 10, fontWeight: 600 },
-      labelBgStyle: { fill: "#0b111e", fillOpacity: 0.9 },
+      labelStyle: { fill: loopTriggered ? "#b45309" : "#64748b", fontSize: 10, fontWeight: 600 },
+      labelBgStyle: { fill: "#ffffff", fillOpacity: 0.95 },
       animated: loopTriggered,
       style: {
-        stroke: loopTriggered ? "#f59e0b" : "rgba(148,163,184,0.25)",
-        strokeWidth: 1.8,
+        stroke: loopTriggered ? "#d97706" : "#cbd5e1",
+        strokeWidth: 1.5,
         strokeDasharray: "5 4",
       },
       type: "smoothstep",
@@ -115,7 +115,7 @@ export const LangGraphFlow: React.FC<DagProps> = ({ stage, status, revisionCount
   }, [status, curIdx, revisionCount, stage]);
 
   return (
-    <div className="h-[155px] w-full rounded-xl border border-white/10 bg-[#070b14]/90 overflow-hidden">
+    <div className="h-[146px] w-full rounded-lg border border-slate-200 bg-slate-50/70 overflow-hidden">
       <ReactFlow
         nodes={nodes}
         edges={edges}
@@ -128,7 +128,7 @@ export const LangGraphFlow: React.FC<DagProps> = ({ stage, status, revisionCount
         onNodeClick={(_, node) => onSelectNode(node.id)}
         proOptions={{ hideAttribution: true }}
       >
-        <Background color="rgba(148,163,184,0.08)" gap={20} />
+        <Background color="#e2e8f0" gap={20} />
       </ReactFlow>
     </div>
   );

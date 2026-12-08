@@ -25,7 +25,7 @@ def test_full_langgraph_cyclic_critic_and_hitl_resume(tmp_path, monkeypatch):
     db = ReachBridgeDB(tmp_path / "graph_e2e.db")
     router = FreeLLMRouter(
         db=db,
-        api_keys={"groq": "k1", "mistral": "k2"},
+        api_keys={"groq": "k1", "gemini": "k2"},
         check_local_ollama=False,
     )
 
@@ -152,8 +152,8 @@ def test_full_langgraph_cyclic_critic_and_hitl_resume(tmp_path, monkeypatch):
                     issues=[] if passed else ["Remove generic opening cliché"],
                     revision_instructions="" if passed else "Cite exact Linear triage pain without fluff.",
                 ),
-                "mistral",
-                "mistral-small-latest",
+                "gemini",
+                "gemini-2.5-flash",
             )
         raise AssertionError(f"Unexpected role {role}")
 

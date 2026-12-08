@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 import re
 from typing import Dict, List, Optional, Tuple
 from urllib.parse import urljoin, urlparse
@@ -306,143 +305,6 @@ def discover_newsletters_and_blogs(
     return results
 
 
-def discover_youtube_creators(
-    queries: List[str],
-    db: ReachBridgeDB,
-    client: httpx.Client,
-    limit_per_query: int = 3,
-) -> List[PartnerCandidate]:
-    """Find YouTube channels via search and read their free public Atom RSS feed."""
-    seen_channels: set[str] = set()
-    results: List[PartnerCandidate] = []
-
-    for q in queries[:3]:
-        hits = _ddgs_search(f"site:youtube.com {q}", max_results=limit_per_query)
-        for hit in hits:
-            href = hit["href"].strip()
-            status_code, html_body, fetch_label = fetch_url_live_or_cached(href, db, client)
-            if status_code != 200 or not html_body:
-                continue
-
-            m = re.search(r'"externalId":"(UC[a-zA-Z0-9_-]{20,})"', html_body) or re.search(
-                r'channel_id=(UC[a-zA-Z0-9_-]{20,})', html_body
-            )
-            if not m:
-                continue
-            channel_id = m.group(1)
-            if channel_id in seen_channels:
-                continue
-            seen_channels.add(channel_id)
-
-            atom_url = f"https://www.youtube.com/feeds/videos.xml?channel_id={channel_id}"
-            rss_status, rss_xml, rss_label = fetch_url_live_or_cached(atom_url, db, client)
-            if rss_status != 200 or not rss_xml:
-                continue
-
-            parsed = feedparser.parse(rss_xml)
-            channel_name = str(parsed.feed.get("title", "")).strip() or f"YouTube Channel {channel_id}"
-            channel_link = f"https://www.youtube.com/channel/{channel_id}"
-            evidence = parse_rss_entries(rss_xml, atom_url, rss_status)
-
-            results.append(
-                PartnerCandidate(
-                    id=make_candidate_id("youtube", channel_id),
-                    name=channel_name,
-                    channel_type="youtube",
-                    feed_url=atom_url,
-                    homepage_url=channel_link,
-                    fetch_status=rss_label,
-                    http_status=rss_status,
-                    status="discovered" if evidence else "killed_unreachable",
-                    kill_reason="" if evidence else "YouTube Atom feed empty",
-                    evidence_items=evidence,
-                )
-            )
-    return results
-
-
-def discover_saas_github_partners(
-    queries: List[str],
-    db: ReachBridgeDB,
-    client: httpx.Client,
-    competitors: List[str],
-    limit_per_query: int = 4,
-) -> List[PartnerCandidate]:
-    """Discover complementary tools/projects via GitHub public REST API."""
-    seen_repos: set[str] = set()
-    results: List[PartnerCandidate] = []
-    comp_lower = {c.lower() for c in competitors}
-    headers = {"Accept": "application/vnd.github+json", "User-Agent": USER_AGENT}
-    gh_token = os.getenv("GITHUB_TOKEN", "").strip()
-    if gh_token:
-        headers["Authorization"] = f"Bearer {gh_token}"
-
-    for q in queries[:2]:
-        api_url = str(
-            httpx.URL(
-                "https://api.github.com/search/repositories",
-                params={"q": f"{q} stars:>25", "sort": "stars", "order": "desc", "per_page": str(limit_per_query)},
-            )
-        )
-        cached = db.get_http_cache(api_url)
-        if cached:
-            status_code, body = cached
-        else:
-            try:
-                resp = client.get(api_url, headers=headers, timeout=HTTP_TIMEOUT_SECONDS)
-                status_code, body = resp.status_code, resp.text or ""
-                if status_code < 500:
-                    db.set_http_cache(api_url, status_code, body)
-            except httpx.HTTPError:
-                continue
-
-        if status_code != 200 or not body:
-            continue
-        try:
-            items = json.loads(body).get("items", [])
-        except json.JSONDecodeError:
-            continue
-
-        for repo in items:
-            full_name = str(repo.get("full_name", "")).strip()
-            repo_name = str(repo.get("name", "")).strip()
-            if not full_name or full_name in seen_repos:
-                continue
-            if repo_name.lower() in comp_lower:
-                continue  # Do not pitch direct competitors as partners
-            seen_repos.add(full_name)
-
-            html_url = str(repo.get("html_url", "")).strip()
-            homepage = str(repo.get("homepage", "") or html_url).strip()
-            desc = str(repo.get("description", "") or "").strip()
-            pushed_at = str(repo.get("pushed_at", "")).strip()
-
-            evidence = [
-                EvidenceItem(
-                    source_url=html_url,
-                    title=f"{full_name} ({repo.get('stargazers_count', 0)} stars)",
-                    published_at=pushed_at,
-                    raw_excerpt=desc or full_name,
-                    http_status=200,
-                )
-            ]
-            results.append(
-                PartnerCandidate(
-                    id=make_candidate_id("saas_partner", full_name),
-                    name=full_name,
-                    channel_type="saas_partner",
-                    feed_url=f"https://github.com/{full_name}/releases.atom",
-                    homepage_url=homepage if homepage.startswith("http") else html_url,
-                    submission_url=html_url,
-                    fetch_status="live_ok",
-                    http_status=200,
-                    status="discovered",
-                    evidence_items=evidence,
-                )
-            )
-    return results
-
-
 def discover_hn_newsletter_blogs(
     competitors: List[str],
     niche_keywords: List[str],
@@ -452,6 +314,7 @@ def discover_hn_newsletter_blogs(
     """Query free HN Algolia API for recent articles mentioning competitors/niche and check their source blogs."""
     results: List[PartnerCandidate] = []
     seen_domains: set[str] = set()
+    comp_slugs = {re.sub(r"[^a-z0-9]", "", c.lower()) for c in competitors if c.strip()}
     terms = competitors[:2] + niche_keywords[:1]
 
     for term in terms:
@@ -478,7 +341,14 @@ def discover_hn_newsletter_blogs(
             parsed = urlparse(url)
             if not parsed.netloc or parsed.netloc in seen_domains:
                 continue
-            if any(skip in parsed.netloc for skip in ("github.com", "youtube.com", "twitter.com", "x.com", "ycombinator.com")):
+            netloc_clean = parsed.netloc.lower()
+            if any(
+                skip in netloc_clean
+                for skip in ("github.com", "youtube.com", "youtu.be", "twitter.com", "x.com", "ycombinator.com", "reddit.com", "linkedin.com")
+            ):
+                continue
+            # Exclude competitor's own corporate domains (e.g. mixpanel.com, trust.mixpanel.com)
+            if any(slug and slug in netloc_clean.replace(".", "") for slug in comp_slugs):
                 continue
             seen_domains.add(parsed.netloc)
             root_url = f"{parsed.scheme}://{parsed.netloc}"

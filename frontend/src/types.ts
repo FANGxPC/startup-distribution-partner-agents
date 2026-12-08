@@ -1,9 +1,8 @@
-export type ChannelType = "podcast" | "newsletter" | "youtube" | "saas_partner";
+export type ChannelType = "podcast" | "newsletter";
 
 export interface ProviderCredentials {
   groq: string;
   gemini: string;
-  mistral: string;
   openrouter: string;
   huggingface: string;
   ollama_url: string;

@@ -15,8 +15,6 @@ from src.tools.feeds import (
     discover_hn_newsletter_blogs,
     discover_newsletters_and_blogs,
     discover_podcasts_itunes,
-    discover_saas_github_partners,
-    discover_youtube_creators,
 )
 
 
@@ -31,7 +29,7 @@ def run_scout(
 
     sys_prompt = (
         "You are a startup distribution scout. Generate concise search queries to discover "
-        "active podcasts, newsletters/blogs, and complementary tools where the startup's buyers already hang out, "
+        "active podcasts and newsletters/blogs where the startup's buyers already hang out, "
         "prioritizing channels that have covered or reviewed the listed competitors."
     )
     user_prompt = (
@@ -40,7 +38,7 @@ def run_scout(
         f"Target ICP: {profile.target_icp}\n"
         f"Niche keywords: {kw_str}\n"
         f"Competitors to reverse-engineer: {comp_str}\n"
-        "Return 2-4 podcast_queries, 2-4 web_queries (for newsletters/blogs/YouTube), and 1-2 github_queries."
+        "Return 2-4 podcast_queries and 2-4 web_queries (for newsletters/blogs)."
     )
 
     queries, _, _ = router.call_structured(
@@ -53,18 +51,9 @@ def run_scout(
     )
 
     with httpx.Client(headers={"User-Agent": USER_AGENT}, follow_redirects=True) as client:
-        with ThreadPoolExecutor(max_workers=5) as pool:
+        with ThreadPoolExecutor(max_workers=3) as pool:
             f_pod = pool.submit(discover_podcasts_itunes, queries.podcast_queries, db, client, 4)
             f_web = pool.submit(discover_newsletters_and_blogs, queries.web_queries, db, client, 3)
-            f_yt = pool.submit(discover_youtube_creators, queries.web_queries, db, client, 3)
-            f_gh = pool.submit(
-                discover_saas_github_partners,
-                queries.github_queries,
-                db,
-                client,
-                profile.competitors,
-                4,
-            )
             f_hn = pool.submit(
                 discover_hn_newsletter_blogs,
                 profile.competitors,
@@ -74,7 +63,7 @@ def run_scout(
             )
 
             all_candidates: List[PartnerCandidate] = []
-            for fut in (f_pod, f_web, f_yt, f_gh, f_hn):
+            for fut in (f_pod, f_web, f_hn):
                 try:
                     all_candidates.extend(fut.result())
                 except Exception:

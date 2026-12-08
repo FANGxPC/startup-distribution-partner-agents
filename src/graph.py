@@ -63,7 +63,7 @@ def build_reachbridge_graph(
             progress_cb(stage, msg)
 
     def scout_node(state: ReachBridgeState) -> Dict[str, Any]:
-        emit("scout", "Generating reverse-competitor queries & scanning live iTunes, RSS, YouTube, GitHub, HN feeds...")
+        emit("scout", "Generating reverse-competitor queries & scanning live iTunes Podcasts, RSS feeds, Newsletters & HN blogs...")
         profile = StartupProfile.model_validate(state["startup_profile"])
         run_id = state["run_id"]
         raw = run_scout(profile, router, db, run_id)

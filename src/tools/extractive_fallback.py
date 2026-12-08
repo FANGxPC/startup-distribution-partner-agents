@@ -37,9 +37,8 @@ def run_extractive_fallback(
         base = kws[:2] or ["SaaS founders"]
         pod_q = [f"{c} podcast" for c in comps[:2]] + [f"{b} podcast" for b in base]
         web_q = [f"{c} newsletter review" for c in comps[:2]] + [f"site:substack.com {base[0]}"]
-        gh_q = [f"{c} integration" for c in comps[:1]] + [base[0]]
         return schema_cls.model_validate(
-            {"podcast_queries": pod_q[:4], "web_queries": web_q[:4], "github_queries": gh_q[:2]}
+            {"podcast_queries": pod_q[:4], "web_queries": web_q[:4]}
         )
 
     if schema_cls is TopicGapAnalysis:
@@ -134,3 +133,4 @@ def run_extractive_fallback(
         )
 
     raise ValueError(f"No extractive fallback defined for {schema_cls.__name__}")
+

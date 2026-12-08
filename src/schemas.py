@@ -7,7 +7,7 @@ from typing import Dict, List, Literal, Optional
 from pydantic import BaseModel, Field, field_validator
 
 
-ChannelType = Literal["podcast", "newsletter", "youtube", "saas_partner"]
+ChannelType = Literal["podcast", "newsletter"]
 CandidateStatus = Literal[
     "discovered",
     "active",
@@ -144,7 +144,6 @@ class PartnerCandidate(BaseModel):
 class ScoutQueries(BaseModel):
     podcast_queries: List[str] = Field(default_factory=list, max_length=6)
     web_queries: List[str] = Field(default_factory=list, max_length=6)
-    github_queries: List[str] = Field(default_factory=list, max_length=4)
 
 
 class ExtractedQuote(BaseModel):

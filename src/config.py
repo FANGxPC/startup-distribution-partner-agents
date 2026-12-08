@@ -133,23 +133,13 @@ PROVIDER_SPECS: Dict[str, ProviderSpec] = {
         },
         free_tier_note="Google AI Studio Free Tier (RPM/RPD limits vary by Flash/Flash-Lite model)",
     ),
-    "mistral": ProviderSpec(
-        name="mistral",
-        default_models={
-            "scout": os.getenv("REACHBRIDGE_SCOUT_MODEL", "mistral-small-latest"),
-            "analyst": os.getenv("REACHBRIDGE_ANALYST_MODEL", "mistral-small-latest"),
-            "strategist": os.getenv("REACHBRIDGE_STRATEGIST_MODEL", "mistral-small-latest"),
-            "critic": os.getenv("REACHBRIDGE_CRITIC_MODEL", "mistral-small-latest"),
-        },
-        free_tier_note="Mistral La Plateforme Free Mode (dynamic workspace RPM/TPM limits)",
-    ),
     "openrouter": ProviderSpec(
         name="openrouter",
         default_models={
             "scout": os.getenv("REACHBRIDGE_OPENROUTER_MODEL", "meta-llama/llama-3.3-70b-instruct:free"),
             "analyst": os.getenv("REACHBRIDGE_OPENROUTER_MODEL", "meta-llama/llama-3.3-70b-instruct:free"),
             "strategist": os.getenv("REACHBRIDGE_OPENROUTER_MODEL", "meta-llama/llama-3.3-70b-instruct:free"),
-            "critic": os.getenv("REACHBRIDGE_OPENROUTER_CRITIC_MODEL", "mistralai/mistral-small-3.1-24b-instruct:free"),
+            "critic": os.getenv("REACHBRIDGE_OPENROUTER_CRITIC_MODEL", "meta-llama/llama-3.3-70b-instruct:free"),
         },
         free_tier_note="OpenRouter Free `:free` Models (zero-cost tier with daily request limits)",
     ),
@@ -177,10 +167,10 @@ PROVIDER_SPECS: Dict[str, ProviderSpec] = {
 
 # Cross-model role routing: Strategist and Critic prefer distinct providers when available
 ROLE_PROVIDER_PRIORITY: Dict[str, List[str]] = {
-    "scout": ["groq", "gemini", "openrouter", "mistral", "huggingface", "ollama"],
-    "analyst": ["gemini", "groq", "openrouter", "mistral", "huggingface", "ollama"],
-    "strategist": ["groq", "openrouter", "gemini", "mistral", "huggingface", "ollama"],
-    "critic": ["mistral", "openrouter", "gemini", "huggingface", "ollama", "groq"],
+    "scout": ["groq", "gemini", "openrouter", "huggingface", "ollama"],
+    "analyst": ["gemini", "groq", "openrouter", "huggingface", "ollama"],
+    "strategist": ["groq", "openrouter", "gemini", "huggingface", "ollama"],
+    "critic": ["openrouter", "gemini", "groq", "huggingface", "ollama"],
 }
 
 # Quick-fill INPUT templates ONLY (real startup scenarios & real competitors; always runs live ingestion)

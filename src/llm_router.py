@@ -71,7 +71,6 @@ class FreeLLMRouter:
         keys = api_keys or {}
         self.groq_key = (keys.get("groq") or os.getenv("GROQ_API_KEY") or "").strip()
         self.gemini_key = (keys.get("gemini") or os.getenv("GEMINI_API_KEY") or "").strip()
-        self.mistral_key = (keys.get("mistral") or os.getenv("MISTRAL_API_KEY") or "").strip()
         self.openrouter_key = (keys.get("openrouter") or os.getenv("OPENROUTER_API_KEY") or "").strip()
         self.hf_key = (keys.get("huggingface") or os.getenv("HF_TOKEN") or os.getenv("HUGGINGFACE_API_KEY") or "").strip()
         self.ollama_url = (
@@ -88,8 +87,6 @@ class FreeLLMRouter:
             avail.append("gemini")
         if self.openrouter_key:
             avail.append("openrouter")
-        if self.mistral_key:
-            avail.append("mistral")
         if self.hf_key:
             avail.append("huggingface")
         if self._ollama_models is None:
@@ -99,39 +96,6 @@ class FreeLLMRouter:
         return avail
 
     def resolve_model(self, provider: str, role: str) -> str:
-        if provider in ("openrouter", "huggingface"):
-            is_or = provider == "openrouter"
-            endpoint = (
-                "https://openrouter.ai/api/v1/chat/completions"
-                if is_or
-                else "https://router.huggingface.co/v1/chat/completions"
-            )
-            token = self.openrouter_key if is_or else self.hf_key
-            headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
-            if is_or:
-                headers["HTTP-Referer"] = "https://github.com/FANGxPC/startup-distribution-partner-agents"
-                headers["X-Title"] = "ReachBridge"
-            resp = httpx.post(
-                endpoint,
-                headers=headers,
-                json={
-                    "model": model,
-                    "messages": [
-                        {"role": "system", "content": sys_full},
-                        {"role": "user", "content": user_prompt},
-                    ],
-                    "temperature": 0.2,
-                },
-                timeout=45.0,
-            )
-            resp.raise_for_status()
-            data = resp.json()
-            content = str(data["choices"][0]["message"]["content"] or "{}")
-            usage = data.get("usage", {})
-            pt = int(usage.get("prompt_tokens", 0) or 0)
-            ct = int(usage.get("completion_tokens", 0) or 0)
-            return content, pt, ct
-
         if provider == "ollama":
             override = os.getenv("REACHBRIDGE_OLLAMA_MODEL", "").strip()
             if override:
@@ -190,25 +154,6 @@ class FreeLLMRouter:
             meta = getattr(resp, "usage_metadata", None)
             pt = int(getattr(meta, "prompt_token_count", 0) or 0)
             ct = int(getattr(meta, "candidates_token_count", 0) or 0)
-            return content, pt, ct
-
-        if provider == "mistral":
-            from mistralai.client import Mistral
-
-            client = Mistral(api_key=self.mistral_key)
-            resp = client.chat.complete(
-                model=model,
-                messages=[
-                    {"role": "system", "content": sys_full},
-                    {"role": "user", "content": user_prompt},
-                ],
-                temperature=0.2,
-                response_format={"type": "json_object"},
-            )
-            content = str(resp.choices[0].message.content or "{}")
-            usage = getattr(resp, "usage", None)
-            pt = int(getattr(usage, "prompt_tokens", 0) or 0)
-            ct = int(getattr(usage, "completion_tokens", 0) or 0)
             return content, pt, ct
 
         if provider in ("openrouter", "huggingface"):
@@ -301,7 +246,7 @@ class FreeLLMRouter:
                 return parsed, "extractive_nlp", "deterministic_bm25_v1"
             raise NoLLMProviderError(
                 "No free LLM provider is configured or reachable. Provide at least one free API key "
-                "(Groq, Gemini, OpenRouter, Mistral, or Hugging Face) or run Ollama locally."
+                "(Groq, Gemini, OpenRouter, or Hugging Face) or run Ollama locally."
             )
 
         priority = [p for p in ROLE_PROVIDER_PRIORITY.get(role, avail) if p in avail]

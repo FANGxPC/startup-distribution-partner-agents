@@ -13,7 +13,7 @@ def test_no_provider_raises_clear_error(tmp_path):
     db = ReachBridgeDB(tmp_path / "no_prov.db")
     router = FreeLLMRouter(
         db=db,
-        api_keys={"groq": "", "gemini": "", "mistral": ""},
+        api_keys={"groq": "", "gemini": ""},
         ollama_url="",
         check_local_ollama=False,
     )
@@ -32,7 +32,7 @@ def test_rate_limit_failover_and_sqlite_cache(tmp_path, monkeypatch):
     db = ReachBridgeDB(tmp_path / "failover.db")
     router = FreeLLMRouter(
         db=db,
-        api_keys={"groq": "fake_g", "mistral": "fake_m"},
+        api_keys={"groq": "fake_g", "gemini": "fake_gem"},
         check_local_ollama=False,
     )
 
@@ -45,13 +45,12 @@ def test_rate_limit_failover_and_sqlite_cache(tmp_path, monkeypatch):
         payload = ScoutQueries(
             podcast_queries=["SaaS Linear podcast"],
             web_queries=["Linear SaaS newsletter"],
-            github_queries=["linear automation"],
         ).model_dump_json()
         return payload, 120, 45
 
     monkeypatch.setattr(router, "_call_provider", fake_call_provider)
 
-    # First call: Groq fails with 429 -> fails over cleanly to Mistral
+    # First call: Groq fails with 429 -> fails over cleanly to Gemini
     res1, prov1, _ = router.call_structured(
         role="scout",
         system_prompt="Generate queries",
@@ -60,11 +59,11 @@ def test_rate_limit_failover_and_sqlite_cache(tmp_path, monkeypatch):
         run_id="run_failover",
         node_name="scout_queries",
     )
-    assert prov1 == "mistral"
+    assert prov1 == "gemini"
     assert res1.podcast_queries == ["SaaS Linear podcast"]
-    assert calls == ["groq", "mistral"]
+    assert calls == ["groq", "gemini"]
 
-    # Second identical call: served from Mistral SQLite cache with 0 extra provider calls
+    # Second identical call: served from Gemini SQLite cache with 0 extra provider calls
     res2, prov2, _ = router.call_structured(
         role="scout",
         system_prompt="Generate queries",
@@ -73,13 +72,13 @@ def test_rate_limit_failover_and_sqlite_cache(tmp_path, monkeypatch):
         run_id="run_failover",
         node_name="scout_queries_2",
     )
-    assert prov2 == "mistral"
+    assert prov2 == "gemini"
     assert res2 == res1
-    assert len(calls) == 3  # Groq attempted once more (was not cached), then Mistral served from cache!
+    assert len(calls) == 3  # Groq attempted once more (was not cached), then Gemini served from cache!
 
     summary = db.get_run_usage_summary("run_failover")
     assert summary["cache_hits"] == 1
-    assert "groq->mistral" in summary["failovers"]
+    assert "groq->gemini" in summary["failovers"]
 
 
 def test_zero_key_extractive_fallback(tmp_path):

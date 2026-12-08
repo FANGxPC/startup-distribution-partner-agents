@@ -74,4 +74,59 @@ def test_negotiate_endpoint():
     body = resp.json()
     assert body["is_profitable_at_ask"] is False
     assert body["max_safe_flat_fee_eur"] == 208.0
+    assert body["required_break_even_signups"] == 2.81
+    assert body["required_break_even_conv_pct"] == 3.51
+    assert len(body["sensitivity_table"]) == 16
+
+    # Verify unknown reach behavior via API
+    resp_unk = client.post(
+        "/api/negotiate",
+        json={
+            "profile": {
+                "name": "SyncPulse",
+                "url": "https://syncpulse.dev",
+                "one_liner": "Turns calls into Linear issues.",
+                "target_icp": "Seed SaaS teams",
+                "verified_capabilities": ["Linear sync"],
+                "competitors": ["Linear"],
+                "ltv_eur": 200.0,
+                "gross_margin_pct": 80.0,
+                "weekly_hours": 2.0,
+            },
+            "partner_name": "Unknown Pod",
+            "asked_flat_fee_eur": 400.0,
+            "providers": {"ollama_url": ""},
+        },
+    )
+    assert resp_unk.status_code == 200
+    b_unk = resp_unk.json()
+    assert b_unk["reach_known"] is False
+    assert b_unk["reach_display"] == "unknown"
+    assert b_unk["max_safe_flat_fee_eur"] is None
+
+
+def test_outcomes_api_endpoint(tmp_path, monkeypatch):
+    from src.db import ReachBridgeDB
+
+    monkeypatch.setattr(server, "db", ReachBridgeDB(tmp_path / "api_outcomes.db"))
+    client = TestClient(server.app)
+    resp = client.post(
+        "/api/outcomes",
+        json={
+            "run_id": "run_test_1",
+            "partner_id": "pod_abc",
+            "partner_name": "SaaS Talks",
+            "partner_key": "https://saastalks.example.com/rss",
+            "channel_type": "podcast",
+            "utm_campaign": "syncpulse_saas_talks",
+            "status": "published",
+            "signups_driven": 6,
+            "notes": "Confirmed 6 paid conversions via UTM",
+        },
+    )
+    assert resp.status_code == 200
+    rows = resp.json()["outcomes"]
+    assert len(rows) == 1
+    assert rows[0]["status"] == "published"
+    assert rows[0]["signups_driven"] == 6
 

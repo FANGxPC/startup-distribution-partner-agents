@@ -8,7 +8,7 @@ import {
   type Node,
   type Edge,
 } from "@xyflow/react";
-import { Mic, Mail, Video, Code2, Sparkles, Swords } from "lucide-react";
+import { Mic, Mail, Sparkles, Swords } from "lucide-react";
 import type { PartnerCandidate } from "../types";
 
 interface OverlapProps {
@@ -30,18 +30,20 @@ function HubNode({ data }: { data: { label: string; kind: "startup" | "competito
   const isStartup = data.kind === "startup";
   return (
     <div
-      className={`px-3.5 py-2 rounded-xl border text-center shadow-lg ${
+      className={`px-3.5 py-2 rounded-lg border text-center shadow-xs ${
         isStartup
-          ? "bg-sky-500/20 border-sky-400 text-sky-100 shadow-sky-500/20"
-          : "bg-purple-500/15 border-purple-400/70 text-purple-100"
+          ? "bg-slate-900 border-slate-900 text-white"
+          : "bg-indigo-50 border-indigo-200 text-indigo-950"
       }`}
     >
       <Handle type="target" position={Position.Top} className="!opacity-0" />
-      <div className="flex items-center justify-center gap-1.5 text-xs font-bold">
-        {isStartup ? <Sparkles className="w-3.5 h-3.5 text-sky-400" /> : <Swords className="w-3.5 h-3.5 text-purple-400" />}
+      <div className="flex items-center justify-center gap-1.5 text-xs font-semibold">
+        {isStartup ? <Sparkles className="w-3.5 h-3.5 text-blue-300" /> : <Swords className="w-3.5 h-3.5 text-indigo-600" />}
         <span>{data.label}</span>
       </div>
-      <div className="text-[10px] text-slate-400">{isStartup ? "Your Startup" : "Competitor"}</div>
+      <div className={`text-[10px] ${isStartup ? "text-slate-300" : "text-indigo-700"}`}>
+        {isStartup ? "Your Startup" : "Competitor"}
+      </div>
       <Handle type="source" position={Position.Bottom} className="!opacity-0" />
     </div>
   );
@@ -49,25 +51,18 @@ function HubNode({ data }: { data: { label: string; kind: "startup" | "competito
 
 function PartnerFlowNode({ data }: { data: { cand: PartnerCandidate; tier: "green" | "amber" | "red"; selected: boolean } }) {
   const { cand, tier, selected } = data;
-  const Icon =
-    cand.channel_type === "podcast"
-      ? Mic
-      : cand.channel_type === "newsletter"
-      ? Mail
-      : cand.channel_type === "youtube"
-      ? Video
-      : Code2;
+  const Icon = cand.channel_type === "podcast" ? Mic : Mail;
 
   const palette = {
-    green: "bg-emerald-950/70 border-emerald-400/70 text-emerald-100",
-    amber: "bg-amber-950/60 border-amber-400/70 text-amber-100",
-    red: "bg-rose-950/60 border-rose-500/60 text-rose-200 opacity-80",
+    green: "bg-emerald-50 border-emerald-300 text-emerald-950",
+    amber: "bg-amber-50 border-amber-300 text-amber-950",
+    red: "bg-rose-50/90 border-rose-200 text-rose-900 opacity-85",
   }[tier];
 
   return (
     <div
-      className={`px-3 py-2 rounded-xl border max-w-[178px] cursor-pointer transition-all ${palette} ${
-        selected ? "ring-2 ring-white shadow-xl scale-[1.03]" : ""
+      className={`px-3 py-2 rounded-lg border max-w-[184px] cursor-pointer transition-all shadow-xs ${palette} ${
+        selected ? "ring-2 ring-blue-600 shadow-md" : ""
       }`}
     >
       <Handle type="target" position={Position.Top} className="!opacity-0" />
@@ -76,11 +71,11 @@ function PartnerFlowNode({ data }: { data: { cand: PartnerCandidate; tier: "gree
           <Icon className="w-3.5 h-3.5 shrink-0" />
           <span className="text-[11.5px] font-semibold truncate">{cand.name}</span>
         </div>
-        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-black/40">
-          {cand.competitor_overlap?.length ? `${cand.competitor_overlap.length} overlap` : "adj"}
+        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/80 border border-black/10">
+          {cand.competitor_overlap?.length ? `${cand.competitor_overlap.length} hit` : "adj"}
         </span>
       </div>
-      <div className="text-[10px] text-slate-300/80 mt-0.5 truncate">
+      <div className="text-[10px] text-slate-600 mt-0.5 truncate">
         {tier === "red" ? cand.kill_reason || cand.status : `${cand.days_inactive ?? "?"}d ago · ${cand.channel_type}`}
       </div>
       <Handle type="source" position={Position.Bottom} className="!opacity-0" />
@@ -129,7 +124,7 @@ export const OverlapNetwork: React.FC<OverlapProps> = ({
         id: `e-start-${cid}`,
         source: "START",
         target: cid,
-        style: { stroke: "rgba(168,85,247,0.45)", strokeWidth: 1.5 },
+        style: { stroke: "#818cf8", strokeWidth: 1.5 },
       });
     });
 
@@ -140,7 +135,7 @@ export const OverlapNetwork: React.FC<OverlapProps> = ({
       nList.push({
         id: cand.id,
         type: "partner",
-        position: { x: col * 195 - 40, y: 245 + row * 95 },
+        position: { x: col * 198 - 40, y: 245 + row * 95 },
         data: { cand, tier, selected: selectedId === cand.id },
       });
 
@@ -149,7 +144,7 @@ export const OverlapNetwork: React.FC<OverlapProps> = ({
         source: "START",
         target: cand.id,
         style: {
-          stroke: tier === "red" ? "rgba(239,68,68,0.22)" : "rgba(148,163,184,0.22)",
+          stroke: tier === "red" ? "#fda4af" : "#cbd5e1",
           strokeWidth: 1.2,
         },
       });
@@ -162,7 +157,7 @@ export const OverlapNetwork: React.FC<OverlapProps> = ({
             source: compId,
             target: cand.id,
             animated: true,
-            style: { stroke: "#22c55e", strokeWidth: 2 },
+            style: { stroke: "#10b981", strokeWidth: 2 },
           });
         }
       });
@@ -173,18 +168,18 @@ export const OverlapNetwork: React.FC<OverlapProps> = ({
 
   if (!candidates.length) {
     return (
-      <div className="h-[380px] rounded-xl border border-dashed border-white/15 bg-[#060a13] flex flex-col items-center justify-center text-center p-6">
-        <Sparkles className="w-8 h-8 text-sky-400/70 mb-2" />
-        <p className="text-sm font-medium text-slate-200">No Live Distribution Map Yet</p>
-        <p className="text-xs text-slate-400 max-w-sm mt-1">
-          Pick a startup preset above or enter your live URL, then click <strong>Launch Multi-Agent Scan</strong> to map active podcasts, newsletters, YouTube creators, and SaaS partners.
+      <div className="h-[340px] rounded-lg border border-dashed border-slate-300 bg-slate-50/70 flex flex-col items-center justify-center text-center p-6">
+        <Sparkles className="w-7 h-7 text-slate-400 mb-2" />
+        <p className="text-sm font-semibold text-slate-800">No Channel Verification Graph Yet</p>
+        <p className="text-xs text-slate-500 max-w-sm mt-1">
+          Select a startup preset or enter a live URL above, then run a verification scan to map active podcasts and newsletters with competitor mentions.
         </p>
       </div>
     );
   }
 
   return (
-    <div className="h-[400px] w-full rounded-xl border border-white/10 bg-[#060a13] overflow-hidden">
+    <div className="h-[360px] w-full rounded-lg border border-slate-200 bg-slate-50/60 overflow-hidden">
       <ReactFlow
         nodes={nodes}
         edges={edges}
@@ -197,10 +192,9 @@ export const OverlapNetwork: React.FC<OverlapProps> = ({
         }}
         proOptions={{ hideAttribution: true }}
       >
-        <Background color="rgba(148,163,184,0.08)" gap={18} />
+        <Background color="#e2e8f0" gap={18} />
         <Controls showInteractive={false} />
       </ReactFlow>
     </div>
   );
 };
-

@@ -24,6 +24,7 @@ from src.schemas import (
     HumanDecision,
     MarginLimits,
     PartnerCandidate,
+    RunParameters,
     StartupProfile,
 )
 from src.tools.deterministic import apply_deterministic_filters, compute_margin_limits
@@ -33,6 +34,7 @@ from src.tools.feeds import USER_AGENT
 class ReachBridgeState(TypedDict):
     run_id: str
     startup_profile: Dict[str, Any]
+    parameters: Dict[str, Any]
     margin_limits: Dict[str, Any]
     started_perf: float
     raw_candidates: List[Dict[str, Any]]
@@ -71,7 +73,8 @@ def build_reachbridge_graph(
         }
 
     def filter_node(state: ReachBridgeState) -> Dict[str, Any]:
-        emit("filter", "Running 0-token deterministic firewall (>45d inactivity kill, HTTP checks, competitor overlap, margin math)...")
+        params = RunParameters.model_validate(state.get("parameters") or {})
+        emit("filter", f"Running 0-token deterministic firewall (>{params.inactive_cutoff_days}d inactivity kill, HTTP checks, competitor overlap, margin math)...")
         profile = StartupProfile.model_validate(state["startup_profile"])
         raw = [PartnerCandidate.model_validate(c) for c in state["raw_candidates"]]
         pitched_keys = db.get_previously_pitched_keys()
@@ -85,6 +88,7 @@ def build_reachbridge_graph(
                 channel_boosts=boosts,
                 db=db,
                 client=client,
+                inactive_cutoff_days=params.inactive_cutoff_days,
             )
 
         db.save_candidates(state["run_id"], filtered)
@@ -123,6 +127,7 @@ def build_reachbridge_graph(
 
     def strategist_node(state: ReachBridgeState) -> Dict[str, Any]:
         rev = int(state.get("revision_count", 0))
+        params = RunParameters.model_validate(state.get("parameters") or {})
         emit("strategist", f"Drafting margin-safe offers & Partner Kits (round {rev + 1})...")
         profile = StartupProfile.model_validate(state["startup_profile"])
         limits = MarginLimits.model_validate(state["margin_limits"])
@@ -159,6 +164,7 @@ def build_reachbridge_graph(
                 router=router,
                 run_id=state["run_id"],
                 revision_feedback=feedback,
+                max_pitch_words=params.max_pitch_words,
             )
             proposals[cid] = proposal.model_dump()
             strat_meta[cid] = {"provider": provider, "model_label": model_label}
@@ -171,6 +177,7 @@ def build_reachbridge_graph(
 
     def critic_node(state: ReachBridgeState) -> Dict[str, Any]:
         iteration = int(state.get("revision_count", 0)) + 1
+        params = RunParameters.model_validate(state.get("parameters") or {})
         emit("critic", f"Red-Team Critic & Anti-Slop Firewall auditing pitches (round {iteration})...")
         profile = StartupProfile.model_validate(state["startup_profile"])
         limits = MarginLimits.model_validate(state["margin_limits"])
@@ -203,6 +210,7 @@ def build_reachbridge_graph(
                 iteration=iteration,
                 strategist_provider=meta.get("provider", ""),
                 strategist_model_label=meta.get("model_label", ""),
+                max_pitch_words=params.max_pitch_words,
             )
             critiques[cid] = critique.model_dump()
             debate_history.append(critique.model_dump())
@@ -212,7 +220,7 @@ def build_reachbridge_graph(
         updated_candidates: List[PartnerCandidate] = []
         for c in candidates:
             crit = critiques.get(c.id)
-            if crit and not crit.get("passed") and iteration >= MAX_CRITIC_REVISIONS:
+            if crit and not crit.get("passed") and iteration >= params.max_critic_revisions:
                 c.status = "killed_critic"
                 reasons = crit.get("deterministic_violations", []) + crit.get("critic_issues", [])
                 c.kill_reason = "; ".join(reasons)[:300] or "Flagged by Red-Team Critic"
@@ -231,16 +239,23 @@ def build_reachbridge_graph(
 
     def route_after_critic(state: ReachBridgeState) -> str:
         rev_count = int(state.get("revision_count", 0))
+        params = RunParameters.model_validate(state.get("parameters") or {})
         critiques = state.get("critiques", {})
         any_failed = any(not c.get("passed", False) for c in critiques.values())
-        if any_failed and rev_count < MAX_CRITIC_REVISIONS:
+        if any_failed and rev_count < params.max_critic_revisions:
             return "strategist"
         return "human_checkpoint"
 
     def human_checkpoint_node(state: ReachBridgeState) -> Dict[str, Any]:
         emit("checkpoint", "Paused at Durable Human Judgment Gate — awaiting founder trade-offs & approval.")
+        params = RunParameters.model_validate(state.get("parameters") or {})
         elapsed_so_far = max(1.0, time.perf_counter() - float(state.get("started_perf", time.perf_counter())))
-        db.update_run_status(state["run_id"], "awaiting_human", agent_duration_secs=round(elapsed_so_far, 1), manual_baseline_mins=390.0)
+        db.update_run_status(
+            state["run_id"],
+            "awaiting_human",
+            agent_duration_secs=round(elapsed_so_far, 1),
+            manual_baseline_mins=float(params.manual_baseline_mins or 0.0),
+        )
 
         payload = {
             "run_id": state["run_id"],
@@ -289,7 +304,8 @@ def build_reachbridge_graph(
         db.save_candidates(run_id, candidates)
         db.save_human_decisions(run_id, decisions)
         elapsed_total = max(1.0, time.perf_counter() - float(state.get("started_perf", time.perf_counter())))
-        db.update_run_status(run_id, "completed", agent_duration_secs=round(elapsed_total, 1), manual_baseline_mins=390.0)
+        params = RunParameters.model_validate(state.get("parameters") or {})
+        db.update_run_status(run_id, "completed", agent_duration_secs=round(elapsed_total, 1), manual_baseline_mins=float(params.manual_baseline_mins or 0.0))
 
         return {
             "candidates": [c.model_dump() for c in candidates],
@@ -323,11 +339,17 @@ def build_reachbridge_graph(
     return builder.compile(checkpointer=saver)
 
 
-def initial_graph_state(run_id: str, profile: StartupProfile) -> ReachBridgeState:
-    limits = compute_margin_limits(profile)
+def initial_graph_state(
+    run_id: str,
+    profile: StartupProfile,
+    params: Optional[RunParameters] = None,
+) -> ReachBridgeState:
+    p = params or RunParameters()
+    limits = compute_margin_limits(profile, params=p)
     return {
         "run_id": run_id,
         "startup_profile": profile.model_dump(),
+        "parameters": p.model_dump(),
         "margin_limits": limits.model_dump(),
         "started_perf": time.perf_counter(),
         "raw_candidates": [],

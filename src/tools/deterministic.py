@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from concurrent.futures import ThreadPoolExecutor
 import email.utils
 from datetime import datetime, timezone
@@ -18,7 +19,7 @@ from src.config import (
     SUBMISSION_KEYWORDS,
 )
 from src.db import ReachBridgeDB
-from src.schemas import MarginLimits, PartnerCandidate, StartupProfile
+from src.schemas import MarginLimits, PartnerCandidate, RunParameters, SignalBreakdown, StartupProfile
 from src.tools.feeds import clean_html_text, fetch_url_live_or_cached
 from src.tools.grounding import build_default_claims_from_evidence
 
@@ -47,15 +48,24 @@ def parse_timestamp_utc(date_str: str) -> Optional[datetime]:
         return None
 
 
-def compute_margin_limits(profile: StartupProfile) -> MarginLimits:
+def compute_margin_limits(
+    profile: StartupProfile,
+    params: Optional[RunParameters] = None,
+) -> MarginLimits:
     """Deterministic unit-economics ceiling so partnerships never destroy margin."""
+    p = params or RunParameters()
     gross_margin_ratio = profile.gross_margin_pct / 100.0
-    max_safe_cpa = round(profile.ltv_eur * gross_margin_ratio * RISK_BUFFER, 2)
-    max_safe_rev_share = round(min(30.0, profile.gross_margin_pct * 0.40), 1)
+    max_safe_cpa = round(profile.ltv_eur * gross_margin_ratio * p.risk_buffer, 2)
+    max_safe_rev_share = round(
+        min(p.max_rev_share_cap_pct, profile.gross_margin_pct * p.margin_rev_share_fraction),
+        1,
+    )
     return MarginLimits(
         max_safe_cpa_eur=max_safe_cpa,
         max_safe_rev_share_pct=max_safe_rev_share,
-        risk_buffer=RISK_BUFFER,
+        risk_buffer=p.risk_buffer,
+        max_rev_share_cap_pct=p.max_rev_share_cap_pct,
+        margin_rev_share_fraction=p.margin_rev_share_fraction,
     )
 
 
@@ -131,54 +141,66 @@ def compute_cadence_and_recency(
 
 
 def detect_competitor_overlap(candidate: PartnerCandidate, competitors: List[str]) -> List[str]:
-    """Match real competitor names against fetched titles and excerpts."""
+    """Match real competitor names (word-boundary aware) against fetched titles and excerpts."""
     matched: set[str] = set()
     for ev in candidate.evidence_items:
         haystack = f"{ev.title} {ev.raw_excerpt}".lower()
         for comp in competitors:
-            comp_clean = comp.strip().lower()
-            if comp_clean and comp_clean in haystack:
-                matched.add(comp.strip())
-                ev.competitor_mentioned = comp.strip()
+            comp_clean = comp.strip()
+            if not comp_clean:
+                continue
+            pattern = re.compile(rf"(?<![a-z0-9]){re.escape(comp_clean.lower())}(?![a-z0-9])")
+            if pattern.search(haystack):
+                matched.add(comp_clean)
+                if not ev.competitor_mentioned:
+                    ev.competitor_mentioned = comp_clean
     return sorted(matched)
 
 
-def compute_leverage_score(
+def build_signal_breakdown(
     candidate: PartnerCandidate,
-    channel_boosts: Dict[str, float],
-) -> float:
-    """Transparent 0-100 deterministic leverage score."""
-    score = 10.0  # Base score for verified reachable channel
+    channel_wins: Optional[Dict[str, float]] = None,
+    cutoff_days: int = INACTIVE_CUTOFF_DAYS,
+) -> SignalBreakdown:
+    """Construct transparent breakdown from strictly verifiable HTTP/RSS/DB signals."""
+    verified_claims = sum(1 for cl in candidate.claims if cl.verified)
+    unverified_claims = sum(1 for cl in candidate.claims if not cl.verified)
+    wins = int((channel_wins or {}).get(candidate.channel_type, 0))
+    reach_val = candidate.estimated_reach if (candidate.estimated_reach and candidate.estimated_reach > 0) else None
 
-    # 1. Freshness (max 25)
-    if candidate.days_inactive is not None:
-        if candidate.days_inactive <= 7:
-            score += 25.0
-        elif candidate.days_inactive <= 21:
-            score += 18.0
-        elif candidate.days_inactive <= INACTIVE_CUTOFF_DAYS:
-            score += 8.0
+    effective_http = candidate.http_status or next(
+        (ev.http_status for ev in candidate.evidence_items if ev.http_status), 0
+    )
+    return SignalBreakdown(
+        http_reachable=200 <= effective_http < 400 and bool(candidate.evidence_items),
+        http_status=effective_http,
+        days_since_last_post=candidate.days_inactive,
+        active_within_cutoff=(
+            candidate.days_inactive is not None and candidate.days_inactive <= cutoff_days
+        ),
+        cutoff_days_used=cutoff_days,
+        posts_per_month=candidate.posts_per_month,
+        verified_competitor_overlap_count=len(candidate.competitor_overlap),
+        verified_competitor_overlap=list(candidate.competitor_overlap),
+        has_public_submission_url=bool(candidate.submission_url),
+        verified_claims_count=verified_claims,
+        unverified_claims_count=unverified_claims,
+        logged_outcome_wins=wins,
+        estimated_reach=reach_val,
+        reach_status=f"{reach_val:,} (founder-entered)" if reach_val else "unknown",
+    )
 
-    # 2. Competitor overlap bonus (max 30)
-    if candidate.competitor_overlap:
-        score += min(30.0, 20.0 + 10.0 * (len(candidate.competitor_overlap) - 1))
 
-    # 3. Publishing cadence (max 15)
-    if candidate.posts_per_month >= 4.0:
-        score += 15.0
-    elif candidate.posts_per_month >= 2.0:
-        score += 10.0
-    elif candidate.posts_per_month >= 1.0:
-        score += 5.0
-
-    # 4. Public submission path verified (10)
-    if candidate.submission_url:
-        score += 10.0
-
-    # 5. Historical conversion boost from SQLite outcomes (max 10)
-    score += min(10.0, channel_boosts.get(candidate.channel_type, 0.0))
-
-    return round(min(100.0, score), 1)
+def _signal_sort_key(c: PartnerCandidate) -> tuple:
+    sb = c.signal_breakdown
+    return (
+        c.status == "active",
+        sb.verified_competitor_overlap_count,
+        sb.has_public_submission_url,
+        sb.logged_outcome_wins,
+        sb.posts_per_month,
+        -(sb.days_since_last_post if sb.days_since_last_post is not None else 9999),
+    )
 
 
 def apply_deterministic_filters(
@@ -189,8 +211,9 @@ def apply_deterministic_filters(
     db: ReachBridgeDB,
     client: httpx.Client,
     now_utc: Optional[datetime] = None,
+    inactive_cutoff_days: int = INACTIVE_CUTOFF_DAYS,
 ) -> List[PartnerCandidate]:
-    """Run all zero-token filters: deduplicate, >45d kill gate, competitor overlap, public paths, leverage score."""
+    """Run zero-token filters: deduplicate, >cutoff-day kill gate, competitor overlap, public paths, signal breakdown."""
     seen_names: set[str] = set()
     processed: List[PartnerCandidate] = []
 
@@ -201,6 +224,7 @@ def apply_deterministic_filters(
         seen_names.add(norm_name)
 
         if c.status == "killed_unreachable":
+            c.signal_breakdown = build_signal_breakdown(c, channel_boosts, cutoff_days=inactive_cutoff_days)
             processed.append(c)
             continue
 
@@ -208,6 +232,7 @@ def apply_deterministic_filters(
         if partner_key in previously_pitched_keys:
             c.status = "killed_inactive"
             c.kill_reason = "Already pitched in previous weekly memory ledger"
+            c.signal_breakdown = build_signal_breakdown(c, channel_boosts, cutoff_days=inactive_cutoff_days)
             processed.append(c)
             continue
 
@@ -219,23 +244,25 @@ def apply_deterministic_filters(
         if days_inactive is None:
             c.status = "killed_unreachable"
             c.kill_reason = "No parseable publish timestamp in fetched feed"
+            c.signal_breakdown = build_signal_breakdown(c, channel_boosts, cutoff_days=inactive_cutoff_days)
             processed.append(c)
             continue
 
-        if days_inactive > INACTIVE_CUTOFF_DAYS:
+        if days_inactive > inactive_cutoff_days:
             c.status = "killed_inactive"
-            c.kill_reason = f"Inactive channel ({days_inactive} days since last post > {INACTIVE_CUTOFF_DAYS}d cutoff)"
+            c.kill_reason = f"Inactive channel ({days_inactive} days since last post > {inactive_cutoff_days}d cutoff)"
+            c.signal_breakdown = build_signal_breakdown(c, channel_boosts, cutoff_days=inactive_cutoff_days)
             processed.append(c)
             continue
 
         c.competitor_overlap = detect_competitor_overlap(c, profile.competitors)
-        c.leverage_score = compute_leverage_score(c, channel_boosts)
         c.status = "active"
         if not c.claims:
             c.claims = build_default_claims_from_evidence(c.evidence_items)
+        c.signal_breakdown = build_signal_breakdown(c, channel_boosts, cutoff_days=inactive_cutoff_days)
         processed.append(c)
 
-    processed.sort(key=lambda item: (item.status == "active", item.leverage_score), reverse=True)
+    processed.sort(key=_signal_sort_key, reverse=True)
 
     # Probe public submission paths only for top 10 active candidates (saves 80% HTTP time)
     top_active = [c for c in processed if c.status == "active"][:10]
@@ -250,10 +277,10 @@ def apply_deterministic_filters(
                 sub_url, sub_notes = fut.result()
                 cand.submission_url = sub_url
                 cand.submission_guidelines = sub_notes
-                cand.leverage_score = compute_leverage_score(cand, channel_boosts)
+                cand.signal_breakdown = build_signal_breakdown(cand, channel_boosts, cutoff_days=inactive_cutoff_days)
             except Exception:
                 pass
 
-    processed.sort(key=lambda item: (item.status == "active", item.leverage_score), reverse=True)
+    processed.sort(key=_signal_sort_key, reverse=True)
     return processed
 

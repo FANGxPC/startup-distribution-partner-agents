@@ -48,6 +48,34 @@ export interface ClaimRecord {
   verification_note: string;
 }
 
+export interface SignalBreakdown {
+  http_reachable: boolean;
+  http_status: number;
+  days_since_last_post?: number | null;
+  active_within_cutoff: boolean;
+  cutoff_days_used: number;
+  posts_per_month: number;
+  verified_competitor_overlap_count: number;
+  verified_competitor_overlap: string[];
+  has_public_submission_url: boolean;
+  verified_claims_count: number;
+  unverified_claims_count: number;
+  logged_outcome_wins: number;
+  estimated_reach?: number | null;
+  reach_status: string;
+}
+
+export interface RunParameters {
+  inactive_cutoff_days: number;
+  risk_buffer: number;
+  max_rev_share_cap_pct: number;
+  margin_rev_share_fraction: number;
+  max_pitch_words: number;
+  max_critic_revisions: number;
+  counter_base_fee_ratio: number;
+  manual_baseline_mins?: number | null;
+}
+
 export interface PartnerCandidate {
   id: string;
   name: string;
@@ -62,7 +90,8 @@ export interface PartnerCandidate {
   days_inactive?: number | null;
   posts_per_month: number;
   competitor_overlap: string[];
-  leverage_score: number;
+  signal_breakdown?: SignalBreakdown;
+  estimated_reach?: number | null;
   status: string;
   kill_reason: string;
   evidence_items: EvidenceItem[];
@@ -122,19 +151,37 @@ export interface UsageSummary {
   failovers: string[];
 }
 
+export interface SensitivityRow {
+  ctr_pct: number;
+  conv_pct: number;
+  expected_clicks: number;
+  expected_paid_signups: number;
+  expected_gross_profit_eur: number;
+  net_profit_eur: number;
+  roi_pct?: number | null;
+  within_safe_buffer: boolean;
+}
+
 export interface NegotiationResult {
   partner_name: string;
   asked_flat_fee_eur: number;
   asked_rev_share_pct: number;
-  estimated_reach: number;
-  assumed_ctr_pct: number;
-  assumed_signup_conv_pct: number;
-  expected_paid_signups: number;
-  expected_gross_profit_eur: number;
-  max_safe_flat_fee_eur: number;
+  estimated_reach?: number | null;
+  reach_known: boolean;
+  reach_display: string;
+  assumed_ctr_pct?: number | null;
+  assumed_signup_conv_pct?: number | null;
+  gp_per_signup_eur: number;
+  required_break_even_signups: number;
+  required_break_even_conv_pct?: number | null;
+  required_safe_conv_pct?: number | null;
+  expected_paid_signups?: number | null;
+  expected_gross_profit_eur?: number | null;
+  max_safe_flat_fee_eur?: number | null;
   max_safe_bounty_per_signup_eur: number;
-  is_profitable_at_ask: boolean;
+  is_profitable_at_ask?: boolean | null;
   recommendation: string;
+  sensitivity_table?: SensitivityRow[];
   counter_draft?: {
     counter_offer_summary: string;
     reply_subject: string;

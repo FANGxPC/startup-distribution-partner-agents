@@ -76,7 +76,9 @@ function PartnerFlowNode({ data }: { data: { cand: PartnerCandidate; tier: "gree
           <Icon className="w-3.5 h-3.5 shrink-0" />
           <span className="text-[11.5px] font-semibold truncate">{cand.name}</span>
         </div>
-        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-black/40">{cand.leverage_score}</span>
+        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-black/40">
+          {cand.competitor_overlap?.length ? `${cand.competitor_overlap.length} overlap` : "adj"}
+        </span>
       </div>
       <div className="text-[10px] text-slate-300/80 mt-0.5 truncate">
         {tier === "red" ? cand.kill_reason || cand.status : `${cand.days_inactive ?? "?"}d ago · ${cand.channel_type}`}
@@ -201,3 +203,4 @@ export const OverlapNetwork: React.FC<OverlapProps> = ({
     </div>
   );
 };
+

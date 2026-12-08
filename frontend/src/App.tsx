@@ -35,6 +35,7 @@ import type {
   NegotiationResult,
   PartnerCandidate,
   ProviderCredentials,
+  RunParameters,
   StartupProfile,
   UsageSummary,
 } from "./types";
@@ -57,6 +58,17 @@ interface RunDataPayload {
   run_meta?: { agent_duration_secs?: number; manual_baseline_mins?: number };
   competitor_matrix?: Record<string, Record<string, number>>;
 }
+
+const DEFAULT_PARAMETERS: RunParameters = {
+  inactive_cutoff_days: 45,
+  risk_buffer: 0.35,
+  max_rev_share_cap_pct: 30.0,
+  margin_rev_share_fraction: 0.4,
+  max_pitch_words: 145,
+  max_critic_revisions: 2,
+  counter_base_fee_ratio: 0.7,
+  manual_baseline_mins: 390,
+};
 
 const DEFAULT_CREDS: ProviderCredentials = {
   groq: "",
@@ -88,6 +100,8 @@ export default function App() {
   const [keywordsText, setKeywordsText] = useState("");
   const [competitorsText, setCompetitorsText] = useState("");
   const [showTruthBase, setShowTruthBase] = useState(false);
+  const [runParams, setRunParams] = useState<RunParameters>(DEFAULT_PARAMETERS);
+  const [paramDocs, setParamDocs] = useState<Record<string, { default: number; unit: string; description: string }>>({});
 
   const [creds, setCreds] = useState<ProviderCredentials>(DEFAULT_CREDS);
   const [availableProviders, setAvailableProviders] = useState<string[]>([]);
@@ -120,11 +134,11 @@ export default function App() {
   const [checkpointError, setCheckpointError] = useState<string>("");
   const [resuming, setResuming] = useState<boolean>(false);
 
-  // Negotiation state
+  // Negotiation state (reach defaults to empty = "unknown" unless founder enters it)
   const [negPartner, setNegPartner] = useState("SaaS Growth Weekly");
   const [negFee, setNegFee] = useState(400);
   const [negRev, setNegRev] = useState(0);
-  const [negReach, setNegReach] = useState(4000);
+  const [negReach, setNegReach] = useState<string>("");
   const [negCtr, setNegCtr] = useState(2.0);
   const [negConv, setNegConv] = useState(2.5);
   const [negReply, setNegReply] = useState("We charge €400 for a featured newsletter sponsorship.");
@@ -157,6 +171,8 @@ export default function App() {
       .then((r) => r.json())
       .then((boot) => {
         setPresets(boot.presets || {});
+        if (boot.parameter_docs) setParamDocs(boot.parameter_docs);
+        if (boot.default_parameters) setRunParams(boot.default_parameters);
         setAvailableProviders(boot.available_providers || []);
         setOllamaModels(boot.ollama_models || []);
         setPastRuns(boot.past_runs || []);
@@ -277,7 +293,7 @@ export default function App() {
       const resp = await fetch("/api/runs/start", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ profile: currentProfilePayload(), providers: creds }),
+        body: JSON.stringify({ profile: currentProfilePayload(), providers: creds, parameters: runParams }),
       });
       const body = await resp.json();
       if (!resp.ok) throw new Error(body.detail || "Failed to launch");
@@ -373,6 +389,8 @@ export default function App() {
     }
   };
 
+  const parsedNegReach = negReach.trim() === "" ? null : Math.max(0, Number(negReach));
+
   const handleNegotiate = async () => {
     const resp = await fetch("/api/negotiate", {
       method: "POST",
@@ -383,11 +401,12 @@ export default function App() {
         partner_name: negPartner,
         asked_flat_fee_eur: negFee,
         asked_rev_share_pct: negRev,
-        estimated_reach: negReach,
+        estimated_reach: parsedNegReach,
         assumed_ctr_pct: negCtr,
         assumed_signup_conv_pct: negConv,
         partner_reply_text: negReply,
         providers: creds,
+        parameters: runParams,
       }),
     });
     if (resp.ok) setNegResult(await resp.json());
@@ -610,6 +629,43 @@ export default function App() {
                   </div>
                 </div>
               </div>
+
+              {/* Editable Guardrail Parameters with Documented Defaults */}
+              <div className="md:col-span-2 pt-2 border-t border-white/10">
+                <div className="text-[11px] uppercase text-slate-400 font-semibold mb-2">
+                  Editable Guardrail Parameters (All Constants Exposed with Defaults)
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {(
+                    [
+                      ["inactive_cutoff_days", "Inactive Cutoff (d)", 1],
+                      ["risk_buffer", "Risk Buffer (0-0.8)", 0.05],
+                      ["max_rev_share_cap_pct", "Rev-Share Cap (%)", 1],
+                      ["margin_rev_share_fraction", "Margin Rev Fraction", 0.05],
+                      ["max_pitch_words", "Max Pitch Words", 5],
+                      ["max_critic_revisions", "Critic Rounds", 1],
+                      ["counter_base_fee_ratio", "Counter Base Ratio", 0.05],
+                      ["manual_baseline_mins", "Manual Baseline (m)", 15],
+                    ] as const
+                  ).map(([key, label, step]) => (
+                    <div key={key} className="p-2 rounded-lg bg-[#070b14] border border-white/10">
+                      <label className="block text-[10px] uppercase text-slate-400 font-semibold">{label}</label>
+                      <input
+                        type="number"
+                        step={step}
+                        value={Number(runParams[key] ?? 0)}
+                        onChange={(e) => setRunParams({ ...runParams, [key]: Number(e.target.value) })}
+                        className="w-full mt-1 px-2 py-1 rounded bg-slate-900 border border-white/10 text-xs text-slate-100"
+                      />
+                      {paramDocs[key] && (
+                        <div className="text-[9.5px] text-slate-500 mt-1 leading-tight">
+                          Default: {paramDocs[key].default} {paramDocs[key].unit}. {paramDocs[key].description}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
           )}
         </section>
@@ -724,8 +780,8 @@ export default function App() {
                         <div>
                           <h3 className="text-sm font-bold text-white">{selectedCand.name}</h3>
                           <p className="text-[11.5px] text-slate-400">
-                            {selectedCand.channel_type.toUpperCase()} · Leverage <strong className="text-sky-300">{selectedCand.leverage_score}/100</strong> · Last post{" "}
-                            {selectedCand.days_inactive ?? "?"}d ago · HTTP {selectedCand.http_status || "?"}
+                            {selectedCand.channel_type.toUpperCase()} · Last post {selectedCand.days_inactive ?? "?"}d ago · {selectedCand.posts_per_month}/mo · HTTP {selectedCand.http_status || "?"} · Reach:{" "}
+                            <strong className="text-slate-200">{selectedCand.estimated_reach ? selectedCand.estimated_reach.toLocaleString() : "unknown"}</strong>
                           </p>
                         </div>
                         <span
@@ -739,6 +795,37 @@ export default function App() {
                         >
                           {selectedCand.status}
                         </span>
+                      </div>
+
+                      {/* Verifiable Signal Breakdown (Replaces opaque leverage score) */}
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-[10.5px]">
+                        <div className="p-1.5 rounded bg-slate-900/90 border border-white/10">
+                          <span className="text-slate-400">Competitor Overlap:</span>{" "}
+                          <strong className="text-emerald-300">
+                            {selectedCand.competitor_overlap.length > 0 ? selectedCand.competitor_overlap.join(", ") : "0 verified"}
+                          </strong>
+                        </div>
+                        <div className="p-1.5 rounded bg-slate-900/90 border border-white/10">
+                          <span className="text-slate-400">Cadence / Recency:</span>{" "}
+                          <strong className="text-slate-200">
+                            {selectedCand.posts_per_month}/mo ({selectedCand.days_inactive ?? "?"}d)
+                          </strong>
+                        </div>
+                        <div className="p-1.5 rounded bg-slate-900/90 border border-white/10 flex items-center justify-between gap-1">
+                          <span className="text-slate-400">Reach:</span>
+                          <input
+                            type="number"
+                            placeholder="unknown"
+                            value={selectedCand.estimated_reach ?? ""}
+                            onChange={(e) => {
+                              const val = e.target.value.trim() === "" ? null : Number(e.target.value);
+                              setSelectedCand({ ...selectedCand, estimated_reach: val });
+                              if (val && val > 0) setNegReach(String(val));
+                            }}
+                            className="w-20 px-1.5 py-0.5 rounded bg-[#070b14] border border-white/15 text-[10.5px] text-slate-100 text-right"
+                            title="Enter verified partner reach (defaults to unknown)"
+                          />
+                        </div>
                       </div>
 
                       {selectedCand.kill_reason && (
@@ -1061,7 +1148,10 @@ export default function App() {
                             <div className="flex items-center justify-between gap-2">
                               <div>
                                 <h4 className="text-xs font-bold text-white">
-                                  {cand?.name || cid} <span className="text-slate-400 font-normal">({cand?.channel_type}) · Leverage {cand?.leverage_score}/100</span>
+                                  {cand?.name || cid}{" "}
+                                  <span className="text-slate-400 font-normal">
+                                    ({cand?.channel_type}) · {cand?.competitor_overlap?.length || 0} overlap · {cand?.days_inactive ?? "?"}d ago · Reach: {cand?.estimated_reach ? cand.estimated_reach.toLocaleString() : "unknown"}
+                                  </span>
                                 </h4>
                               </div>
                               <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${flagged ? "bg-rose-500/15 text-rose-300" : "bg-emerald-500/15 text-emerald-300"}`}>
@@ -1271,8 +1361,8 @@ export default function App() {
                       <input type="number" value={negRev} onChange={(e) => setNegRev(Number(e.target.value))} className="w-full px-2.5 py-1.5 rounded bg-[#070b14] border border-white/10 text-xs" />
                     </div>
                     <div>
-                      <label className="block text-[10px] uppercase text-slate-400 mb-1">Est. Reach</label>
-                      <input type="number" step={500} value={negReach} onChange={(e) => setNegReach(Number(e.target.value))} className="w-full px-2.5 py-1.5 rounded bg-[#070b14] border border-white/10 text-xs" />
+                      <label className="block text-[10px] uppercase text-slate-400 mb-1">Partner Reach (unknown if empty)</label>
+                      <input type="number" step={500} placeholder="unknown" value={negReach} onChange={(e) => setNegReach(e.target.value)} className="w-full px-2.5 py-1.5 rounded bg-[#070b14] border border-white/10 text-xs" />
                     </div>
                     <div>
                       <label className="block text-[10px] uppercase text-slate-400 mb-1">CTR (%)</label>
@@ -1285,24 +1375,87 @@ export default function App() {
                   </div>
                   <textarea rows={2} value={negReply} onChange={(e) => setNegReply(e.target.value)} className="w-full px-2.5 py-1.5 rounded bg-[#070b14] border border-white/10 text-xs" />
 
-                  <ProfitChart
-                    reach={negReach}
-                    ctrPct={negCtr}
-                    ltvEur={profile.ltv_eur}
-                    marginPct={profile.gross_margin_pct}
-                    askedFee={negFee}
-                    maxSafeFee={negResult?.max_safe_flat_fee_eur ?? Math.round(negReach * (negCtr / 100) * (negConv / 100) * profile.ltv_eur * (profile.gross_margin_pct / 100) * 0.65)}
-                  />
+                  {parsedNegReach && parsedNegReach > 0 ? (
+                    <ProfitChart
+                      reach={parsedNegReach}
+                      ctrPct={negCtr}
+                      ltvEur={profile.ltv_eur}
+                      marginPct={profile.gross_margin_pct}
+                      askedFee={negFee}
+                      maxSafeFee={negResult?.max_safe_flat_fee_eur ?? Math.round(parsedNegReach * (negCtr / 100) * (negConv / 100) * profile.ltv_eur * (profile.gross_margin_pct / 100) * (1 - runParams.risk_buffer))}
+                    />
+                  ) : (
+                    <div className="p-3 rounded-xl border border-dashed border-amber-500/40 bg-amber-500/10 text-xs text-amber-200">
+                      <strong>Reach is currently “unknown”.</strong> ReachBridge refuses to invent partner audience size. Enter founder-verified reach above to generate expected ROI &amp; CTR × Conversion sensitivity, or compute required break-even paid signups below.
+                    </div>
+                  )}
 
                   <button onClick={handleNegotiate} className="w-full py-2 rounded-lg bg-gradient-to-r from-sky-500 to-indigo-500 text-xs font-bold text-white flex items-center justify-center gap-1.5">
-                    <Calculator className="w-3.5 h-3.5" /> Compute Exact ROI &amp; Draft Counter-Offer
+                    <Calculator className="w-3.5 h-3.5" /> Compute Break-Even &amp; Sensitivity
                   </button>
 
                   {negResult && (
-                    <div className="space-y-2">
+                    <div className="space-y-2.5">
+                      <div className="grid grid-cols-3 gap-2 text-xs">
+                        <div className="p-2 rounded-lg bg-[#070b14] border border-white/10">
+                          <div className="text-[10px] text-slate-400 uppercase">Break-Even Signups</div>
+                          <div className="font-bold text-slate-100">{negResult.required_break_even_signups}</div>
+                        </div>
+                        <div className="p-2 rounded-lg bg-[#070b14] border border-white/10">
+                          <div className="text-[10px] text-slate-400 uppercase">Break-Even Conv %</div>
+                          <div className="font-bold text-sky-300">
+                            {negResult.required_break_even_conv_pct !== null && negResult.required_break_even_conv_pct !== undefined
+                              ? `${negResult.required_break_even_conv_pct}% (Safe: ${negResult.required_safe_conv_pct}%)`
+                              : "Requires reach"}
+                          </div>
+                        </div>
+                        <div className="p-2 rounded-lg bg-[#070b14] border border-white/10">
+                          <div className="text-[10px] text-slate-400 uppercase">Max Safe Flat Fee</div>
+                          <div className="font-bold text-emerald-300">
+                            {negResult.max_safe_flat_fee_eur !== null && negResult.max_safe_flat_fee_eur !== undefined
+                              ? `€${negResult.max_safe_flat_fee_eur}`
+                              : "unknown reach"}
+                          </div>
+                        </div>
+                      </div>
+
                       <div className={`p-2.5 rounded-lg border text-xs ${negResult.is_profitable_at_ask ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-200" : "bg-rose-500/15 border-rose-500/40 text-rose-200"}`}>
                         {negResult.recommendation}
                       </div>
+
+                      {negResult.sensitivity_table && negResult.sensitivity_table.length > 0 && (
+                        <div className="rounded-lg border border-white/10 bg-[#070b14] overflow-x-auto">
+                          <table className="w-full text-[11px] text-left">
+                            <thead className="bg-slate-900/90 text-slate-400 uppercase text-[10px]">
+                              <tr>
+                                <th className="px-2 py-1.5">CTR</th>
+                                <th className="px-2 py-1.5">Conv</th>
+                                <th className="px-2 py-1.5">Clicks</th>
+                                <th className="px-2 py-1.5">Signups</th>
+                                <th className="px-2 py-1.5">Gross Profit</th>
+                                <th className="px-2 py-1.5">Net vs Ask</th>
+                                <th className="px-2 py-1.5">Safe ({Math.round((1 - runParams.risk_buffer) * 100)}%)</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-white/5 text-slate-200">
+                              {negResult.sensitivity_table.map((row, idx) => (
+                                <tr key={idx} className={row.within_safe_buffer ? "bg-emerald-500/5" : ""}>
+                                  <td className="px-2 py-1">{row.ctr_pct}%</td>
+                                  <td className="px-2 py-1">{row.conv_pct}%</td>
+                                  <td className="px-2 py-1">{row.expected_clicks}</td>
+                                  <td className="px-2 py-1">{row.expected_paid_signups}</td>
+                                  <td className="px-2 py-1">€{row.expected_gross_profit_eur}</td>
+                                  <td className={`px-2 py-1 font-mono ${row.net_profit_eur >= 0 ? "text-emerald-300" : "text-rose-300"}`}>
+                                    €{row.net_profit_eur}
+                                  </td>
+                                  <td className="px-2 py-1">{row.within_safe_buffer ? "PASS" : "NO"}</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      )}
+
                       {negResult.counter_draft && (
                         <div className="p-3 rounded-lg bg-[#070b14] border border-white/10 text-xs">
                           <div className="font-bold text-slate-100 mb-1">{negResult.counter_draft.reply_subject}</div>
@@ -1380,7 +1533,7 @@ export default function App() {
                     ? activeDebates
                     : drawer.nodeId === "checkpoint"
                     ? { status, margin_limits: runData?.state?.margin_limits, decisions: runData?.state?.human_decisions, usage: activeUsage }
-                    : activeCandidates.slice(0, 6).map((c) => ({ name: c.name, type: c.channel_type, status: c.status, leverage: c.leverage_score, kill_reason: c.kill_reason })),
+                    : activeCandidates.slice(0, 6).map((c) => ({ name: c.name, type: c.channel_type, status: c.status, signals: c.signal_breakdown, kill_reason: c.kill_reason })),
                   null,
                   2
                 )}

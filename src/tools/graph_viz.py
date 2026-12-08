@@ -87,16 +87,17 @@ def build_overlap_graph_figure(
                 badge = f"Killed: {cand.kill_reason}"
             elif cand.competitor_overlap or cand.status == "approved":
                 color = "#22c55e"
-                badge = f"Verified Overlap / Approved ({cand.leverage_score}/100)"
+                badge = f"Verified Overlap ({len(cand.competitor_overlap)} competitors)"
             else:
                 color = "#f59e0b"
-                badge = f"Adjacent Fit ({cand.leverage_score}/100)"
+                badge = f"Adjacent Fit ({cand.posts_per_month}/mo)"
             node_color.append(color)
             node_size.append(16 if cand.status.startswith("killed") else 20)
             days_txt = f"{cand.days_inactive}d ago" if cand.days_inactive is not None else "unknown"
+            reach_txt = f"{cand.estimated_reach:,}" if cand.estimated_reach else "unknown"
             node_hover.append(
                 f"<b>{cand.name}</b><br>Type: {cand.channel_type}<br>"
-                f"Last Post: {days_txt}<br>Leverage: {cand.leverage_score}/100<br>{badge}"
+                f"Last Post: {days_txt}<br>Reach: {reach_txt}<br>{badge}"
             )
 
     node_trace = go.Scatter(

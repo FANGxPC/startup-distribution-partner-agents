@@ -139,13 +139,33 @@ def test_deterministic_filters_kill_inactive_and_find_submission_path(tmp_path):
     assert by_id["pod_active"].status == "active"
     assert by_id["pod_active"].competitor_overlap == ["Linear"]
     assert by_id["pod_active"].submission_url == "https://activepod.example.com/guest"
-    assert by_id["pod_active"].leverage_score >= 70.0
+    sb = by_id["pod_active"].signal_breakdown
+    assert sb.http_reachable is True
+    assert sb.verified_competitor_overlap_count == 1
+    assert sb.has_public_submission_url is True
+    assert sb.reach_status == "unknown"
 
 
-def test_negotiation_breakeven_math():
+def test_negotiation_breakeven_sensitivity_and_unknown_reach():
     profile = make_profile()
+    # Unknown reach does not invent clicks or max_safe_flat_fee; still reports break-even paid signups required
+    unknown = evaluate_partner_quote(
+        partner_name="Mystery Podcast",
+        asked_flat_fee_eur=400.0,
+        asked_rev_share_pct=0.0,
+        estimated_reach=None,
+        assumed_ctr_pct=2.0,
+        assumed_signup_conv_pct=2.5,
+        profile=profile,
+    )
+    assert unknown.reach_known is False
+    assert unknown.reach_display == "unknown"
+    assert unknown.max_safe_flat_fee_eur is None
+    assert unknown.required_break_even_signups == 2.5  # 400 / (200 * 0.8 = 160)
+    assert "REACH UNKNOWN" in unknown.recommendation
+
     # 4000 * 2% CTR * 2.5% conv = 2.0 paid signups; gross profit = 2.0 * (200 * 0.8) = €320;
-    # max_safe_flat_fee = 320 * (1 - 0.35) = €208.0
+    # max_safe_flat_fee = 320 * (1 - 0.35) = €208.0; required break-even conv = 2.5 / 80 = 3.125% -> 3.13%
     unprofitable = evaluate_partner_quote(
         partner_name="Big Newsletter",
         asked_flat_fee_eur=400.0,
@@ -155,8 +175,12 @@ def test_negotiation_breakeven_math():
         assumed_signup_conv_pct=2.5,
         profile=profile,
     )
+    assert unprofitable.reach_known is True
     assert unprofitable.expected_paid_signups == 2.0
     assert unprofitable.max_safe_flat_fee_eur == 208.0
+    assert unprofitable.required_break_even_signups == 2.5
+    assert unprofitable.required_break_even_conv_pct == 3.12 or unprofitable.required_break_even_conv_pct == 3.13
+    assert len(unprofitable.sensitivity_table) == 16
     assert unprofitable.is_profitable_at_ask is False
     assert "COUNTER-OFFER REQUIRED" in unprofitable.recommendation
 

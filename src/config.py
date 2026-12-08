@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, List
+from typing import Any, Dict, List
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_DB_PATH = Path(os.getenv("REACHBRIDGE_DB_PATH", str(BASE_DIR / "reachbridge.db")))
@@ -16,7 +16,49 @@ INACTIVE_CUTOFF_DAYS = 45
 MAX_PITCH_WORDS = 145
 MAX_CRITIC_REVISIONS = 2
 RISK_BUFFER = 0.35
+MAX_REV_SHARE_CAP_PCT = 30.0
+MARGIN_REV_SHARE_FRACTION = 0.40
+COUNTER_BASE_FEE_RATIO = 0.70
+MANUAL_BASELINE_MINS_DEFAULT = 390.0
 HTTP_TIMEOUT_SECONDS = 8.0
+
+PARAMETER_DOCS: Dict[str, Dict[str, Any]] = {
+    "inactive_cutoff_days": {
+        "default": INACTIVE_CUTOFF_DAYS,
+        "unit": "days",
+        "description": "Eliminate any podcast/newsletter whose latest verified post is older than this cutoff.",
+    },
+    "risk_buffer": {
+        "default": RISK_BUFFER,
+        "unit": "ratio (0.0-0.8)",
+        "description": "Downside safety buffer withheld from gross profit (safe fee = expected_gross_profit * (1 - risk_buffer)).",
+    },
+    "max_rev_share_cap_pct": {
+        "default": MAX_REV_SHARE_CAP_PCT,
+        "unit": "%",
+        "description": "Hard ceiling on partner revenue-share percentage regardless of gross margin.",
+    },
+    "margin_rev_share_fraction": {
+        "default": MARGIN_REV_SHARE_FRACTION,
+        "unit": "ratio (0.1-0.9)",
+        "description": "Max share of gross margin allocable to rev-share: min(cap, gross_margin_pct * fraction).",
+    },
+    "max_pitch_words": {
+        "default": MAX_PITCH_WORDS,
+        "unit": "words",
+        "description": "Maximum allowed word count in outreach pitches enforced by the deterministic firewall.",
+    },
+    "max_critic_revisions": {
+        "default": MAX_CRITIC_REVISIONS,
+        "unit": "iterations",
+        "description": "Max Strategist <-> Red-Team Critic revision rounds before marking a pitch flagged.",
+    },
+    "counter_base_fee_ratio": {
+        "default": COUNTER_BASE_FEE_RATIO,
+        "unit": "ratio (0.1-1.0)",
+        "description": "Fraction of max_safe_flat_fee proposed as fixed base in hybrid counter-offers.",
+    },
+}
 
 PUBLIC_SUBMISSION_PATHS: List[str] = [
     "/guest",

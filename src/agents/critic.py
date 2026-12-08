@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from src.config import MAX_PITCH_WORDS
 from src.llm_router import FreeLLMRouter
 from src.schemas import (
     CritiqueResult,
@@ -24,9 +25,12 @@ def run_critic_for_proposal(
     iteration: int,
     strategist_provider: str,
     strategist_model_label: str,
+    max_pitch_words: int = MAX_PITCH_WORDS,
 ) -> CritiqueResult:
     """Run deterministic firewall first, then cross-model Red-Team Critic."""
-    det_violations = validate_pitch_antislop(proposal, candidate, profile, margin_limits)
+    det_violations = validate_pitch_antislop(
+        proposal, candidate, profile, margin_limits, max_pitch_words=max_pitch_words
+    )
 
     sys_prompt = (
         "You are a ruthless BCG strategy partner and anti-spam brand officer auditing a startup's partnership pitch. "

@@ -327,7 +327,7 @@ class ReachBridgeDB:
                         c.http_status,
                         c.last_published_at,
                         c.days_inactive,
-                        c.leverage_score,
+                        float(c.signal_breakdown.verified_competitor_overlap_count),
                         c.status,
                         c.kill_reason,
                         c.model_dump_json(),

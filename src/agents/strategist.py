@@ -23,6 +23,7 @@ def run_strategist_for_candidate(
     router: FreeLLMRouter,
     run_id: str,
     revision_feedback: Optional[List[str]] = None,
+    max_pitch_words: int = MAX_PITCH_WORDS,
 ) -> Tuple[DealProposal, str, str]:
     evidence_summary = "\n".join(
         f"- Title: {ev.title} | Date: {ev.published_at} | URL: {ev.source_url}"
@@ -41,7 +42,7 @@ def run_strategist_for_candidate(
         "You are a crisp, high-signal startup partnership strategist. "
         "Draft a mutually beneficial partnership proposal that strictly respects unit-economics caps "
         "and avoids ALL generic sales clichés. "
-        f"Rules: pitch_body MUST be <= {MAX_PITCH_WORDS} words, MUST cite at least one exact episode/post title "
+        f"Rules: pitch_body MUST be <= {max_pitch_words} words, MUST cite at least one exact episode/post title "
         "from the provided evidence, MUST propose one concrete topic gap, and MUST NOT claim any capability "
         "outside the startup's verified_capabilities."
     )

@@ -6,6 +6,7 @@ from typing import Tuple
 
 from src.llm_router import FreeLLMRouter
 from src.schemas import PartnerCandidate, StartupProfile, TopicGapAnalysis
+from src.tools.deterministic import build_signal_breakdown
 from src.tools.grounding import build_verified_claims
 
 
@@ -60,5 +61,6 @@ def run_analyst_for_candidate(
             "stripped_claims_count": stripped_count,
         }
     )
+    updated.signal_breakdown = build_signal_breakdown(updated)
     return updated, stripped_count
 

@@ -176,14 +176,15 @@ def validate_pitch_antislop(
     candidate: PartnerCandidate,
     profile: StartupProfile,
     margin_limits: MarginLimits,
+    max_pitch_words: int = MAX_PITCH_WORDS,
 ) -> List[str]:
     """Deterministic firewall blocking generic slop, unverified claims, missing citations, and margin leaks."""
     violations: List[str] = []
     pitch_lower = proposal.pitch_body.lower()
     word_count = len(proposal.pitch_body.split())
 
-    if word_count > MAX_PITCH_WORDS:
-        violations.append(f"OVER_WORD_LIMIT: Pitch has {word_count} words (max {MAX_PITCH_WORDS}).")
+    if word_count > max_pitch_words:
+        violations.append(f"OVER_WORD_LIMIT: Pitch has {word_count} words (max {max_pitch_words}).")
 
     for phrase in BANNED_SLOP_PHRASES:
         if phrase in pitch_lower:

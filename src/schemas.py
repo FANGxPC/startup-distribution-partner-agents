@@ -52,10 +52,44 @@ class StartupProfile(BaseModel):
         return []
 
 
+class RunParameters(BaseModel):
+    """Editable heuristic/margin parameters with documented defaults."""
+
+    inactive_cutoff_days: int = Field(default=45, ge=7, le=365)
+    risk_buffer: float = Field(default=0.35, ge=0.0, le=0.80)
+    max_rev_share_cap_pct: float = Field(default=30.0, ge=5.0, le=80.0)
+    margin_rev_share_fraction: float = Field(default=0.40, ge=0.10, le=0.90)
+    max_pitch_words: int = Field(default=145, ge=50, le=500)
+    max_critic_revisions: int = Field(default=2, ge=1, le=5)
+    counter_base_fee_ratio: float = Field(default=0.70, ge=0.10, le=1.0)
+    manual_baseline_mins: Optional[float] = Field(default=390.0, ge=0.0, le=2400.0)
+
+
 class MarginLimits(BaseModel):
     max_safe_cpa_eur: float
     max_safe_rev_share_pct: float
     risk_buffer: float = 0.35
+    max_rev_share_cap_pct: float = 30.0
+    margin_rev_share_fraction: float = 0.40
+
+
+class SignalBreakdown(BaseModel):
+    """Transparent breakdown of strictly verifiable partner signals (no opaque synthetic score)."""
+
+    http_reachable: bool = False
+    http_status: int = 0
+    days_since_last_post: Optional[int] = None
+    active_within_cutoff: bool = False
+    cutoff_days_used: int = 45
+    posts_per_month: float = 0.0
+    verified_competitor_overlap_count: int = 0
+    verified_competitor_overlap: List[str] = Field(default_factory=list)
+    has_public_submission_url: bool = False
+    verified_claims_count: int = 0
+    unverified_claims_count: int = 0
+    logged_outcome_wins: int = 0
+    estimated_reach: Optional[int] = None
+    reach_status: str = "unknown"
 
 
 class EvidenceItem(BaseModel):
@@ -96,7 +130,8 @@ class PartnerCandidate(BaseModel):
     days_inactive: Optional[int] = None
     posts_per_month: float = 0.0
     competitor_overlap: List[str] = Field(default_factory=list)
-    leverage_score: float = 0.0
+    signal_breakdown: SignalBreakdown = Field(default_factory=SignalBreakdown)
+    estimated_reach: Optional[int] = None
     status: CandidateStatus = "discovered"
     kill_reason: str = ""
     evidence_items: List[EvidenceItem] = Field(default_factory=list)
@@ -182,6 +217,17 @@ class HumanDecision(BaseModel):
     allocated_minutes: int = Field(default=25, ge=5, le=180)
 
 
+class SensitivityRow(BaseModel):
+    ctr_pct: float
+    conv_pct: float
+    expected_clicks: float
+    expected_paid_signups: float
+    expected_gross_profit_eur: float
+    net_profit_eur: float
+    roi_pct: Optional[float] = None
+    within_safe_buffer: bool
+
+
 class NegotiationReplyDraft(BaseModel):
     counter_offer_summary: str
     reply_subject: str
@@ -192,15 +238,22 @@ class NegotiationResult(BaseModel):
     partner_name: str
     asked_flat_fee_eur: float
     asked_rev_share_pct: float
-    estimated_reach: int
-    assumed_ctr_pct: float
-    assumed_signup_conv_pct: float
-    expected_paid_signups: float
-    expected_gross_profit_eur: float
-    max_safe_flat_fee_eur: float
+    estimated_reach: Optional[int] = None
+    reach_known: bool = False
+    reach_display: str = "unknown"
+    assumed_ctr_pct: Optional[float] = None
+    assumed_signup_conv_pct: Optional[float] = None
+    gp_per_signup_eur: float
+    required_break_even_signups: float
+    required_break_even_conv_pct: Optional[float] = None
+    required_safe_conv_pct: Optional[float] = None
+    expected_paid_signups: Optional[float] = None
+    expected_gross_profit_eur: Optional[float] = None
+    max_safe_flat_fee_eur: Optional[float] = None
     max_safe_bounty_per_signup_eur: float
-    is_profitable_at_ask: bool
+    is_profitable_at_ask: Optional[bool] = None
     recommendation: str
+    sensitivity_table: List[SensitivityRow] = Field(default_factory=list)
     counter_draft: Optional[NegotiationReplyDraft] = None
 
 

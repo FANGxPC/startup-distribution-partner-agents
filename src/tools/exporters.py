@@ -111,7 +111,10 @@ def export_pipeline_csv(
         [
             "Partner",
             "Channel",
-            "LeverageScore",
+            "VerifiedOverlapCount",
+            "DaysInactive",
+            "PostsPerMonth",
+            "EstimatedReach",
             "DealFormat",
             "OfferType",
             "OfferValue",
@@ -127,11 +130,15 @@ def export_pipeline_csv(
         ]
     )
     for cand, prop, dec in approved_items:
+        reach_str = str(cand.estimated_reach) if cand.estimated_reach else "unknown"
         writer.writerow(
             [
                 cand.name,
                 cand.channel_type,
-                cand.leverage_score,
+                cand.signal_breakdown.verified_competitor_overlap_count,
+                cand.days_inactive if cand.days_inactive is not None else "unknown",
+                cand.posts_per_month,
+                reach_str,
                 dec.deal_format,
                 dec.offer_type,
                 dec.offer_value,

@@ -16,11 +16,11 @@ from fastapi.staticfiles import StaticFiles
 from langgraph.types import Command
 from pydantic import BaseModel
 
-from src.config import QUICK_FILL_INPUTS
+from src.config import PARAMETER_DOCS, QUICK_FILL_INPUTS
 from src.db import ReachBridgeDB
 from src.graph import build_reachbridge_graph, initial_graph_state
 from src.llm_router import FreeLLMRouter, NoLLMProviderError, list_ollama_models
-from src.schemas import DealProposal, HumanDecision, PartnerCandidate, StartupProfile
+from src.schemas import DealProposal, HumanDecision, PartnerCandidate, RunParameters, StartupProfile
 from src.tools.exporters import (
     export_ai_disclosure_markdown,
     export_followup_ics,
@@ -65,6 +65,7 @@ class ExtractProfileRequest(BaseModel):
 class StartRunRequest(BaseModel):
     profile: StartupProfile
     providers: ProviderCredentials = ProviderCredentials()
+    parameters: RunParameters = RunParameters()
 
 
 class ResumeRequest(BaseModel):
@@ -78,11 +79,12 @@ class NegotiateRequest(BaseModel):
     partner_name: str
     asked_flat_fee_eur: float
     asked_rev_share_pct: float = 0.0
-    estimated_reach: int = 4000
+    estimated_reach: Optional[int] = None
     assumed_ctr_pct: float = 2.0
     assumed_signup_conv_pct: float = 2.5
     partner_reply_text: str = ""
     providers: ProviderCredentials = ProviderCredentials()
+    parameters: RunParameters = RunParameters()
 
 
 class OutcomeRequest(BaseModel):
@@ -187,6 +189,8 @@ def bootstrap() -> Dict[str, Any]:
     ollama_models = list_ollama_models(creds.ollama_url)
     return {
         "presets": QUICK_FILL_INPUTS,
+        "parameter_docs": PARAMETER_DOCS,
+        "default_parameters": RunParameters().model_dump(),
         "available_providers": avail,
         "ollama_models": ollama_models,
         "past_runs": db.list_runs(limit=20),
@@ -250,7 +254,7 @@ def start_run(req: StartRunRequest) -> Dict[str, Any]:
 
         try:
             graph = build_reachbridge_graph(db, router, progress_cb=on_progress)
-            init_state = initial_graph_state(run_id, req.profile)
+            init_state = initial_graph_state(run_id, req.profile, params=req.parameters)
             result = graph.invoke(init_state, {"configurable": {"thread_id": thread_id}})
             cands = result.get("candidates", [])
             active_n = sum(
@@ -371,6 +375,7 @@ def negotiate(req: NegotiateRequest) -> Dict[str, Any]:
         partner_reply_text=req.partner_reply_text,
         router=router if router.available_providers() else None,
         run_id=req.run_id,
+        params=req.parameters,
     )
     return res.model_dump()
 

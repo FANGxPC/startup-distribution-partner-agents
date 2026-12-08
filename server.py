@@ -26,6 +26,7 @@ from src.tools.exporters import (
     export_pitches_markdown,
 )
 from src.tools.negotiation import evaluate_partner_quote
+from src.tools.profile_extractor import extract_startup_from_url
 
 load_dotenv()
 
@@ -45,6 +46,11 @@ class ProviderCredentials(BaseModel):
     gemini: str = ""
     mistral: str = ""
     ollama_url: str = "http://localhost:11434"
+
+
+class ExtractProfileRequest(BaseModel):
+    url: str
+    providers: ProviderCredentials = ProviderCredentials()
 
 
 class StartRunRequest(BaseModel):
@@ -165,6 +171,15 @@ def check_providers(creds: ProviderCredentials) -> Dict[str, Any]:
     }
 
 
+@app.post("/api/extract-profile")
+def extract_profile(req: ExtractProfileRequest) -> Dict[str, Any]:
+    router = _make_router(req.providers)
+    try:
+        return extract_startup_from_url(req.url, db, router=router)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
 @app.post("/api/runs/start")
 def start_run(req: StartRunRequest) -> Dict[str, Any]:
     router = _make_router(req.providers)
@@ -233,6 +248,13 @@ def get_run_status(run_id: str) -> Dict[str, Any]:
     if prog.get("status") in ("awaiting_human", "completed") and prog.get("thread_id"):
         router = _make_router(ProviderCredentials())
         payload["data"] = _load_thread_payload(prog["thread_id"], run_id, router)
+    elif prog.get("status") == "running":
+        # Stream real intermediate candidates, debates & usage live while agents are still executing
+        payload["live_partial"] = {
+            "candidates": db.list_candidates_for_run(run_id),
+            "debates": db.list_debates_for_run(run_id),
+            "usage": db.get_run_usage_summary(run_id),
+        }
     return payload
 
 

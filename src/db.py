@@ -362,6 +362,33 @@ class ReachBridgeDB:
                 ),
             )
 
+    def list_candidates_for_run(self, run_id: str) -> List[Dict[str, Any]]:
+        with self.connect() as conn:
+            rows = conn.execute(
+                "SELECT candidate_json FROM partner_candidates WHERE run_id = ?", (run_id,)
+            ).fetchall()
+            return [json.loads(r["candidate_json"]) for r in rows]
+
+    def list_debates_for_run(self, run_id: str) -> List[Dict[str, Any]]:
+        with self.connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM agent_debates WHERE run_id = ? ORDER BY id ASC", (run_id,)
+            ).fetchall()
+            out: List[Dict[str, Any]] = []
+            for r in rows:
+                out.append(
+                    {
+                        "partner_id": r["partner_id"],
+                        "iteration": r["iteration"],
+                        "strategist_model": r["strategist_model"],
+                        "critic_model": r["critic_model"],
+                        "deterministic_violations": json.loads(r["deterministic_violations_json"]),
+                        "critic_issues": json.loads(r["critic_issues_json"]),
+                        "passed": bool(r["passed"]),
+                    }
+                )
+            return out
+
     def save_human_decisions(self, run_id: str, decisions: List[HumanDecision]) -> None:
         with self.connect() as conn:
             for d in decisions:

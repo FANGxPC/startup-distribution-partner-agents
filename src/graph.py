@@ -98,7 +98,7 @@ def build_reachbridge_graph(
     def analyst_node(state: ReachBridgeState) -> Dict[str, Any]:
         profile = StartupProfile.model_validate(state["startup_profile"])
         candidates = [PartnerCandidate.model_validate(c) for c in state["candidates"]]
-        active_top = [c for c in candidates if c.status == "active"][:6]
+        active_top = [c for c in candidates if c.status == "active"][:4]
         active_ids = {c.id for c in active_top}
         emit("analyst", f"Extracting verified quotes & topic gaps across Top {len(active_top)} active channels...")
 
@@ -127,7 +127,7 @@ def build_reachbridge_graph(
         profile = StartupProfile.model_validate(state["startup_profile"])
         limits = MarginLimits.model_validate(state["margin_limits"])
         candidates = [PartnerCandidate.model_validate(c) for c in state["candidates"]]
-        target_ids = state.get("analyzed_ids", [])[:5]
+        target_ids = state.get("analyzed_ids", [])[:3]
 
         proposals = dict(state.get("proposals", {}))
         strat_meta = dict(state.get("strategist_meta", {}))

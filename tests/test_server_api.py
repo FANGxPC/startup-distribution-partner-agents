@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from fastapi.testclient import TestClient
+import httpx
+import respx
 
 import server
 
@@ -18,6 +20,29 @@ def test_index_and_bootstrap():
     data = boot.json()
     assert len(data["presets"]) == 3
     assert isinstance(data["available_providers"], list)
+
+
+@respx.mock
+def test_extract_profile_endpoint():
+    respx.get("https://demo-startup.example.com").mock(
+        return_value=httpx.Response(
+            200,
+            text=(
+                "<html><head><title>FlowSync | Automated Ops</title>"
+                '<meta name="description" content="Automates weekly startup partner outreach.">'
+                "</head><body><h1>Ship faster with FlowSync</h1></body></html>"
+            ),
+        )
+    )
+    client = TestClient(server.app)
+    resp = client.post(
+        "/api/extract-profile",
+        json={"url": "https://demo-startup.example.com", "providers": {"ollama_url": ""}},
+    )
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["profile"]["name"] == "FlowSync"
+    assert "Automates weekly startup partner outreach" in body["profile"]["one_liner"]
 
 
 def test_negotiate_endpoint():

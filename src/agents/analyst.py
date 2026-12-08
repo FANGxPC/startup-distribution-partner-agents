@@ -6,7 +6,7 @@ from typing import Tuple
 
 from src.llm_router import FreeLLMRouter
 from src.schemas import PartnerCandidate, StartupProfile, TopicGapAnalysis
-from src.tools.grounding import enforce_grounded_analysis
+from src.tools.grounding import build_verified_claims
 
 
 def run_analyst_for_candidate(
@@ -50,12 +50,14 @@ def run_analyst_for_candidate(
         node_name=f"analyst:{candidate.id}",
     )
 
-    cleaned, stripped_count = enforce_grounded_analysis(analysis, candidate.evidence_items)
+    cleaned, stripped_count, claims = build_verified_claims(analysis, candidate.evidence_items)
     updated = candidate.model_copy(
         update={
             "audience_summary": cleaned.audience_summary,
             "topic_gaps": cleaned.topic_gaps,
             "evidence_items": candidate.evidence_items,
+            "claims": claims,
+            "stripped_claims_count": stripped_count,
         }
     )
     return updated, stripped_count

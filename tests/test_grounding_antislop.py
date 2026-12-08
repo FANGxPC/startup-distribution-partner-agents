@@ -11,7 +11,7 @@ from src.schemas import (
     TopicGapAnalysis,
 )
 from src.tools.deterministic import compute_margin_limits
-from src.tools.grounding import enforce_grounded_analysis, validate_pitch_antislop
+from src.tools.grounding import build_verified_claims, enforce_grounded_analysis, validate_pitch_antislop
 
 
 def _sample_candidate() -> PartnerCandidate:
@@ -25,6 +25,8 @@ def _sample_candidate() -> PartnerCandidate:
                 source_url="https://founderops.example.com/issue-14",
                 title="Issue 14: Why Linear triage breaks after 20 engineers",
                 published_at="2026-12-03T09:00:00Z",
+                fetched_at="2026-12-08T12:00:00Z",
+                fetch_source="live_ok",
                 raw_excerpt="Most product teams copy meeting notes manually into Linear every Monday morning.",
                 http_status=200,
             )
@@ -65,10 +67,17 @@ def test_strip_hallucinated_quotes():
         ],
     )
 
-    cleaned, stripped = enforce_grounded_analysis(analysis, cand.evidence_items)
+    cleaned, stripped, claims = build_verified_claims(analysis, cand.evidence_items)
     assert stripped == 1
     assert len(cleaned.extracted_quotes) == 1
     assert cleaned.extracted_quotes[0].source_url == "https://founderops.example.com/issue-14"
+    verified_claims = [c for c in claims if c.verified]
+    unverified_claims = [c for c in claims if not c.verified]
+    assert len(verified_claims) == 1
+    assert len(unverified_claims) == 1
+    assert verified_claims[0].published_at == "2026-12-03T09:00:00Z"
+    assert verified_claims[0].fetched_at == "2026-12-08T12:00:00Z"
+    assert "Stripped ungrounded claim" in unverified_claims[0].verification_note
 
 
 def test_antislop_blocks_cliches_overclaims_margin_and_missing_citation():

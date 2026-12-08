@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
 import hashlib
 import json
 import sqlite3
@@ -104,7 +105,9 @@ class ReachBridgeDB:
                     verified_quote TEXT DEFAULT '',
                     quote_verified INTEGER DEFAULT 0,
                     competitor_mentioned TEXT DEFAULT '',
-                    http_status INTEGER DEFAULT 0
+                    http_status INTEGER DEFAULT 0,
+                    fetched_at TEXT DEFAULT '',
+                    fetch_source TEXT DEFAULT 'live'
                 );
 
                 CREATE TABLE IF NOT EXISTS agent_debates (
@@ -174,9 +177,21 @@ class ReachBridgeDB:
                 );
                 """
             )
+            # Safe idempotent migration for existing SQLite DBs
+            cols = {r["name"] for r in conn.execute("PRAGMA table_info(evidence_items)").fetchall()}
+            if "fetched_at" not in cols:
+                conn.execute("ALTER TABLE evidence_items ADD COLUMN fetched_at TEXT DEFAULT ''")
+            if "fetch_source" not in cols:
+                conn.execute("ALTER TABLE evidence_items ADD COLUMN fetch_source TEXT DEFAULT 'live'")
 
     # --- Real HTTP response cache ---
     def get_http_cache(self, url: str) -> Optional[Tuple[int, str]]:
+        res = self.get_http_cache_with_meta(url)
+        if res is None:
+            return None
+        return res[0], res[1]
+
+    def get_http_cache_with_meta(self, url: str) -> Optional[Tuple[int, str, str]]:
         url_hash = sha256_text(url)
         now = time.time()
         with self.connect() as conn:
@@ -185,7 +200,8 @@ class ReachBridgeDB:
                 (url_hash,),
             ).fetchone()
             if row and (now - row["fetched_at"]) < row["ttl_seconds"]:
-                return int(row["status_code"]), str(row["raw_body"])
+                iso = datetime.fromtimestamp(float(row["fetched_at"]), tz=timezone.utc).isoformat()
+                return int(row["status_code"]), str(row["raw_body"]), iso
         return None
 
     def set_http_cache(
@@ -323,8 +339,9 @@ class ReachBridgeDB:
                         """
                         INSERT INTO evidence_items
                         (partner_id, run_id, source_url, title, published_at, raw_excerpt,
-                         verified_quote, quote_verified, competitor_mentioned, http_status)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                         verified_quote, quote_verified, competitor_mentioned, http_status,
+                         fetched_at, fetch_source)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                         """,
                         (
                             c.id,
@@ -337,6 +354,8 @@ class ReachBridgeDB:
                             1 if ev.quote_verified else 0,
                             ev.competitor_mentioned or "",
                             ev.http_status,
+                            ev.fetched_at,
+                            ev.fetch_source,
                         ),
                     )
 

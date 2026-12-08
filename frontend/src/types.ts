@@ -28,11 +28,24 @@ export interface EvidenceItem {
   source_url: string;
   title: string;
   published_at: string;
+  fetched_at: string;
+  fetch_source: string;
   raw_excerpt: string;
   verified_quote: string;
   quote_verified: boolean;
   competitor_mentioned?: string | null;
   http_status: number;
+}
+
+export interface ClaimRecord {
+  quote: string;
+  source_url: string;
+  published_at: string;
+  fetched_at: string;
+  fetch_source: string;
+  verified: boolean;
+  competitor_mentioned?: string | null;
+  verification_note: string;
 }
 
 export interface PartnerCandidate {
@@ -53,6 +66,8 @@ export interface PartnerCandidate {
   status: string;
   kill_reason: string;
   evidence_items: EvidenceItem[];
+  claims?: ClaimRecord[];
+  stripped_claims_count?: number;
   audience_summary: string;
   topic_gaps: string[];
 }
@@ -126,3 +141,4 @@ export interface NegotiationResult {
     reply_body: string;
   } | null;
 }
+

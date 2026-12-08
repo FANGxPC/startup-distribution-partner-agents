@@ -767,25 +767,77 @@ export default function App() {
                         </p>
                       )}
 
+                      {/* Grounding & Verification Banner */}
+                      <div className="p-2 rounded-lg bg-slate-900/90 border border-white/10 text-[11px] flex items-center justify-between gap-2 flex-wrap">
+                        <span className="text-slate-300">
+                          Claims Verified:{" "}
+                          <strong className="text-emerald-300">
+                            {(selectedCand.claims?.filter((cl) => cl.verified).length ?? selectedCand.evidence_items.filter((e) => e.http_status >= 200 && e.http_status < 400).length)}
+                          </strong>{" "}
+                          · Unverified:{" "}
+                          <strong className="text-amber-300">
+                            {selectedCand.claims?.filter((cl) => !cl.verified).length ?? 0}
+                          </strong>{" "}
+                          · Stripped Ungrounded:{" "}
+                          <strong className="text-rose-300">
+                            {selectedCand.stripped_claims_count ?? 0}
+                          </strong>
+                          {typeof runData?.state?.stripped_quotes_count === "number" && (
+                            <span className="text-slate-400"> (Run total stripped: {runData.state.stripped_quotes_count})</span>
+                          )}
+                        </span>
+                        <span className="text-slate-400">
+                          Source mode:{" "}
+                          <strong className={selectedCand.fetch_status === "cached_live" ? "text-amber-300" : "text-sky-300"}>
+                            {selectedCand.fetch_status || "live"}
+                          </strong>
+                        </span>
+                      </div>
+
                       <div className="space-y-2">
-                        {selectedCand.evidence_items.slice(0, 3).map((ev, i) => (
-                          <div key={i} className="p-2.5 rounded-lg bg-slate-900/90 border border-white/10 text-xs">
-                            <div className="font-semibold text-slate-100">{ev.title}</div>
-                            <div className="text-[11px] text-slate-400 mt-0.5 flex items-center gap-2 flex-wrap">
-                              <span>{(ev.published_at || "").slice(0, 16) || "no date"}</span>
-                              {ev.competitor_mentioned && (
+                        {(selectedCand.claims && selectedCand.claims.length > 0
+                          ? selectedCand.claims
+                          : selectedCand.evidence_items.map((ev) => ({
+                              quote: ev.verified_quote || ev.raw_excerpt || ev.title,
+                              source_url: ev.source_url,
+                              published_at: ev.published_at,
+                              fetched_at: ev.fetched_at,
+                              fetch_source: ev.fetch_source || selectedCand.fetch_status || "live",
+                              verified: ev.http_status >= 200 && ev.http_status < 400,
+                              competitor_mentioned: ev.competitor_mentioned,
+                              verification_note: `HTTP ${ev.http_status || "?"}`,
+                            }))
+                        ).map((cl, i) => (
+                          <div key={i} className={`p-2.5 rounded-lg bg-slate-900/90 border text-xs ${cl.verified ? "border-emerald-500/25" : "border-rose-500/35"}`}>
+                            <div className="flex items-start justify-between gap-2 mb-1">
+                              <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${cl.verified ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30" : "bg-rose-500/15 text-rose-300 border border-rose-500/30"}`}>
+                                {cl.verified ? "VERIFIED" : "UNVERIFIED"}
+                              </span>
+                              <span className="text-[10.5px] text-slate-400">
+                                {cl.fetch_source === "cached_live" ? "Cached Live" : cl.fetch_source}
+                              </span>
+                            </div>
+                            <p className="text-slate-100 leading-relaxed">“{cl.quote}”</p>
+                            <div className="text-[10.5px] text-slate-400 mt-1.5 flex items-center gap-2.5 flex-wrap">
+                              <span>
+                                <strong>pubDate:</strong> {cl.published_at ? cl.published_at.slice(0, 19) : "Unavailable"}
+                              </span>
+                              <span>
+                                <strong>Fetched:</strong> {cl.fetched_at ? cl.fetched_at.slice(0, 19) : "Unavailable"}
+                              </span>
+                              {cl.competitor_mentioned && (
                                 <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-semibold">
-                                  Mentions {ev.competitor_mentioned}
+                                  Mentions {cl.competitor_mentioned}
                                 </span>
                               )}
-                              <a href={ev.source_url} target="_blank" rel="noreferrer" className="text-sky-400 hover:underline">
-                                Source ↗
-                              </a>
+                              {cl.source_url && (
+                                <a href={cl.source_url} target="_blank" rel="noreferrer" className="text-sky-400 hover:underline truncate max-w-[220px]">
+                                  {cl.source_url} ↗
+                                </a>
+                              )}
                             </div>
-                            {ev.quote_verified && ev.verified_quote && (
-                              <div className="mt-1.5 p-1.5 rounded bg-emerald-500/10 border-l-2 border-emerald-400 text-[11.5px] text-emerald-200">
-                                Verified Quote: “{ev.verified_quote}”
-                              </div>
+                            {cl.verification_note && (
+                              <div className="text-[10px] text-slate-500 mt-1">{cl.verification_note}</div>
                             )}
                           </div>
                         ))}
@@ -923,7 +975,8 @@ export default function App() {
                     <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 flex items-center justify-between flex-wrap gap-2">
                       <span>
                         <strong>Margin Guardrails:</strong> Max Safe CPA <strong>€{runData.state.margin_limits.max_safe_cpa_eur}</strong> · Max Rev-Share{" "}
-                        <strong>{runData.state.margin_limits.max_safe_rev_share_pct}%</strong>
+                        <strong>{runData.state.margin_limits.max_safe_rev_share_pct}%</strong> · Stripped Ungrounded Claims:{" "}
+                        <strong className="text-rose-300">{runData.state.stripped_quotes_count ?? 0}</strong>
                       </span>
                       <span className="font-mono text-[11px]">
                         Budget: {totalAllocatedMins}/{budgetMins} mins
@@ -1019,6 +1072,29 @@ export default function App() {
                             {flagged && cand?.kill_reason && (
                               <div className="p-2 rounded bg-rose-500/10 border border-rose-500/25 text-[11px] text-rose-200 flex items-center gap-1.5">
                                 <ShieldAlert className="w-3.5 h-3.5 shrink-0" /> {cand.kill_reason}
+                              </div>
+                            )}
+
+                            {cand?.claims && cand.claims.length > 0 && (
+                              <div className="p-2 rounded-lg bg-slate-900/90 border border-white/10 text-[11px] space-y-1">
+                                <div className="flex items-center justify-between">
+                                  <span className="font-semibold text-slate-300">
+                                    Evidence Grounding ({cand.claims.filter((x) => x.verified).length} verified · {cand.stripped_claims_count ?? 0} stripped)
+                                  </span>
+                                  <span className={`px-1.5 py-0.5 rounded text-[9.5px] font-bold uppercase ${cand.claims[0].verified ? "bg-emerald-500/15 text-emerald-300" : "bg-rose-500/15 text-rose-300"}`}>
+                                    {cand.claims[0].verified ? "VERIFIED" : "UNVERIFIED"}
+                                  </span>
+                                </div>
+                                <div className="text-slate-200">“{cand.claims[0].quote}”</div>
+                                <div className="text-[10px] text-slate-400 flex flex-wrap gap-2">
+                                  <span>pubDate: {cand.claims[0].published_at ? cand.claims[0].published_at.slice(0, 19) : "Unavailable"}</span>
+                                  <span>Fetched: {cand.claims[0].fetched_at ? cand.claims[0].fetched_at.slice(0, 19) : "Unavailable"}</span>
+                                  {cand.claims[0].source_url && (
+                                    <a href={cand.claims[0].source_url} target="_blank" rel="noreferrer" className="text-sky-400 hover:underline">
+                                      Source ↗
+                                    </a>
+                                  )}
+                                </div>
                               </div>
                             )}
 
@@ -1316,3 +1392,4 @@ export default function App() {
     </div>
   );
 }
+

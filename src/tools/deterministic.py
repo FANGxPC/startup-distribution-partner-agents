@@ -20,6 +20,7 @@ from src.config import (
 from src.db import ReachBridgeDB
 from src.schemas import MarginLimits, PartnerCandidate, StartupProfile
 from src.tools.feeds import clean_html_text, fetch_url_live_or_cached
+from src.tools.grounding import build_default_claims_from_evidence
 
 
 def parse_timestamp_utc(date_str: str) -> Optional[datetime]:
@@ -230,6 +231,8 @@ def apply_deterministic_filters(
         c.competitor_overlap = detect_competitor_overlap(c, profile.competitors)
         c.leverage_score = compute_leverage_score(c, channel_boosts)
         c.status = "active"
+        if not c.claims:
+            c.claims = build_default_claims_from_evidence(c.evidence_items)
         processed.append(c)
 
     processed.sort(key=lambda item: (item.status == "active", item.leverage_score), reverse=True)

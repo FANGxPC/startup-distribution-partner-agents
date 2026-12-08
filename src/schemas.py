@@ -62,11 +62,24 @@ class EvidenceItem(BaseModel):
     source_url: str
     title: str
     published_at: str = ""
+    fetched_at: str = ""
+    fetch_source: str = "live"
     raw_excerpt: str = ""
     verified_quote: str = ""
     quote_verified: bool = False
     competitor_mentioned: Optional[str] = None
     http_status: int = 0
+
+
+class ClaimRecord(BaseModel):
+    quote: str
+    source_url: str
+    published_at: str = ""
+    fetched_at: str = ""
+    fetch_source: str = "live"
+    verified: bool = False
+    competitor_mentioned: Optional[str] = None
+    verification_note: str = ""
 
 
 class PartnerCandidate(BaseModel):
@@ -87,6 +100,8 @@ class PartnerCandidate(BaseModel):
     status: CandidateStatus = "discovered"
     kill_reason: str = ""
     evidence_items: List[EvidenceItem] = Field(default_factory=list)
+    claims: List[ClaimRecord] = Field(default_factory=list)
+    stripped_claims_count: int = 0
     audience_summary: str = ""
     topic_gaps: List[str] = Field(default_factory=list)
 

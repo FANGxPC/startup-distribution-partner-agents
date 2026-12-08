@@ -15,7 +15,7 @@ from bs4 import BeautifulSoup
 
 from src.config import HTTP_TIMEOUT_SECONDS
 from src.db import ReachBridgeDB
-from src.schemas import ChannelType, EvidenceItem, PartnerCandidate
+from src.schemas import ChannelType, EvidenceItem, PartnerCandidate, utc_now_iso
 
 USER_AGENT = "ReachBridgeBot/1.0 (+https://github.com/reachbridge-hackathon; public-rss-research)"
 
@@ -35,6 +35,41 @@ def clean_html_text(raw_html: str, max_len: int = 1200) -> str:
     return text[:max_len]
 
 
+def fetch_url_with_meta(
+    url: str,
+    db: ReachBridgeDB,
+    client: httpx.Client,
+    use_cache: bool = True,
+) -> Tuple[int, str, str, str]:
+    """Fetch a URL using genuine HTTP requests, returning (status, body, source_label, fetched_at_iso)."""
+    if not url or not url.startswith(("http://", "https://")):
+        return 0, "", "invalid_url", utc_now_iso()
+
+    if use_cache:
+        cached = db.get_http_cache_with_meta(url)
+        if cached is not None:
+            status_code, body, cached_at_iso = cached
+            return (
+                status_code,
+                body,
+                "cached_live" if 200 <= status_code < 400 else f"cached_http_{status_code}",
+                cached_at_iso,
+            )
+
+    now_iso = utc_now_iso()
+    try:
+        resp = client.get(url, follow_redirects=True, timeout=HTTP_TIMEOUT_SECONDS)
+        body = resp.text or ""
+        if resp.status_code < 500:
+            db.set_http_cache(url, resp.status_code, body)
+        status_label = "live_ok" if 200 <= resp.status_code < 400 else f"http_{resp.status_code}"
+        return resp.status_code, body, status_label, now_iso
+    except httpx.TimeoutException:
+        return 0, "", "timeout", now_iso
+    except httpx.HTTPError as exc:
+        return 0, "", f"http_error:{type(exc).__name__}", now_iso
+
+
 def fetch_url_live_or_cached(
     url: str,
     db: ReachBridgeDB,
@@ -42,26 +77,8 @@ def fetch_url_live_or_cached(
     use_cache: bool = True,
 ) -> Tuple[int, str, str]:
     """Fetch a URL using genuine HTTP requests, caching only real responses."""
-    if not url or not url.startswith(("http://", "https://")):
-        return 0, "", "invalid_url"
-
-    if use_cache:
-        cached = db.get_http_cache(url)
-        if cached is not None:
-            status_code, body = cached
-            return status_code, body, "cached_live" if 200 <= status_code < 400 else f"http_{status_code}"
-
-    try:
-        resp = client.get(url, follow_redirects=True, timeout=HTTP_TIMEOUT_SECONDS)
-        body = resp.text or ""
-        if resp.status_code < 500:
-            db.set_http_cache(url, resp.status_code, body)
-        status_label = "live_ok" if 200 <= resp.status_code < 400 else f"http_{resp.status_code}"
-        return resp.status_code, body, status_label
-    except httpx.TimeoutException:
-        return 0, "", "timeout"
-    except httpx.HTTPError as exc:
-        return 0, "", f"http_error:{type(exc).__name__}"
+    status_code, body, label, _ = fetch_url_with_meta(url, db, client, use_cache=use_cache)
+    return status_code, body, label
 
 
 def parse_rss_entries(
@@ -69,8 +86,11 @@ def parse_rss_entries(
     feed_url: str,
     http_status: int,
     max_items: int = 5,
+    fetched_at: str = "",
+    fetch_source: str = "live_ok",
 ) -> List[EvidenceItem]:
     parsed = feedparser.parse(feed_xml)
+    ts = fetched_at or utc_now_iso()
     items: List[EvidenceItem] = []
     for entry in parsed.entries[:max_items]:
         title = str(entry.get("title", "")).strip()
@@ -92,6 +112,8 @@ def parse_rss_entries(
                     source_url=link,
                     title=title,
                     published_at=pub,
+                    fetched_at=ts,
+                    fetch_source=fetch_source,
                     raw_excerpt=excerpt or title,
                     http_status=http_status,
                 )
@@ -132,8 +154,12 @@ def discover_podcasts_itunes(
                 continue
             seen_feeds.add(feed_url)
 
-            rss_status, rss_xml, rss_label = fetch_url_live_or_cached(feed_url, db, client)
-            evidence = parse_rss_entries(rss_xml, feed_url, rss_status) if rss_status == 200 else []
+            rss_status, rss_xml, rss_label, rss_fetched_at = fetch_url_with_meta(feed_url, db, client)
+            evidence = (
+                parse_rss_entries(rss_xml, feed_url, rss_status, fetched_at=rss_fetched_at, fetch_source=rss_label)
+                if rss_status == 200
+                else []
+            )
             cand_status = "discovered" if evidence else "killed_unreachable"
             kill_reason = "" if evidence else f"RSS unreachable or empty ({rss_label})"
 
@@ -235,13 +261,13 @@ def discover_newsletters_and_blogs(
             evidence: List[EvidenceItem] = []
 
             if rss_url:
-                rss_status, rss_xml, rss_label = fetch_url_live_or_cached(rss_url, db, client)
+                rss_status, rss_xml, rss_label, rss_fetched_at = fetch_url_with_meta(rss_url, db, client)
                 if rss_status == 200 and rss_xml:
-                    evidence = parse_rss_entries(rss_xml, rss_url, rss_status)
+                    evidence = parse_rss_entries(rss_xml, rss_url, rss_status, fetched_at=rss_fetched_at, fetch_source=rss_label)
 
             if not evidence:
                 # Fallback to parsing the specific article page metadata if no RSS feed is exposed
-                art_status, art_html, _ = fetch_url_live_or_cached(href, db, client)
+                art_status, art_html, art_label, art_fetched_at = fetch_url_with_meta(href, db, client)
                 if art_status == 200 and art_html:
                     art_soup = BeautifulSoup(art_html, "html.parser")
                     pub_meta = art_soup.find("meta", {"property": "article:published_time"}) or art_soup.find("time")
@@ -256,6 +282,8 @@ def discover_newsletters_and_blogs(
                                 source_url=href,
                                 title=art_title,
                                 published_at=pub_at,
+                                fetched_at=art_fetched_at,
+                                fetch_source=art_label,
                                 raw_excerpt=excerpt,
                                 http_status=art_status,
                             )
@@ -455,7 +483,7 @@ def discover_hn_newsletter_blogs(
             seen_domains.add(parsed.netloc)
             root_url = f"{parsed.scheme}://{parsed.netloc}"
 
-            art_status, art_html, art_label = fetch_url_live_or_cached(url, db, client)
+            art_status, art_html, art_label, art_fetched_at = fetch_url_with_meta(url, db, client)
             if art_status < 200 or art_status >= 400 or not art_html:
                 continue
 
@@ -474,6 +502,8 @@ def discover_hn_newsletter_blogs(
                             source_url=url,
                             title=title,
                             published_at=created_at,
+                            fetched_at=art_fetched_at,
+                            fetch_source=art_label,
                             raw_excerpt=excerpt or title,
                             http_status=art_status,
                         )

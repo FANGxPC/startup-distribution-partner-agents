@@ -8,12 +8,14 @@ from typing import List, Optional, Tuple
 
 from src.config import BANNED_SLOP_PHRASES, MAX_PITCH_WORDS
 from src.schemas import (
+    ClaimRecord,
     DealProposal,
     EvidenceItem,
     MarginLimits,
     PartnerCandidate,
     StartupProfile,
     TopicGapAnalysis,
+    utc_now_iso,
 )
 
 
@@ -50,13 +52,16 @@ def verify_quote_in_sources(
     return False, None
 
 
-def enforce_grounded_analysis(
+def build_verified_claims(
     analysis: TopicGapAnalysis,
     evidence_items: List[EvidenceItem],
-) -> Tuple[TopicGapAnalysis, int]:
-    """Strip any extracted quote not grounded in real fetched feed content."""
+) -> Tuple[TopicGapAnalysis, int, List[ClaimRecord]]:
+    """Verify extracted quotes against fetched evidence and return (cleaned_analysis, stripped_count, all_claims)."""
     verified_quotes = []
+    claims: List[ClaimRecord] = []
     stripped_count = 0
+    seen_urls: set[str] = set()
+    fallback_fetch_at = next((ev.fetched_at for ev in evidence_items if ev.fetched_at), utc_now_iso())
 
     for eq in analysis.extracted_quotes:
         matched, matched_ev = verify_quote_in_sources(eq.verbatim_quote, evidence_items)
@@ -66,10 +71,91 @@ def enforce_grounded_analysis(
             if not matched_ev.verified_quote:
                 matched_ev.verified_quote = eq.verbatim_quote
                 matched_ev.quote_verified = True
+            seen_urls.add(matched_ev.source_url)
+            claims.append(
+                ClaimRecord(
+                    quote=eq.verbatim_quote,
+                    source_url=matched_ev.source_url,
+                    published_at=matched_ev.published_at,
+                    fetched_at=matched_ev.fetched_at or fallback_fetch_at,
+                    fetch_source=matched_ev.fetch_source or "live_ok",
+                    verified=True,
+                    competitor_mentioned=eq.competitor_mentioned or matched_ev.competitor_mentioned,
+                    verification_note="Verbatim/near-verbatim match verified in HTTP-fetched feed",
+                )
+            )
         else:
             stripped_count += 1
+            claims.append(
+                ClaimRecord(
+                    quote=eq.verbatim_quote,
+                    source_url=eq.source_url,
+                    published_at="",
+                    fetched_at=fallback_fetch_at,
+                    fetch_source="unverified_llm",
+                    verified=False,
+                    competitor_mentioned=eq.competitor_mentioned,
+                    verification_note="Stripped ungrounded claim: quote absent from fetched source body",
+                )
+            )
+
+    # Ensure every fetched evidence item also has an auditable claim entry
+    for ev in evidence_items[:5]:
+        if ev.source_url in seen_urls and ev.quote_verified:
+            continue
+        is_ok = 200 <= ev.http_status < 400 and bool(ev.raw_excerpt.strip() or ev.title.strip())
+        snippet = ev.verified_quote or (ev.raw_excerpt[:220] if ev.raw_excerpt else ev.title)
+        claims.append(
+            ClaimRecord(
+                quote=snippet,
+                source_url=ev.source_url,
+                published_at=ev.published_at,
+                fetched_at=ev.fetched_at or fallback_fetch_at,
+                fetch_source=ev.fetch_source or ("live_ok" if is_ok else "failed"),
+                verified=is_ok,
+                competitor_mentioned=ev.competitor_mentioned,
+                verification_note=(
+                    f"Direct fetched excerpt (HTTP {ev.http_status})"
+                    if is_ok
+                    else f"Source fetch failed or empty (HTTP {ev.http_status})"
+                ),
+            )
+        )
 
     cleaned = analysis.model_copy(update={"extracted_quotes": verified_quotes})
+    return cleaned, stripped_count, claims
+
+
+def build_default_claims_from_evidence(evidence_items: List[EvidenceItem]) -> List[ClaimRecord]:
+    """Build baseline ClaimRecord entries directly from raw HTTP-fetched evidence before/without Analyst LLM."""
+    claims: List[ClaimRecord] = []
+    for ev in evidence_items[:5]:
+        is_ok = 200 <= ev.http_status < 400 and bool(ev.raw_excerpt.strip() or ev.title.strip())
+        claims.append(
+            ClaimRecord(
+                quote=ev.verified_quote or (ev.raw_excerpt[:220] if ev.raw_excerpt else ev.title),
+                source_url=ev.source_url,
+                published_at=ev.published_at,
+                fetched_at=ev.fetched_at or utc_now_iso(),
+                fetch_source=ev.fetch_source or ("live_ok" if is_ok else "failed"),
+                verified=is_ok,
+                competitor_mentioned=ev.competitor_mentioned,
+                verification_note=(
+                    f"Fetched feed excerpt (HTTP {ev.http_status})"
+                    if is_ok
+                    else f"Fetch failed (HTTP {ev.http_status})"
+                ),
+            )
+        )
+    return claims
+
+
+def enforce_grounded_analysis(
+    analysis: TopicGapAnalysis,
+    evidence_items: List[EvidenceItem],
+) -> Tuple[TopicGapAnalysis, int]:
+    """Strip any extracted quote not grounded in real fetched feed content."""
+    cleaned, stripped_count, _ = build_verified_claims(analysis, evidence_items)
     return cleaned, stripped_count
 
 

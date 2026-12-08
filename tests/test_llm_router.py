@@ -81,3 +81,25 @@ def test_rate_limit_failover_and_sqlite_cache(tmp_path, monkeypatch):
     assert summary["cache_hits"] == 1
     assert "groq->mistral" in summary["failovers"]
 
+
+def test_zero_key_extractive_fallback(tmp_path):
+    db = ReachBridgeDB(tmp_path / "zero_key.db")
+    router = FreeLLMRouter(
+        db=db,
+        api_keys={},
+        ollama_url="",
+        check_local_ollama=False,
+        allow_deterministic_fallback=True,
+    )
+    res, prov, model = router.call_structured(
+        role="scout",
+        system_prompt="Generate queries",
+        user_prompt="Competitors to reverse-engineer: Linear, Notion\nNiche keywords: SaaS founders",
+        schema_cls=ScoutQueries,
+        run_id="run_zero",
+        node_name="scout_queries",
+    )
+    assert prov == "extractive_nlp"
+    assert model == "deterministic_bm25_v1"
+    assert len(res.podcast_queries) >= 2
+

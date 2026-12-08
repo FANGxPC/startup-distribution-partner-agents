@@ -14,6 +14,7 @@ from pydantic import BaseModel, ValidationError
 from src.config import PROVIDER_SPECS, ROLE_PROVIDER_PRIORITY
 from src.db import ReachBridgeDB
 from src.schemas import LLMUsageRecord
+from src.tools.extractive_fallback import run_extractive_fallback
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -64,16 +65,20 @@ class FreeLLMRouter:
         api_keys: Optional[Dict[str, str]] = None,
         ollama_url: Optional[str] = None,
         check_local_ollama: bool = True,
+        allow_deterministic_fallback: bool = False,
     ) -> None:
         self.db = db
         keys = api_keys or {}
         self.groq_key = (keys.get("groq") or os.getenv("GROQ_API_KEY") or "").strip()
         self.gemini_key = (keys.get("gemini") or os.getenv("GEMINI_API_KEY") or "").strip()
         self.mistral_key = (keys.get("mistral") or os.getenv("MISTRAL_API_KEY") or "").strip()
+        self.openrouter_key = (keys.get("openrouter") or os.getenv("OPENROUTER_API_KEY") or "").strip()
+        self.hf_key = (keys.get("huggingface") or os.getenv("HF_TOKEN") or os.getenv("HUGGINGFACE_API_KEY") or "").strip()
         self.ollama_url = (
             ollama_url if ollama_url is not None else (os.getenv("OLLAMA_URL") or "http://localhost:11434")
         ).strip()
         self._ollama_models: Optional[List[str]] = None if check_local_ollama else []
+        self.allow_deterministic_fallback = allow_deterministic_fallback
 
     def available_providers(self) -> List[str]:
         avail: List[str] = []
@@ -81,8 +86,12 @@ class FreeLLMRouter:
             avail.append("groq")
         if self.gemini_key:
             avail.append("gemini")
+        if self.openrouter_key:
+            avail.append("openrouter")
         if self.mistral_key:
             avail.append("mistral")
+        if self.hf_key:
+            avail.append("huggingface")
         if self._ollama_models is None:
             self._ollama_models = list_ollama_models(self.ollama_url)
         if self._ollama_models:
@@ -90,6 +99,39 @@ class FreeLLMRouter:
         return avail
 
     def resolve_model(self, provider: str, role: str) -> str:
+        if provider in ("openrouter", "huggingface"):
+            is_or = provider == "openrouter"
+            endpoint = (
+                "https://openrouter.ai/api/v1/chat/completions"
+                if is_or
+                else "https://router.huggingface.co/v1/chat/completions"
+            )
+            token = self.openrouter_key if is_or else self.hf_key
+            headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
+            if is_or:
+                headers["HTTP-Referer"] = "https://github.com/FANGxPC/startup-distribution-partner-agents"
+                headers["X-Title"] = "ReachBridge"
+            resp = httpx.post(
+                endpoint,
+                headers=headers,
+                json={
+                    "model": model,
+                    "messages": [
+                        {"role": "system", "content": sys_full},
+                        {"role": "user", "content": user_prompt},
+                    ],
+                    "temperature": 0.2,
+                },
+                timeout=45.0,
+            )
+            resp.raise_for_status()
+            data = resp.json()
+            content = str(data["choices"][0]["message"]["content"] or "{}")
+            usage = data.get("usage", {})
+            pt = int(usage.get("prompt_tokens", 0) or 0)
+            ct = int(usage.get("completion_tokens", 0) or 0)
+            return content, pt, ct
+
         if provider == "ollama":
             override = os.getenv("REACHBRIDGE_OLLAMA_MODEL", "").strip()
             if override:
@@ -169,6 +211,39 @@ class FreeLLMRouter:
             ct = int(getattr(usage, "completion_tokens", 0) or 0)
             return content, pt, ct
 
+        if provider in ("openrouter", "huggingface"):
+            is_or = provider == "openrouter"
+            endpoint = (
+                "https://openrouter.ai/api/v1/chat/completions"
+                if is_or
+                else "https://router.huggingface.co/v1/chat/completions"
+            )
+            token = self.openrouter_key if is_or else self.hf_key
+            headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
+            if is_or:
+                headers["HTTP-Referer"] = "https://github.com/FANGxPC/startup-distribution-partner-agents"
+                headers["X-Title"] = "ReachBridge"
+            resp = httpx.post(
+                endpoint,
+                headers=headers,
+                json={
+                    "model": model,
+                    "messages": [
+                        {"role": "system", "content": sys_full},
+                        {"role": "user", "content": user_prompt},
+                    ],
+                    "temperature": 0.2,
+                },
+                timeout=45.0,
+            )
+            resp.raise_for_status()
+            data = resp.json()
+            content = str(data["choices"][0]["message"]["content"] or "{}")
+            usage = data.get("usage", {})
+            pt = int(usage.get("prompt_tokens", 0) or 0)
+            ct = int(usage.get("completion_tokens", 0) or 0)
+            return content, pt, ct
+
         if provider == "ollama":
             payload = {
                 "model": model,
@@ -209,9 +284,24 @@ class FreeLLMRouter:
         """Call the best free provider for `role`, with SQLite caching, JSON validation, and failover."""
         avail = self.available_providers()
         if not avail:
+            if self.allow_deterministic_fallback:
+                parsed = run_extractive_fallback(role, user_prompt, schema_cls)
+                self.db.log_llm_usage(
+                    run_id,
+                    LLMUsageRecord(
+                        provider="extractive_nlp",
+                        model="deterministic_bm25_v1",
+                        node_name=node_name,
+                        prompt_tokens=0,
+                        completion_tokens=0,
+                        cached=False,
+                        latency_ms=2,
+                    ),
+                )
+                return parsed, "extractive_nlp", "deterministic_bm25_v1"
             raise NoLLMProviderError(
                 "No free LLM provider is configured or reachable. Provide at least one free API key "
-                "(GROQ_API_KEY, GEMINI_API_KEY, or MISTRAL_API_KEY) or run Ollama locally."
+                "(Groq, Gemini, OpenRouter, Mistral, or Hugging Face) or run Ollama locally."
             )
 
         priority = [p for p in ROLE_PROVIDER_PRIORITY.get(role, avail) if p in avail]

@@ -101,6 +101,26 @@ PROVIDER_SPECS: Dict[str, ProviderSpec] = {
         },
         free_tier_note="Mistral La Plateforme Free Mode (dynamic workspace RPM/TPM limits)",
     ),
+    "openrouter": ProviderSpec(
+        name="openrouter",
+        default_models={
+            "scout": os.getenv("REACHBRIDGE_OPENROUTER_MODEL", "meta-llama/llama-3.3-70b-instruct:free"),
+            "analyst": os.getenv("REACHBRIDGE_OPENROUTER_MODEL", "meta-llama/llama-3.3-70b-instruct:free"),
+            "strategist": os.getenv("REACHBRIDGE_OPENROUTER_MODEL", "meta-llama/llama-3.3-70b-instruct:free"),
+            "critic": os.getenv("REACHBRIDGE_OPENROUTER_CRITIC_MODEL", "mistralai/mistral-small-3.1-24b-instruct:free"),
+        },
+        free_tier_note="OpenRouter Free `:free` Models (zero-cost tier with daily request limits)",
+    ),
+    "huggingface": ProviderSpec(
+        name="huggingface",
+        default_models={
+            "scout": os.getenv("REACHBRIDGE_HF_MODEL", "meta-llama/Llama-3.1-8B-Instruct"),
+            "analyst": os.getenv("REACHBRIDGE_HF_MODEL", "Qwen/Qwen2.5-72B-Instruct"),
+            "strategist": os.getenv("REACHBRIDGE_HF_MODEL", "Qwen/Qwen2.5-72B-Instruct"),
+            "critic": os.getenv("REACHBRIDGE_HF_MODEL", "Qwen/Qwen2.5-72B-Instruct"),
+        },
+        free_tier_note="Hugging Face Free Inference API (rate-limited free account)",
+    ),
     "ollama": ProviderSpec(
         name="ollama",
         default_models={
@@ -115,10 +135,10 @@ PROVIDER_SPECS: Dict[str, ProviderSpec] = {
 
 # Cross-model role routing: Strategist and Critic prefer distinct providers when available
 ROLE_PROVIDER_PRIORITY: Dict[str, List[str]] = {
-    "scout": ["groq", "gemini", "mistral", "ollama"],
-    "analyst": ["gemini", "groq", "mistral", "ollama"],
-    "strategist": ["groq", "gemini", "mistral", "ollama"],
-    "critic": ["mistral", "gemini", "ollama", "groq"],
+    "scout": ["groq", "gemini", "openrouter", "mistral", "huggingface", "ollama"],
+    "analyst": ["gemini", "groq", "openrouter", "mistral", "huggingface", "ollama"],
+    "strategist": ["groq", "openrouter", "gemini", "mistral", "huggingface", "ollama"],
+    "critic": ["mistral", "openrouter", "gemini", "huggingface", "ollama", "groq"],
 }
 
 # Quick-fill INPUT templates ONLY (real startup scenarios & real competitors; always runs live ingestion)

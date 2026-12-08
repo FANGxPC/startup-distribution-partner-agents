@@ -353,7 +353,7 @@ def discover_saas_github_partners(
         api_url = str(
             httpx.URL(
                 "https://api.github.com/search/repositories",
-                params={"q": q, "sort": "updated", "order": "desc", "per_page": str(limit_per_query)},
+                params={"q": f"{q} stars:>25", "sort": "stars", "order": "desc", "per_page": str(limit_per_query)},
             )
         )
         cached = db.get_http_cache(api_url)

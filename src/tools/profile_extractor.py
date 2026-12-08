@@ -108,3 +108,4 @@ def extract_startup_from_url(
         },
         "source_status": f"Extracted deterministically from HTML (HTTP {status_code})",
     }
+

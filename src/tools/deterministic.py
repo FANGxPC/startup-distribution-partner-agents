@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 import email.utils
 from datetime import datetime, timezone
 from typing import Dict, List, Optional
@@ -18,7 +19,7 @@ from src.config import (
 )
 from src.db import ReachBridgeDB
 from src.schemas import MarginLimits, PartnerCandidate, StartupProfile
-from src.tools.feeds import fetch_url_live_or_cached
+from src.tools.feeds import clean_html_text, fetch_url_live_or_cached
 
 
 def parse_timestamp_utc(date_str: str) -> Optional[datetime]:
@@ -57,14 +58,14 @@ def compute_margin_limits(profile: StartupProfile) -> MarginLimits:
     )
 
 
-def find_public_submission_url(
+def find_public_submission_info(
     homepage_url: str,
     db: ReachBridgeDB,
     client: httpx.Client,
-) -> str:
-    """Locate a public /guest, /sponsor, or /partners submission link without scraping private PII."""
+) -> tuple[str, str]:
+    """Locate a public /guest, /sponsor, or /partners link AND extract submission guidelines (zero PII)."""
     if not homepage_url or not homepage_url.startswith(("http://", "https://")):
-        return ""
+        return "", ""
 
     status_code, html_body, _ = fetch_url_live_or_cached(homepage_url, db, client)
     if status_code == 200 and html_body:
@@ -77,17 +78,28 @@ def find_public_submission_url(
             combined = f"{href.lower()} {text}"
             if any(kw in combined for kw in SUBMISSION_KEYWORDS):
                 candidate_url = urljoin(homepage_url, href)
-                probe_code, _, _ = fetch_url_live_or_cached(candidate_url, db, client)
+                probe_code, sub_html, _ = fetch_url_live_or_cached(candidate_url, db, client)
                 if 200 <= probe_code < 400:
-                    return candidate_url
+                    guidelines = clean_html_text(sub_html, max_len=450)
+                    return candidate_url, guidelines
 
     for path in PUBLIC_SUBMISSION_PATHS[:5]:
         probe_url = urljoin(homepage_url.rstrip("/") + "/", path.lstrip("/"))
-        probe_code, _, _ = fetch_url_live_or_cached(probe_url, db, client)
+        probe_code, sub_html, _ = fetch_url_live_or_cached(probe_url, db, client)
         if 200 <= probe_code < 400:
-            return probe_url
+            guidelines = clean_html_text(sub_html, max_len=450)
+            return probe_url, guidelines
 
-    return ""
+    return "", ""
+
+
+def find_public_submission_url(
+    homepage_url: str,
+    db: ReachBridgeDB,
+    client: httpx.Client,
+) -> str:
+    url, _ = find_public_submission_info(homepage_url, db, client)
+    return url
 
 
 def compute_cadence_and_recency(
@@ -216,13 +228,28 @@ def apply_deterministic_filters(
             continue
 
         c.competitor_overlap = detect_competitor_overlap(c, profile.competitors)
-
-        if not c.submission_url and c.homepage_url:
-            c.submission_url = find_public_submission_url(c.homepage_url, db, client)
-
         c.leverage_score = compute_leverage_score(c, channel_boosts)
         c.status = "active"
         processed.append(c)
+
+    processed.sort(key=lambda item: (item.status == "active", item.leverage_score), reverse=True)
+
+    # Probe public submission paths only for top 10 active candidates (saves 80% HTTP time)
+    top_active = [c for c in processed if c.status == "active"][:10]
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        futures = {
+            pool.submit(find_public_submission_info, c.homepage_url, db, client): c
+            for c in top_active
+            if not c.submission_url and c.homepage_url
+        }
+        for fut, cand in futures.items():
+            try:
+                sub_url, sub_notes = fut.result()
+                cand.submission_url = sub_url
+                cand.submission_guidelines = sub_notes
+                cand.leverage_score = compute_leverage_score(cand, channel_boosts)
+            except Exception:
+                pass
 
     processed.sort(key=lambda item: (item.status == "active", item.leverage_score), reverse=True)
     return processed

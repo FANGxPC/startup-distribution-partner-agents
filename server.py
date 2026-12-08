@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
+import json
 import threading
+import time
 import uuid
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Generator, List, Optional
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse, PlainTextResponse, Response
+from fastapi.responses import FileResponse, PlainTextResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from langgraph.types import Command
 from pydantic import BaseModel
@@ -31,8 +33,11 @@ from src.tools.profile_extractor import extract_startup_from_url
 load_dotenv()
 
 WEB_DIR = Path(__file__).resolve().parent / "web"
-app = FastAPI(title="ReachBridge API", version="2.0.0")
+FRONTEND_DIST = Path(__file__).resolve().parent / "frontend" / "dist"
+app = FastAPI(title="ReachBridge API", version="2.1.0")
 app.mount("/static", StaticFiles(directory=str(WEB_DIR)), name="static")
+if (FRONTEND_DIST / "assets").exists():
+    app.mount("/assets", StaticFiles(directory=str(FRONTEND_DIST / "assets")), name="assets")
 
 db = ReachBridgeDB()
 
@@ -45,7 +50,11 @@ class ProviderCredentials(BaseModel):
     groq: str = ""
     gemini: str = ""
     mistral: str = ""
+    openrouter: str = ""
+    huggingface: str = ""
     ollama_url: str = "http://localhost:11434"
+    use_local_ollama: bool = True
+    allow_zero_key_fallback: bool = True
 
 
 class ExtractProfileRequest(BaseModel):
@@ -104,9 +113,29 @@ def _make_router(creds: ProviderCredentials) -> FreeLLMRouter:
             "groq": creds.groq,
             "gemini": creds.gemini,
             "mistral": creds.mistral,
+            "openrouter": creds.openrouter,
+            "huggingface": creds.huggingface,
         },
-        ollama_url=creds.ollama_url,
+        ollama_url=creds.ollama_url if creds.use_local_ollama else "",
+        check_local_ollama=creds.use_local_ollama,
+        allow_deterministic_fallback=creds.allow_zero_key_fallback,
     )
+
+
+def compute_competitor_matrix(candidates: List[Dict[str, Any]], competitors: List[str]) -> Dict[str, Dict[str, int]]:
+    """Compute real observed distribution channel breakdown per competitor from fetched feeds."""
+    matrix: Dict[str, Dict[str, int]] = {
+        c: {"podcast": 0, "newsletter": 0, "youtube": 0, "saas_partner": 0, "total": 0}
+        for c in competitors
+    }
+    for cand in candidates:
+        ctype = cand.get("channel_type", "")
+        overlaps = cand.get("competitor_overlap") or []
+        for comp in overlaps:
+            if comp in matrix and ctype in matrix[comp]:
+                matrix[comp][ctype] += 1
+                matrix[comp]["total"] += 1
+    return matrix
 
 
 def _set_progress(run_id: str, stage: str, message: str, status: str = "running", error: str = "") -> None:
@@ -130,17 +159,23 @@ def _load_thread_payload(thread_id: str, run_id: str, router: FreeLLMRouter) -> 
     effective_run_id = values.get("run_id") or run_id
     usage = db.get_run_usage_summary(effective_run_id) if effective_run_id else {}
     run_meta = next((r for r in db.list_runs(limit=30) if r["thread_id"] == thread_id), {})
+    comps = values.get("startup_profile", {}).get("competitors", [])
+    comp_matrix = compute_competitor_matrix(values.get("candidates", []), comps)
     return {
         "run_id": effective_run_id,
         "thread_id": thread_id,
         "state": values,
         "usage": usage,
         "run_meta": run_meta,
+        "competitor_matrix": comp_matrix,
     }
 
 
 @app.get("/")
 def serve_index() -> FileResponse:
+    dist_idx = FRONTEND_DIST / "index.html"
+    if dist_idx.exists():
+        return FileResponse(str(dist_idx))
     return FileResponse(str(WEB_DIR / "index.html"))
 
 
@@ -183,22 +218,29 @@ def extract_profile(req: ExtractProfileRequest) -> Dict[str, Any]:
 @app.post("/api/runs/start")
 def start_run(req: StartRunRequest) -> Dict[str, Any]:
     router = _make_router(req.providers)
-    if not router.available_providers():
+    avail = router.available_providers()
+    if not avail and not req.providers.allow_zero_key_fallback:
         raise HTTPException(
             status_code=400,
-            detail="No free LLM provider is configured or reachable. Add a free Groq/Gemini/Mistral key or ensure Ollama is running.",
+            detail="No free LLM provider is configured or reachable. Enable Zero-Key Extractive Mode or add a free API key.",
         )
 
     run_id = f"run_{uuid.uuid4().hex[:8]}"
     thread_id = f"thread_{uuid.uuid4().hex[:10]}"
     db.save_run_start(run_id, thread_id, req.profile)
 
+    mode_msg = (
+        f"Initialized mission for {req.profile.name} using {', '.join(avail)}"
+        if avail
+        else f"Initialized mission for {req.profile.name} in Zero-Key Extractive NLP Mode (live feeds + deterministic BM25)"
+    )
+
     with _RUN_PROGRESS_LOCK:
         _RUN_PROGRESS[run_id] = {
             "stage": "init",
             "status": "running",
             "thread_id": thread_id,
-            "logs": [{"stage": "init", "message": f"Initialized mission for {req.profile.name}"}],
+            "logs": [{"stage": "init", "message": mode_msg}],
             "error": "",
         }
 
@@ -250,12 +292,33 @@ def get_run_status(run_id: str) -> Dict[str, Any]:
         payload["data"] = _load_thread_payload(prog["thread_id"], run_id, router)
     elif prog.get("status") == "running":
         # Stream real intermediate candidates, debates & usage live while agents are still executing
+        live_cands = db.list_candidates_for_run(run_id)
         payload["live_partial"] = {
-            "candidates": db.list_candidates_for_run(run_id),
+            "candidates": live_cands,
             "debates": db.list_debates_for_run(run_id),
             "usage": db.get_run_usage_summary(run_id),
         }
     return payload
+
+
+@app.get("/api/runs/{run_id}/stream")
+def stream_run_status(run_id: str) -> StreamingResponse:
+    """Server-Sent Events stream pushing live LangGraph progress & intermediate candidates."""
+
+    def event_gen() -> Generator[str, None, None]:
+        last_sent = ""
+        for _ in range(180):
+            payload = get_run_status(run_id)
+            serialized = json.dumps(payload)
+            if serialized != last_sent:
+                yield f"data: {serialized}\n\n"
+                last_sent = serialized
+            status = payload.get("progress", {}).get("status", "")
+            if status in ("awaiting_human", "completed", "failed"):
+                break
+            time.sleep(0.8)
+
+    return StreamingResponse(event_gen(), media_type="text/event-stream")
 
 
 @app.get("/api/threads/{thread_id}")

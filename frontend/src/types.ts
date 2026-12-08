@@ -1,0 +1,128 @@
+export type ChannelType = "podcast" | "newsletter" | "youtube" | "saas_partner";
+
+export interface ProviderCredentials {
+  groq: string;
+  gemini: string;
+  mistral: string;
+  openrouter: string;
+  huggingface: string;
+  ollama_url: string;
+  use_local_ollama: boolean;
+  allow_zero_key_fallback: boolean;
+}
+
+export interface StartupProfile {
+  name: string;
+  url: string;
+  one_liner: string;
+  target_icp: string;
+  niche_keywords: string[] | string;
+  verified_capabilities: string[];
+  competitors: string[] | string;
+  ltv_eur: number;
+  gross_margin_pct: number;
+  weekly_hours: number;
+}
+
+export interface EvidenceItem {
+  source_url: string;
+  title: string;
+  published_at: string;
+  raw_excerpt: string;
+  verified_quote: string;
+  quote_verified: boolean;
+  competitor_mentioned?: string | null;
+  http_status: number;
+}
+
+export interface PartnerCandidate {
+  id: string;
+  name: string;
+  channel_type: ChannelType;
+  feed_url: string;
+  homepage_url: string;
+  submission_url: string;
+  submission_guidelines?: string;
+  fetch_status: string;
+  http_status: number;
+  last_published_at: string;
+  days_inactive?: number | null;
+  posts_per_month: number;
+  competitor_overlap: string[];
+  leverage_score: number;
+  status: string;
+  kill_reason: string;
+  evidence_items: EvidenceItem[];
+  audience_summary: string;
+  topic_gaps: string[];
+}
+
+export interface DealProposal {
+  partner_id: string;
+  deal_format: string;
+  offer_summary: string;
+  proposed_cpa_eur: number;
+  proposed_rev_share_pct: number;
+  cited_episode_title: string;
+  pitch_subject: string;
+  pitch_body: string;
+  newsletter_blurb: string;
+  talking_points: string[];
+  day5_followup: string;
+  day12_followup: string;
+  utm_campaign: string;
+  estimated_prep_minutes: number;
+}
+
+export interface CritiqueHistoryItem {
+  partner_id: string;
+  iteration: number;
+  passed: boolean;
+  deterministic_violations: string[];
+  critic_issues: string[];
+  revision_instructions: string;
+  strategist_model: string;
+  critic_model: string;
+}
+
+export interface HumanDecision {
+  partner_id: string;
+  decision: "approve" | "override_approve" | "reject";
+  deal_format: string;
+  offer_type: string;
+  offer_value: string;
+  edited_pitch: string;
+  rationale: string;
+  allocated_minutes: number;
+}
+
+export interface UsageSummary {
+  total_calls: number;
+  live_calls: number;
+  cache_hits: number;
+  prompt_tokens: number;
+  completion_tokens: number;
+  total_tokens: number;
+  estimated_cost_usd: number;
+  failovers: string[];
+}
+
+export interface NegotiationResult {
+  partner_name: string;
+  asked_flat_fee_eur: number;
+  asked_rev_share_pct: number;
+  estimated_reach: number;
+  assumed_ctr_pct: number;
+  assumed_signup_conv_pct: number;
+  expected_paid_signups: number;
+  expected_gross_profit_eur: number;
+  max_safe_flat_fee_eur: number;
+  max_safe_bounty_per_signup_eur: number;
+  is_profitable_at_ask: boolean;
+  recommendation: string;
+  counter_draft?: {
+    counter_offer_summary: string;
+    reply_subject: string;
+    reply_body: string;
+  } | null;
+}

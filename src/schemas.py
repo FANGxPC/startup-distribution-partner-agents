@@ -76,6 +76,7 @@ class PartnerCandidate(BaseModel):
     feed_url: str = ""
     homepage_url: str = ""
     submission_url: str = ""
+    submission_guidelines: str = ""
     fetch_status: str = "pending"
     http_status: int = 0
     last_published_at: str = ""

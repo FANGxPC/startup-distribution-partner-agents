@@ -1,0 +1,27 @@
+@import "tailwindcss";
+@import "@xyflow/react/dist/style.css";
+
+@layer base {
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #050810;
+    background-image:
+      radial-gradient(1000px 500px at 88% -12%, rgba(56, 189, 248, 0.12), transparent 60%),
+      radial-gradient(800px 450px at 8% 12%, rgba(168, 85, 247, 0.08), transparent 55%);
+    background-attachment: fixed;
+  }
+}
+
+.react-flow__node {
+  font-family: inherit;
+}
+
+.react-flow__controls button {
+  background: #0f172a !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  color: #cbd5e1 !important;
+}
+
+.react-flow__controls button:hover {
+  background: #1e293b !important;
+}

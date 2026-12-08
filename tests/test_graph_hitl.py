@@ -1,0 +1,195 @@
+"""End-to-end LangGraph cyclic Critic loop + durable SqliteSaver interrupt/resume test."""
+
+from __future__ import annotations
+
+from datetime import datetime, timedelta, timezone
+
+from langgraph.types import Command
+
+from src.db import ReachBridgeDB
+from src.graph import build_reachbridge_graph, initial_graph_state
+from src.llm_router import FreeLLMRouter
+from src.schemas import (
+    DealProposal,
+    EvidenceItem,
+    ExtractedQuote,
+    HumanDecision,
+    LLMCritiqueOutput,
+    PartnerCandidate,
+    StartupProfile,
+    TopicGapAnalysis,
+)
+
+
+def test_full_langgraph_cyclic_critic_and_hitl_resume(tmp_path, monkeypatch):
+    db = ReachBridgeDB(tmp_path / "graph_e2e.db")
+    router = FreeLLMRouter(
+        db=db,
+        api_keys={"groq": "k1", "mistral": "k2"},
+        check_local_ollama=False,
+    )
+
+    profile = StartupProfile(
+        name="SyncPulse",
+        url="https://syncpulse.dev",
+        one_liner="Turns engineering calls into Linear tickets.",
+        target_icp="Seed B2B SaaS teams",
+        verified_capabilities=["Two-way Linear sync", "Timestamped citations"],
+        competitors=["Linear"],
+        ltv_eur=200.0,
+        gross_margin_pct=80.0,
+        weekly_hours=2.0,
+    )
+
+    now = datetime.now(timezone.utc)
+    live_cand = PartnerCandidate(
+        id="pod_live_1",
+        name="Product Ops Podcast",
+        channel_type="podcast",
+        feed_url="https://productops.example.com/rss",
+        homepage_url="https://productops.example.com",
+        submission_url="https://productops.example.com/guest",
+        evidence_items=[
+            EvidenceItem(
+                source_url="https://productops.example.com/ep9",
+                title="Ep 9: Scaling Linear triage in seed startups",
+                published_at=(now - timedelta(days=4)).isoformat(),
+                raw_excerpt="Founders lose hours copying Zoom notes into Linear every week.",
+                http_status=200,
+            )
+        ],
+    )
+    stale_cand = PartnerCandidate(
+        id="pod_old_1",
+        name="Dead Podcast",
+        channel_type="podcast",
+        feed_url="https://dead.example.com/rss",
+        homepage_url="https://dead.example.com",
+        evidence_items=[
+            EvidenceItem(
+                source_url="https://dead.example.com/ep1",
+                title="Ep 1",
+                published_at=(now - timedelta(days=120)).isoformat(),
+                raw_excerpt="Old episode.",
+                http_status=200,
+            )
+        ],
+    )
+
+    monkeypatch.setattr("src.graph.run_scout", lambda *args, **kwargs: [live_cand, stale_cand])
+
+    strategist_calls = {"n": 0}
+
+    def fake_call_structured(role, system_prompt, user_prompt, schema_cls, run_id, node_name, **kwargs):
+        if role == "analyst":
+            return (
+                TopicGapAnalysis(
+                    audience_summary="Seed B2B SaaS founders and product leads",
+                    topic_gaps=["Automating call-to-Linear handoff"],
+                    extracted_quotes=[
+                        ExtractedQuote(
+                            episode_or_post_title="Ep 9: Scaling Linear triage in seed startups",
+                            source_url="https://productops.example.com/ep9",
+                            verbatim_quote="Founders lose hours copying Zoom notes into Linear every week.",
+                            competitor_mentioned="Linear",
+                        )
+                    ],
+                ),
+                "gemini",
+                "gemini-flash",
+            )
+        if role == "strategist":
+            strategist_calls["n"] += 1
+            if strategist_calls["n"] == 1:
+                # Iteration 1 intentionally triggers anti-slop cliché so cyclic rewrite is tested
+                return (
+                    DealProposal(
+                        partner_id="pod_live_1",
+                        deal_format="Podcast Guest",
+                        offer_summary="Guest interview + community blurb (€0 cash)",
+                        proposed_cpa_eur=0.0,
+                        proposed_rev_share_pct=0.0,
+                        cited_episode_title="Ep 9: Scaling Linear triage in seed startups",
+                        pitch_subject="Guest pitch",
+                        pitch_body="Hope this finds you well! Loved Ep 9: Scaling Linear triage in seed startups.",
+                        newsletter_blurb="SyncPulse automates Linear triage.",
+                        talking_points=["Point A", "Point B"],
+                        day5_followup="Quick Day 5 follow-up on Ep 9.",
+                        day12_followup="Final Day 12 follow-up.",
+                    ),
+                    "groq",
+                    "llama-3.3-70b-versatile",
+                )
+            return (
+                DealProposal(
+                    partner_id="pod_live_1",
+                    deal_format="Podcast Guest",
+                    offer_summary="Guest interview + community blurb (€0 cash)",
+                    proposed_cpa_eur=0.0,
+                    proposed_rev_share_pct=0.0,
+                    cited_episode_title="Ep 9: Scaling Linear triage in seed startups",
+                    pitch_subject="Ep 9 follow-up: automating call-to-Linear triage",
+                    pitch_body=(
+                        "Hi Sam, in 'Ep 9: Scaling Linear triage in seed startups' you noted founders lose hours "
+                        "copying Zoom notes into Linear. At SyncPulse we built two-way Linear sync with timestamped "
+                        "citations—happy to share concrete benchmarks on your show."
+                    ),
+                    newsletter_blurb="SyncPulse converts engineering calls into Linear tickets with citations.",
+                    talking_points=["Call-to-ticket workflows", "Avoiding ticket drift"],
+                    day5_followup="Hi Sam — sharing 3 bullet points building on Ep 9.",
+                    day12_followup="Final bump on the Ep 9 guest topic.",
+                ),
+                "groq",
+                "llama-3.3-70b-versatile",
+            )
+        if role == "critic":
+            passed = strategist_calls["n"] >= 2
+            return (
+                LLMCritiqueOutput(
+                    passed=passed,
+                    audience_fit_ok=True,
+                    slop_free=passed,
+                    issues=[] if passed else ["Remove generic opening cliché"],
+                    revision_instructions="" if passed else "Cite exact Linear triage pain without fluff.",
+                ),
+                "mistral",
+                "mistral-small-latest",
+            )
+        raise AssertionError(f"Unexpected role {role}")
+
+    monkeypatch.setattr(router, "call_structured", fake_call_structured)
+
+    graph = build_reachbridge_graph(db, router)
+    run_id = "run_e2e_1"
+    thread_id = "thread_e2e_1"
+    cfg = {"configurable": {"thread_id": thread_id}}
+    db.save_run_start(run_id, thread_id, profile)
+
+    paused = graph.invoke(initial_graph_state(run_id, profile), cfg)
+    assert "__interrupt__" in paused
+    assert paused["revision_count"] == 2
+    assert strategist_calls["n"] == 2  # Cyclic critic loop triggered 1 rewrite
+
+    cands_paused = {c["id"]: c for c in paused["candidates"]}
+    assert cands_paused["pod_old_1"]["status"] == "killed_inactive"
+    assert cands_paused["pod_live_1"]["status"] == "needs_review"
+
+    # Simulate app reload by rebuilding graph over the same SQLite DB & thread_id
+    graph_reloaded = build_reachbridge_graph(db, router)
+    decision = HumanDecision(
+        partner_id="pod_live_1",
+        decision="approve",
+        deal_format="Podcast Guest",
+        offer_type="Zero-Cash Swap",
+        offer_value="Guest spot + 50-word swap",
+        edited_pitch=paused["proposals"]["pod_live_1"]["pitch_body"],
+        rationale="Direct Linear triage audience overlap and zero cash risk.",
+        allocated_minutes=25,
+    )
+    resumed = graph_reloaded.invoke(Command(resume=[decision.model_dump()]), cfg)
+    assert resumed["status"] == "completed"
+    outcomes = db.list_outcomes()
+    assert len(outcomes) == 1
+    assert outcomes[0]["partner_name"] == "Product Ops Podcast"
+    assert outcomes[0]["status"] == "pitched"
+

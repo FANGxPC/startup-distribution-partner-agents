@@ -1,0 +1,325 @@
+"""LangGraph multi-agent state machine with cyclic Critic loop and durable SqliteSaver HITL interrupt."""
+
+from __future__ import annotations
+
+import time
+from typing import Any, Dict, List, Optional
+from typing_extensions import TypedDict
+
+import httpx
+from langgraph.checkpoint.sqlite import SqliteSaver
+from langgraph.graph import END, START, StateGraph
+from langgraph.types import Command, interrupt
+
+from src.agents.analyst import run_analyst_for_candidate
+from src.agents.critic import run_critic_for_proposal
+from src.agents.scout import run_scout
+from src.agents.strategist import run_strategist_for_candidate
+from src.config import MAX_CRITIC_REVISIONS
+from src.db import ReachBridgeDB
+from src.llm_router import FreeLLMRouter
+from src.schemas import (
+    CritiqueResult,
+    DealProposal,
+    HumanDecision,
+    MarginLimits,
+    PartnerCandidate,
+    StartupProfile,
+)
+from src.tools.deterministic import apply_deterministic_filters, compute_margin_limits
+from src.tools.feeds import USER_AGENT
+
+
+class ReachBridgeState(TypedDict):
+    run_id: str
+    startup_profile: Dict[str, Any]
+    margin_limits: Dict[str, Any]
+    started_perf: float
+    raw_candidates: List[Dict[str, Any]]
+    candidates: List[Dict[str, Any]]
+    analyzed_ids: List[str]
+    proposals: Dict[str, Dict[str, Any]]
+    strategist_meta: Dict[str, Dict[str, str]]
+    critiques: Dict[str, Dict[str, Any]]
+    debate_history: List[Dict[str, Any]]
+    revision_count: int
+    stripped_quotes_count: int
+    human_decisions: List[Dict[str, Any]]
+    status: str
+
+
+def build_reachbridge_graph(db: ReachBridgeDB, router: FreeLLMRouter):
+    """Compile the LangGraph workflow with SqliteSaver checkpointing."""
+
+    def scout_node(state: ReachBridgeState) -> Dict[str, Any]:
+        profile = StartupProfile.model_validate(state["startup_profile"])
+        run_id = state["run_id"]
+        raw = run_scout(profile, router, db, run_id)
+        return {
+            "raw_candidates": [c.model_dump() for c in raw],
+            "status": "scouted",
+        }
+
+    def filter_node(state: ReachBridgeState) -> Dict[str, Any]:
+        profile = StartupProfile.model_validate(state["startup_profile"])
+        raw = [PartnerCandidate.model_validate(c) for c in state["raw_candidates"]]
+        pitched_keys = db.get_previously_pitched_keys()
+        boosts = db.get_channel_conversion_boosts()
+
+        with httpx.Client(headers={"User-Agent": USER_AGENT}, follow_redirects=True) as client:
+            filtered = apply_deterministic_filters(
+                candidates=raw,
+                profile=profile,
+                previously_pitched_keys=pitched_keys,
+                channel_boosts=boosts,
+                db=db,
+                client=client,
+            )
+
+        db.save_candidates(state["run_id"], filtered)
+        return {
+            "candidates": [c.model_dump() for c in filtered],
+            "status": "filtered",
+        }
+
+    def analyst_node(state: ReachBridgeState) -> Dict[str, Any]:
+        profile = StartupProfile.model_validate(state["startup_profile"])
+        candidates = [PartnerCandidate.model_validate(c) for c in state["candidates"]]
+        active_top = [c for c in candidates if c.status == "active"][:8]
+        active_ids = {c.id for c in active_top}
+
+        total_stripped = 0
+        updated_map: Dict[str, PartnerCandidate] = {}
+        for cand in active_top:
+            updated_c, stripped = run_analyst_for_candidate(cand, profile, router, state["run_id"])
+            updated_map[updated_c.id] = updated_c
+            total_stripped += stripped
+
+        merged = [updated_map.get(c.id, c) for c in candidates]
+        db.save_candidates(state["run_id"], merged)
+
+        return {
+            "candidates": [c.model_dump() for c in merged],
+            "analyzed_ids": [c.id for c in active_top if c.id in active_ids],
+            "stripped_quotes_count": total_stripped,
+            "status": "analyzed",
+        }
+
+    def strategist_node(state: ReachBridgeState) -> Dict[str, Any]:
+        profile = StartupProfile.model_validate(state["startup_profile"])
+        limits = MarginLimits.model_validate(state["margin_limits"])
+        candidates = [PartnerCandidate.model_validate(c) for c in state["candidates"]]
+        target_ids = state.get("analyzed_ids", [])[:5]
+
+        proposals = dict(state.get("proposals", {}))
+        strat_meta = dict(state.get("strategist_meta", {}))
+        existing_critiques = state.get("critiques", {})
+
+        cand_by_id = {c.id: c for c in candidates}
+        for cid in target_ids:
+            cand = cand_by_id.get(cid)
+            if not cand or cand.status != "active":
+                continue
+
+            # On revision loop, skip proposals that already passed
+            prev_crit = existing_critiques.get(cid)
+            if prev_crit and prev_crit.get("passed"):
+                continue
+
+            feedback: Optional[List[str]] = None
+            if prev_crit:
+                feedback = list(prev_crit.get("deterministic_violations", [])) + list(
+                    prev_crit.get("critic_issues", [])
+                )
+                if prev_crit.get("revision_instructions"):
+                    feedback.append(str(prev_crit["revision_instructions"]))
+
+            proposal, provider, model_label = run_strategist_for_candidate(
+                candidate=cand,
+                profile=profile,
+                margin_limits=limits,
+                router=router,
+                run_id=state["run_id"],
+                revision_feedback=feedback,
+            )
+            proposals[cid] = proposal.model_dump()
+            strat_meta[cid] = {"provider": provider, "model_label": model_label}
+
+        return {
+            "proposals": proposals,
+            "strategist_meta": strat_meta,
+            "status": "strategized",
+        }
+
+    def critic_node(state: ReachBridgeState) -> Dict[str, Any]:
+        profile = StartupProfile.model_validate(state["startup_profile"])
+        limits = MarginLimits.model_validate(state["margin_limits"])
+        candidates = [PartnerCandidate.model_validate(c) for c in state["candidates"]]
+        cand_by_id = {c.id: c for c in candidates}
+
+        proposals = state.get("proposals", {})
+        strat_meta = state.get("strategist_meta", {})
+        critiques = dict(state.get("critiques", {}))
+        debate_history = list(state.get("debate_history", []))
+        iteration = int(state.get("revision_count", 0)) + 1
+
+        for cid, prop_dict in proposals.items():
+            prev_crit = critiques.get(cid)
+            if prev_crit and prev_crit.get("passed"):
+                continue
+
+            cand = cand_by_id.get(cid)
+            if not cand:
+                continue
+            prop = DealProposal.model_validate(prop_dict)
+            meta = strat_meta.get(cid, {"provider": "", "model_label": ""})
+
+            critique = run_critic_for_proposal(
+                candidate=cand,
+                proposal=prop,
+                profile=profile,
+                margin_limits=limits,
+                router=router,
+                run_id=state["run_id"],
+                iteration=iteration,
+                strategist_provider=meta.get("provider", ""),
+                strategist_model_label=meta.get("model_label", ""),
+            )
+            critiques[cid] = critique.model_dump()
+            debate_history.append(critique.model_dump())
+            db.save_debate(state["run_id"], critique)
+
+        # Mark any candidate still failing after final loop as needs_review / killed_critic
+        updated_candidates: List[PartnerCandidate] = []
+        for c in candidates:
+            crit = critiques.get(c.id)
+            if crit and not crit.get("passed") and iteration >= MAX_CRITIC_REVISIONS:
+                c.status = "killed_critic"
+                reasons = crit.get("deterministic_violations", []) + crit.get("critic_issues", [])
+                c.kill_reason = "; ".join(reasons)[:300] or "Flagged by Red-Team Critic"
+            elif crit and crit.get("passed"):
+                c.status = "needs_review"
+            updated_candidates.append(c)
+
+        db.save_candidates(state["run_id"], updated_candidates)
+        return {
+            "candidates": [c.model_dump() for c in updated_candidates],
+            "critiques": critiques,
+            "debate_history": debate_history,
+            "revision_count": iteration,
+            "status": "critiqued",
+        }
+
+    def route_after_critic(state: ReachBridgeState) -> str:
+        rev_count = int(state.get("revision_count", 0))
+        critiques = state.get("critiques", {})
+        any_failed = any(not c.get("passed", False) for c in critiques.values())
+        if any_failed and rev_count < MAX_CRITIC_REVISIONS:
+            return "strategist"
+        return "human_checkpoint"
+
+    def human_checkpoint_node(state: ReachBridgeState) -> Dict[str, Any]:
+        elapsed_so_far = max(1.0, time.perf_counter() - float(state.get("started_perf", time.perf_counter())))
+        db.update_run_status(state["run_id"], "awaiting_human", agent_duration_secs=round(elapsed_so_far, 1), manual_baseline_mins=390.0)
+
+        payload = {
+            "run_id": state["run_id"],
+            "candidates": state["candidates"],
+            "proposals": state["proposals"],
+            "critiques": state["critiques"],
+            "debate_history": state["debate_history"],
+            "margin_limits": state["margin_limits"],
+        }
+        # Durable LangGraph interrupt: persists state in SQLite until Command(resume=...) is called
+        decisions_raw = interrupt(payload)
+        return {
+            "human_decisions": decisions_raw if isinstance(decisions_raw, list) else [],
+            "status": "human_decided",
+        }
+
+    def finalize_pack_node(state: ReachBridgeState) -> Dict[str, Any]:
+        run_id = state["run_id"]
+        decisions = [HumanDecision.model_validate(d) for d in state.get("human_decisions", [])]
+        candidates = [PartnerCandidate.model_validate(c) for c in state["candidates"]]
+        proposals = state.get("proposals", {})
+
+        dec_by_id = {d.partner_id: d for d in decisions}
+        for c in candidates:
+            dec = dec_by_id.get(c.id)
+            if not dec:
+                continue
+            if dec.decision in ("approve", "override_approve"):
+                c.status = "approved"
+                prop = proposals.get(c.id, {})
+                utm = prop.get("utm_campaign") or f"{run_id}_{c.id}"
+                partner_key = (c.feed_url or c.homepage_url or c.name).strip().lower()
+                db.upsert_outcome(
+                    run_id=run_id,
+                    partner_id=c.id,
+                    partner_name=c.name,
+                    partner_key=partner_key,
+                    channel_type=c.channel_type,
+                    utm_campaign=utm,
+                    status="pitched",
+                )
+            elif dec.decision == "reject":
+                c.status = "rejected_human"
+                c.kill_reason = f"Human veto: {dec.rationale}"
+
+        db.save_candidates(run_id, candidates)
+        db.save_human_decisions(run_id, decisions)
+        elapsed_total = max(1.0, time.perf_counter() - float(state.get("started_perf", time.perf_counter())))
+        db.update_run_status(run_id, "completed", agent_duration_secs=round(elapsed_total, 1), manual_baseline_mins=390.0)
+
+        return {
+            "candidates": [c.model_dump() for c in candidates],
+            "status": "completed",
+        }
+
+    builder = StateGraph(ReachBridgeState)
+    builder.add_node("scout", scout_node)
+    builder.add_node("filter", filter_node)
+    builder.add_node("analyst", analyst_node)
+    builder.add_node("strategist", strategist_node)
+    builder.add_node("critic", critic_node)
+    builder.add_node("human_checkpoint", human_checkpoint_node)
+    builder.add_node("finalize", finalize_pack_node)
+
+    builder.add_edge(START, "scout")
+    builder.add_edge("scout", "filter")
+    builder.add_edge("filter", "analyst")
+    builder.add_edge("analyst", "strategist")
+    builder.add_edge("strategist", "critic")
+    builder.add_conditional_edges(
+        "critic",
+        route_after_critic,
+        {"strategist": "strategist", "human_checkpoint": "human_checkpoint"},
+    )
+    builder.add_edge("human_checkpoint", "finalize")
+    builder.add_edge("finalize", END)
+
+    conn = db.connect()
+    saver = SqliteSaver(conn)
+    return builder.compile(checkpointer=saver)
+
+
+def initial_graph_state(run_id: str, profile: StartupProfile) -> ReachBridgeState:
+    limits = compute_margin_limits(profile)
+    return {
+        "run_id": run_id,
+        "startup_profile": profile.model_dump(),
+        "margin_limits": limits.model_dump(),
+        "started_perf": time.perf_counter(),
+        "raw_candidates": [],
+        "candidates": [],
+        "analyzed_ids": [],
+        "proposals": {},
+        "strategist_meta": {},
+        "critiques": {},
+        "debate_history": [],
+        "revision_count": 0,
+        "stripped_quotes_count": 0,
+        "human_decisions": [],
+        "status": "initialized",
+    }
+

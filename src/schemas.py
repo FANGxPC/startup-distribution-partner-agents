@@ -1,0 +1,191 @@
+"""Strict Pydantic v2 schemas for ReachBridge ingestion, grounding, debate, and HITL."""
+
+from __future__ import annotations
+
+from datetime import datetime, timezone
+from typing import Dict, List, Literal, Optional
+from pydantic import BaseModel, Field, field_validator
+
+
+ChannelType = Literal["podcast", "newsletter", "youtube", "saas_partner"]
+CandidateStatus = Literal[
+    "discovered",
+    "active",
+    "killed_inactive",
+    "killed_unreachable",
+    "killed_critic",
+    "needs_review",
+    "approved",
+    "rejected_human",
+]
+DealFormat = Literal[
+    "Audience Swap",
+    "Podcast Guest",
+    "Capped Affiliate",
+    "Co-Marketing Integration",
+]
+
+
+def utc_now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+class StartupProfile(BaseModel):
+    name: str = Field(..., min_length=1, max_length=120)
+    url: str = Field(default="")
+    one_liner: str = Field(..., min_length=5, max_length=400)
+    target_icp: str = Field(..., min_length=3, max_length=300)
+    niche_keywords: List[str] = Field(default_factory=list)
+    verified_capabilities: List[str] = Field(default_factory=list)
+    competitors: List[str] = Field(default_factory=list)
+    ltv_eur: float = Field(default=180.0, gt=0)
+    gross_margin_pct: float = Field(default=80.0, gt=0, le=100)
+    weekly_hours: float = Field(default=2.0, gt=0, le=40)
+
+    @field_validator("competitors", "verified_capabilities", "niche_keywords", mode="before")
+    @classmethod
+    def clean_list(cls, v: object) -> List[str]:
+        if isinstance(v, str):
+            return [item.strip() for item in v.split(",") if item.strip()]
+        if isinstance(v, list):
+            return [str(item).strip() for item in v if str(item).strip()]
+        return []
+
+
+class MarginLimits(BaseModel):
+    max_safe_cpa_eur: float
+    max_safe_rev_share_pct: float
+    risk_buffer: float = 0.35
+
+
+class EvidenceItem(BaseModel):
+    source_url: str
+    title: str
+    published_at: str = ""
+    raw_excerpt: str = ""
+    verified_quote: str = ""
+    quote_verified: bool = False
+    competitor_mentioned: Optional[str] = None
+    http_status: int = 0
+
+
+class PartnerCandidate(BaseModel):
+    id: str
+    name: str
+    channel_type: ChannelType
+    feed_url: str = ""
+    homepage_url: str = ""
+    submission_url: str = ""
+    fetch_status: str = "pending"
+    http_status: int = 0
+    last_published_at: str = ""
+    days_inactive: Optional[int] = None
+    posts_per_month: float = 0.0
+    competitor_overlap: List[str] = Field(default_factory=list)
+    leverage_score: float = 0.0
+    status: CandidateStatus = "discovered"
+    kill_reason: str = ""
+    evidence_items: List[EvidenceItem] = Field(default_factory=list)
+    audience_summary: str = ""
+    topic_gaps: List[str] = Field(default_factory=list)
+
+
+class ScoutQueries(BaseModel):
+    podcast_queries: List[str] = Field(default_factory=list, max_length=6)
+    web_queries: List[str] = Field(default_factory=list, max_length=6)
+    github_queries: List[str] = Field(default_factory=list, max_length=4)
+
+
+class ExtractedQuote(BaseModel):
+    episode_or_post_title: str
+    source_url: str
+    verbatim_quote: str
+    competitor_mentioned: Optional[str] = None
+
+
+class TopicGapAnalysis(BaseModel):
+    audience_summary: str = Field(..., min_length=5, max_length=500)
+    topic_gaps: List[str] = Field(..., min_length=1, max_length=3)
+    extracted_quotes: List[ExtractedQuote] = Field(default_factory=list)
+
+
+class DealProposal(BaseModel):
+    partner_id: str
+    deal_format: DealFormat
+    offer_summary: str = Field(..., min_length=5, max_length=300)
+    proposed_cpa_eur: float = Field(default=0.0, ge=0)
+    proposed_rev_share_pct: float = Field(default=0.0, ge=0, le=100)
+    cited_episode_title: str
+    pitch_subject: str = Field(..., min_length=3, max_length=140)
+    pitch_body: str = Field(..., min_length=20, max_length=1200)
+    newsletter_blurb: str = Field(..., min_length=15, max_length=500)
+    talking_points: List[str] = Field(..., min_length=2, max_length=4)
+    day5_followup: str = Field(..., min_length=15, max_length=600)
+    day12_followup: str = Field(..., min_length=15, max_length=600)
+    utm_campaign: str = ""
+    estimated_prep_minutes: int = Field(default=25, ge=5, le=180)
+
+
+class LLMCritiqueOutput(BaseModel):
+    passed: bool
+    audience_fit_ok: bool
+    slop_free: bool
+    issues: List[str] = Field(default_factory=list)
+    revision_instructions: str = ""
+
+
+class CritiqueResult(BaseModel):
+    partner_id: str
+    iteration: int
+    passed: bool
+    deterministic_violations: List[str] = Field(default_factory=list)
+    critic_issues: List[str] = Field(default_factory=list)
+    revision_instructions: str = ""
+    strategist_model: str = ""
+    critic_model: str = ""
+
+
+class HumanDecision(BaseModel):
+    partner_id: str
+    decision: Literal["approve", "override_approve", "reject"]
+    deal_format: DealFormat
+    offer_type: Literal["Zero-Cash Swap", "Capped Rev-Share", "Performance Bounty", "Free Community Accounts"]
+    offer_value: str
+    edited_pitch: str
+    rationale: str = Field(..., min_length=3, max_length=500)
+    allocated_minutes: int = Field(default=25, ge=5, le=180)
+
+
+class NegotiationReplyDraft(BaseModel):
+    counter_offer_summary: str
+    reply_subject: str
+    reply_body: str
+
+
+class NegotiationResult(BaseModel):
+    partner_name: str
+    asked_flat_fee_eur: float
+    asked_rev_share_pct: float
+    estimated_reach: int
+    assumed_ctr_pct: float
+    assumed_signup_conv_pct: float
+    expected_paid_signups: float
+    expected_gross_profit_eur: float
+    max_safe_flat_fee_eur: float
+    max_safe_bounty_per_signup_eur: float
+    is_profitable_at_ask: bool
+    recommendation: str
+    counter_draft: Optional[NegotiationReplyDraft] = None
+
+
+class LLMUsageRecord(BaseModel):
+    provider: str
+    model: str
+    node_name: str
+    prompt_tokens: int = 0
+    completion_tokens: int = 0
+    cached: bool = False
+    failover_from: str = ""
+    latency_ms: int = 0
+    created_at: str = Field(default_factory=utc_now_iso)
+

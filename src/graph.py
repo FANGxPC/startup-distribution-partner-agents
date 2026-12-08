@@ -27,7 +27,7 @@ from src.schemas import (
     RunParameters,
     StartupProfile,
 )
-from src.tools.deterministic import apply_deterministic_filters, compute_margin_limits
+from src.tools.deterministic import apply_deterministic_filters, build_decision_brief, compute_margin_limits
 from src.tools.feeds import USER_AGENT
 
 
@@ -46,6 +46,7 @@ class ReachBridgeState(TypedDict):
     debate_history: List[Dict[str, Any]]
     revision_count: int
     stripped_quotes_count: int
+    decision_briefs: Dict[str, Dict[str, Any]]
     human_decisions: List[Dict[str, Any]]
     status: str
 
@@ -218,6 +219,7 @@ def build_reachbridge_graph(
 
         # Mark any candidate still failing after final loop as needs_review / killed_critic
         updated_candidates: List[PartnerCandidate] = []
+        briefs: Dict[str, Dict[str, Any]] = dict(state.get("decision_briefs") or {})
         for c in candidates:
             crit = critiques.get(c.id)
             if crit and not crit.get("passed") and iteration >= params.max_critic_revisions:
@@ -226,12 +228,17 @@ def build_reachbridge_graph(
                 c.kill_reason = "; ".join(reasons)[:300] or "Flagged by Red-Team Critic"
             elif crit and crit.get("passed"):
                 c.status = "needs_review"
+            if c.id in proposals:
+                prop = DealProposal.model_validate(proposals[c.id])
+                crit_obj = CritiqueResult.model_validate(crit) if crit else None
+                briefs[c.id] = build_decision_brief(c, prop, crit_obj, limits).model_dump()
             updated_candidates.append(c)
 
         db.save_candidates(state["run_id"], updated_candidates)
         return {
             "candidates": [c.model_dump() for c in updated_candidates],
             "critiques": critiques,
+            "decision_briefs": briefs,
             "debate_history": debate_history,
             "revision_count": iteration,
             "status": "critiqued",
@@ -262,6 +269,7 @@ def build_reachbridge_graph(
             "candidates": state["candidates"],
             "proposals": state["proposals"],
             "critiques": state["critiques"],
+            "decision_briefs": state.get("decision_briefs", {}),
             "debate_history": state["debate_history"],
             "margin_limits": state["margin_limits"],
         }
@@ -279,10 +287,26 @@ def build_reachbridge_graph(
         proposals = state.get("proposals", {})
 
         dec_by_id = {d.partner_id: d for d in decisions}
+        critiques = state.get("critiques", {})
         for c in candidates:
             dec = dec_by_id.get(c.id)
             if not dec:
                 continue
+            crit = critiques.get(c.id, {})
+            ai_passed = bool(crit.get("passed", True)) and c.status != "killed_critic"
+            issues = list(crit.get("deterministic_violations", [])) + list(crit.get("critic_issues", []))
+
+            if dec.decision == "override_approve" or (ai_passed and dec.decision == "reject"):
+                db.save_override_log(
+                    run_id=run_id,
+                    partner_id=c.id,
+                    partner_name=c.name,
+                    ai_verdict="PASS" if ai_passed else "FLAGGED",
+                    flagged_issues=issues,
+                    founder_action=dec.decision,
+                    rationale=dec.rationale,
+                )
+
             if dec.decision in ("approve", "override_approve"):
                 c.status = "approved"
                 prop = proposals.get(c.id, {})
@@ -296,6 +320,9 @@ def build_reachbridge_graph(
                     channel_type=c.channel_type,
                     utm_campaign=utm,
                     status="pitched",
+                    predicted_outcome=dec.predicted_outcome,
+                    predicted_signups=dec.predicted_signups,
+                    notes=dec.prediction_notes,
                 )
             elif dec.decision == "reject":
                 c.status = "rejected_human"
@@ -361,6 +388,7 @@ def initial_graph_state(
         "debate_history": [],
         "revision_count": 0,
         "stripped_quotes_count": 0,
+        "decision_briefs": {},
         "human_decisions": [],
         "status": "initialized",
     }

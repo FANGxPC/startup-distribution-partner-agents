@@ -19,7 +19,16 @@ from src.config import (
     SUBMISSION_KEYWORDS,
 )
 from src.db import ReachBridgeDB
-from src.schemas import MarginLimits, PartnerCandidate, RunParameters, SignalBreakdown, StartupProfile
+from src.schemas import (
+    CritiqueResult,
+    DealProposal,
+    DecisionBrief,
+    MarginLimits,
+    PartnerCandidate,
+    RunParameters,
+    SignalBreakdown,
+    StartupProfile,
+)
 from src.tools.feeds import clean_html_text, fetch_url_live_or_cached
 from src.tools.grounding import build_default_claims_from_evidence
 
@@ -283,4 +292,70 @@ def apply_deterministic_filters(
 
     processed.sort(key=_signal_sort_key, reverse=True)
     return processed
+
+
+def build_decision_brief(
+    candidate: PartnerCandidate,
+    proposal: Optional[DealProposal],
+    critique: Optional[CritiqueResult],
+    margin_limits: MarginLimits,
+) -> DecisionBrief:
+    """Build explicit Case For / Case Against / Unverified Claims brief for Human Checkpoint."""
+    case_for: List[str] = []
+    case_against: List[str] = []
+    unverified: List[str] = []
+
+    if candidate.days_inactive is not None:
+        case_for.append(
+            f"Active channel: published {candidate.days_inactive}d ago ({candidate.posts_per_month}/mo cadence)."
+        )
+    if candidate.competitor_overlap:
+        case_for.append(
+            f"Verified competitor overlap: {', '.join(candidate.competitor_overlap)} mentioned in fetched feed."
+        )
+    else:
+        case_against.append("Adjacent audience only: no direct competitor mention found in fetched feed entries.")
+
+    if candidate.submission_url:
+        case_for.append(f"Public partner/guest path verified: {candidate.submission_url}")
+    else:
+        case_against.append("No public submission/sponsor form found on root site; cold outreach required.")
+
+    if proposal:
+        if (
+            proposal.proposed_cpa_eur <= margin_limits.max_safe_cpa_eur
+            and proposal.proposed_rev_share_pct <= margin_limits.max_safe_rev_share_pct
+        ):
+            case_for.append(
+                f"Unit-economics compliant offer: {proposal.offer_summary} (CPA €{proposal.proposed_cpa_eur} <= €{margin_limits.max_safe_cpa_eur} cap)."
+            )
+        else:
+            case_against.append(
+                f"Proposed economics exceed safe cap (€{margin_limits.max_safe_cpa_eur} CPA / {margin_limits.max_safe_rev_share_pct}% rev-share)."
+            )
+
+    if critique:
+        for v in critique.deterministic_violations:
+            case_against.append(f"Firewall violation: {v}")
+        for issue in critique.critic_issues:
+            case_against.append(f"Red-Team Critic: {issue}")
+
+    if candidate.estimated_reach and candidate.estimated_reach > 0:
+        case_for.append(f"Founder-verified audience reach: {candidate.estimated_reach:,}.")
+    else:
+        unverified.append("Partner audience reach is unknown (conversion volume cannot be reliably projected).")
+
+    for cl in candidate.claims:
+        if not cl.verified:
+            unverified.append(f"Stripped unverified quote: “{cl.quote[:120]}” ({cl.verification_note})")
+
+    if candidate.fetch_status == "cached_live":
+        unverified.append("Served from cached HTTP response (within cache TTL); re-fetch live if time-sensitive.")
+
+    return DecisionBrief(
+        partner_id=candidate.id,
+        case_for=case_for,
+        case_against=case_against,
+        unverified_claims=unverified,
+    )
 

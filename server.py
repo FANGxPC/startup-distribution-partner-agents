@@ -20,7 +20,8 @@ from src.config import PARAMETER_DOCS, QUICK_FILL_INPUTS
 from src.db import ReachBridgeDB
 from src.graph import build_reachbridge_graph, initial_graph_state
 from src.llm_router import FreeLLMRouter, NoLLMProviderError, list_ollama_models
-from src.schemas import DealProposal, HumanDecision, PartnerCandidate, RunParameters, StartupProfile
+from src.schemas import CritiqueResult, DealProposal, HumanDecision, MarginLimits, PartnerCandidate, RunParameters, StartupProfile
+from src.tools.deterministic import build_decision_brief
 from src.tools.exporters import (
     export_ai_disclosure_markdown,
     export_followup_ics,
@@ -163,6 +164,22 @@ def _load_thread_payload(thread_id: str, run_id: str, router: FreeLLMRouter) -> 
     run_meta = next((r for r in db.list_runs(limit=30) if r["thread_id"] == thread_id), {})
     comps = values.get("startup_profile", {}).get("competitors", [])
     comp_matrix = compute_competitor_matrix(values.get("candidates", []), comps)
+    # Compute decision briefs if not already persisted in state
+    briefs = dict(values.get("decision_briefs") or {})
+    if not briefs and values.get("proposals") and values.get("margin_limits"):
+        limits = MarginLimits.model_validate(values["margin_limits"])
+        cands = {c["id"]: PartnerCandidate.model_validate(c) for c in values.get("candidates", [])}
+        crits = values.get("critiques") or {}
+        for cid, p_dict in values.get("proposals", {}).items():
+            cand = cands.get(cid)
+            if not cand:
+                continue
+            crit = CritiqueResult.model_validate(crits[cid]) if cid in crits else None
+            briefs[cid] = build_decision_brief(
+                cand, DealProposal.model_validate(p_dict), crit, limits
+            ).model_dump()
+        values["decision_briefs"] = briefs
+
     return {
         "run_id": effective_run_id,
         "thread_id": thread_id,
@@ -170,6 +187,7 @@ def _load_thread_payload(thread_id: str, run_id: str, router: FreeLLMRouter) -> 
         "usage": usage,
         "run_meta": run_meta,
         "competitor_matrix": comp_matrix,
+        "override_logs": db.list_override_logs(limit=50),
     }
 
 
@@ -195,6 +213,7 @@ def bootstrap() -> Dict[str, Any]:
         "ollama_models": ollama_models,
         "past_runs": db.list_runs(limit=20),
         "outcomes": db.list_outcomes(),
+        "override_logs": db.list_override_logs(limit=50),
         "tester_logs": db.list_tester_logs(),
     }
 
@@ -358,7 +377,9 @@ def resume_thread(thread_id: str, req: ResumeRequest) -> Dict[str, Any]:
     run_id = current["run_id"]
     if run_id:
         _set_progress(run_id, "completed", "Human decisions locked. Partner pack ready!", status="completed")
-    return _load_thread_payload(thread_id, run_id, router)
+    payload = _load_thread_payload(thread_id, run_id, router)
+    payload["outcomes"] = db.list_outcomes()
+    return payload
 
 
 @app.post("/api/negotiate")

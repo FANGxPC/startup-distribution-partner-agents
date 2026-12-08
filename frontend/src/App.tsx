@@ -31,6 +31,7 @@ import { ProfitChart } from "./components/ProfitChart";
 import type {
   CritiqueHistoryItem,
   DealProposal,
+  DecisionBrief,
   HumanDecision,
   NegotiationResult,
   PartnerCandidate,
@@ -51,12 +52,14 @@ interface RunDataPayload {
     debate_history?: CritiqueHistoryItem[];
     revision_count?: number;
     stripped_quotes_count?: number;
+    decision_briefs?: Record<string, DecisionBrief>;
     human_decisions?: HumanDecision[];
     status?: string;
   };
   usage?: UsageSummary;
   run_meta?: { agent_duration_secs?: number; manual_baseline_mins?: number };
   competitor_matrix?: Record<string, Record<string, number>>;
+  override_logs?: Array<Record<string, unknown>>;
 }
 
 const DEFAULT_PARAMETERS: RunParameters = {
@@ -109,6 +112,8 @@ export default function App() {
   const [pastRuns, setPastRuns] = useState<Array<Record<string, unknown>>>([]);
   const [selectedRunThread, setSelectedRunThread] = useState<string>("");
   const [outcomes, setOutcomes] = useState<Array<Record<string, unknown>>>([]);
+  const [overrideLogs, setOverrideLogs] = useState<Array<Record<string, unknown>>>([]);
+  const [outcomeDrafts, setOutcomeDrafts] = useState<Record<string, { status: string; signups_driven: number; notes: string }>>({});
   const [testers, setTesters] = useState<Array<Record<string, unknown>>>([]);
 
   const [runId, setRunId] = useState<string>("");
@@ -177,6 +182,7 @@ export default function App() {
         setOllamaModels(boot.ollama_models || []);
         setPastRuns(boot.past_runs || []);
         setOutcomes(boot.outcomes || []);
+        setOverrideLogs(boot.override_logs || []);
         setTesters(boot.tester_logs || []);
         const names = Object.keys(boot.presets || {});
         if (names.length) applyPreset(names[0], boot.presets[names[0]]);
@@ -203,6 +209,9 @@ export default function App() {
         edited_pitch: prop.pitch_body,
         rationale: `Verified ${c?.channel_type || "partner"} overlap within unit-economics limits.`,
         allocated_minutes: prop.estimated_prep_minutes || 25,
+        predicted_outcome: "replied",
+        predicted_signups: 1,
+        prediction_notes: "",
       };
     });
     setDraftDecisions(next);
@@ -378,10 +387,14 @@ export default function App() {
       setRunData(body);
       setStatus("completed");
       setRightTab("studio");
+      if (body.override_logs) setOverrideLogs(body.override_logs);
       setMissionMsg("Human decisions locked! Partner Kits & exports are ready.");
       fetch("/api/bootstrap")
         .then((r) => r.json())
-        .then((b) => setOutcomes(b.outcomes || []));
+        .then((b) => {
+          setOutcomes(b.outcomes || []);
+          setOverrideLogs(b.override_logs || []);
+        });
     } catch (e) {
       setCheckpointError((e as Error).message);
     } finally {
@@ -951,16 +964,100 @@ export default function App() {
               {leftTab === "memory" && (
                 <div className="space-y-5">
                   <div>
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Weekly Partner Outcomes</h3>
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Weekly Partner Outcomes &amp; Prediction vs. Actual</h3>
                     {outcomes.length === 0 ? (
-                      <p className="text-xs text-slate-400">Approved partners will appear here for reply &amp; signup tracking.</p>
+                      <p className="text-xs text-slate-400">Approved partners will appear here for reply, publication &amp; signup tracking.</p>
                     ) : (
                       <div className="space-y-2">
-                        {outcomes.map((o) => (
-                          <div key={String(o.partner_id)} className="flex items-center justify-between gap-2 p-2 rounded-lg bg-[#070b14] border border-white/10 text-xs">
-                            <span className="font-semibold truncate">{String(o.partner_name)}</span>
-                            <span className="px-2 py-0.5 rounded bg-white/5 text-slate-300">{String(o.status)}</span>
-                            <span className="text-emerald-400 font-mono">{String(o.signups_driven)} signups</span>
+                        {outcomes.map((o) => {
+                          const pid = String(o.partner_id);
+                          const draft = outcomeDrafts[pid] || {
+                            status: String(o.status || "pitched"),
+                            signups_driven: Number(o.signups_driven || 0),
+                            notes: String(o.notes || ""),
+                          };
+                          return (
+                            <div key={pid} className="p-2.5 rounded-lg bg-[#070b14] border border-white/10 text-xs space-y-2">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="font-semibold text-white truncate">{String(o.partner_name)}</span>
+                                <span className="text-[10.5px] text-slate-400">
+                                  Predicted: <strong className="text-sky-300">{String(o.predicted_outcome || "—")}</strong> ({String(o.predicted_signups ?? 0)} signups)
+                                </span>
+                              </div>
+                              <div className="grid grid-cols-12 gap-1.5 items-center">
+                                <select
+                                  value={draft.status}
+                                  onChange={(e) => setOutcomeDrafts({ ...outcomeDrafts, [pid]: { ...draft, status: e.target.value } })}
+                                  className="col-span-3 px-2 py-1 rounded bg-slate-900 border border-white/10 text-[11px]"
+                                >
+                                  <option value="pitched">pitched</option>
+                                  <option value="replied">replied</option>
+                                  <option value="published">published</option>
+                                  <option value="declined">declined</option>
+                                </select>
+                                <input
+                                  type="number"
+                                  min={0}
+                                  value={draft.signups_driven}
+                                  onChange={(e) => setOutcomeDrafts({ ...outcomeDrafts, [pid]: { ...draft, signups_driven: Number(e.target.value) } })}
+                                  className="col-span-2 px-2 py-1 rounded bg-slate-900 border border-white/10 text-[11px]"
+                                  title="Actual signups driven"
+                                />
+                                <input
+                                  value={draft.notes}
+                                  onChange={(e) => setOutcomeDrafts({ ...outcomeDrafts, [pid]: { ...draft, notes: e.target.value } })}
+                                  placeholder="Outcome notes..."
+                                  className="col-span-5 px-2 py-1 rounded bg-slate-900 border border-white/10 text-[11px]"
+                                />
+                                <button
+                                  onClick={async () => {
+                                    const resp = await fetch("/api/outcomes", {
+                                      method: "POST",
+                                      headers: { "Content-Type": "application/json" },
+                                      body: JSON.stringify({
+                                        run_id: String(o.run_id || runId || "manual"),
+                                        partner_id: pid,
+                                        partner_name: String(o.partner_name),
+                                        partner_key: String(o.partner_key),
+                                        channel_type: String(o.channel_type),
+                                        utm_campaign: String(o.utm_campaign || ""),
+                                        status: draft.status,
+                                        signups_driven: draft.signups_driven,
+                                        notes: draft.notes,
+                                      }),
+                                    });
+                                    if (resp.ok) {
+                                      const res = await resp.json();
+                                      setOutcomes(res.outcomes || []);
+                                    }
+                                  }}
+                                  className="col-span-2 px-2 py-1 rounded bg-emerald-500 text-slate-950 font-bold text-[11px]"
+                                >
+                                  Save
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+
+                  <div>
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Human Override Audit Log ({overrideLogs.length})</h3>
+                    {overrideLogs.length === 0 ? (
+                      <p className="text-xs text-slate-400">Overrides of Critic flags or AI-passed vetoes are immutably logged here.</p>
+                    ) : (
+                      <div className="space-y-1.5">
+                        {overrideLogs.map((ol, idx) => (
+                          <div key={idx} className="p-2 rounded-lg bg-[#070b14] border border-amber-500/25 text-[11px]">
+                            <div className="flex items-center justify-between">
+                              <strong className="text-slate-100">{String(ol.partner_name)}</strong>
+                              <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 font-semibold">
+                                AI: {String(ol.ai_verdict)} → Human: {String(ol.founder_action)}
+                              </span>
+                            </div>
+                            <div className="text-slate-400 mt-0.5">Rationale: {String(ol.rationale)}</div>
                           </div>
                         ))}
                       </div>
@@ -1165,6 +1262,36 @@ export default function App() {
                               </div>
                             )}
 
+                            {/* Per-Partner Decision Brief: Case For / Case Against / Unverified */}
+                            {runData?.state?.decision_briefs?.[cid] && (
+                              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
+                                <div className="p-2 rounded bg-emerald-500/10 border border-emerald-500/25">
+                                  <div className="font-bold uppercase text-[10px] text-emerald-300 mb-1">Case For</div>
+                                  <ul className="list-disc pl-3.5 space-y-0.5 text-emerald-100">
+                                    {(runData.state.decision_briefs[cid].case_for || []).map((item, idx) => (
+                                      <li key={idx}>{item}</li>
+                                    ))}
+                                  </ul>
+                                </div>
+                                <div className="p-2 rounded bg-rose-500/10 border border-rose-500/25">
+                                  <div className="font-bold uppercase text-[10px] text-rose-300 mb-1">Case Against</div>
+                                  <ul className="list-disc pl-3.5 space-y-0.5 text-rose-100">
+                                    {(runData.state.decision_briefs[cid].case_against || []).length > 0
+                                      ? runData.state.decision_briefs[cid].case_against.map((item, idx) => <li key={idx}>{item}</li>)
+                                      : <li>None flagged by Critic/Firewall.</li>}
+                                  </ul>
+                                </div>
+                                <div className="p-2 rounded bg-amber-500/10 border border-amber-500/25">
+                                  <div className="font-bold uppercase text-[10px] text-amber-300 mb-1">Unverified / Unknown</div>
+                                  <ul className="list-disc pl-3.5 space-y-0.5 text-amber-100">
+                                    {(runData.state.decision_briefs[cid].unverified_claims || []).length > 0
+                                      ? runData.state.decision_briefs[cid].unverified_claims.map((item, idx) => <li key={idx}>{item}</li>)
+                                      : <li>All surfaced claims verified against HTTP 200 sources.</li>}
+                                  </ul>
+                                </div>
+                              </div>
+                            )}
+
                             {cand?.claims && cand.claims.length > 0 && (
                               <div className="p-2 rounded-lg bg-slate-900/90 border border-white/10 text-[11px] space-y-1">
                                 <div className="flex items-center justify-between">
@@ -1256,13 +1383,39 @@ export default function App() {
                               />
                             </div>
 
-                            <div>
-                              <label className="block text-[10px] uppercase text-slate-400 mb-1">Required Strategic Rationale</label>
-                              <input
-                                value={dec.rationale}
-                                onChange={(e) => setDraftDecisions({ ...draftDecisions, [cid]: { ...dec, rationale: e.target.value } })}
-                                className="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-white/10 text-xs"
-                              />
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                              <div>
+                                <label className="block text-[10px] uppercase text-slate-400 mb-1">Predicted Outcome</label>
+                                <select
+                                  value={dec.predicted_outcome}
+                                  onChange={(e) => setDraftDecisions({ ...draftDecisions, [cid]: { ...dec, predicted_outcome: e.target.value as HumanDecision["predicted_outcome"] } })}
+                                  className="w-full px-2 py-1.5 rounded bg-slate-900 border border-white/10 text-xs"
+                                >
+                                  <option value="replied">Expect Reply</option>
+                                  <option value="published">Expect Feature / Publish</option>
+                                  <option value="no_reply">Low Reply Odds (Long Shot)</option>
+                                  <option value="declined">Likely Declined</option>
+                                </select>
+                              </div>
+                              <div>
+                                <label className="block text-[10px] uppercase text-slate-400 mb-1">Predicted Paid Signups</label>
+                                <input
+                                  type="number"
+                                  min={0}
+                                  max={1000}
+                                  value={dec.predicted_signups}
+                                  onChange={(e) => setDraftDecisions({ ...draftDecisions, [cid]: { ...dec, predicted_signups: Number(e.target.value) } })}
+                                  className="w-full px-2 py-1.5 rounded bg-slate-900 border border-white/10 text-xs"
+                                />
+                              </div>
+                              <div>
+                                <label className="block text-[10px] uppercase text-slate-400 mb-1">Required Strategic Rationale</label>
+                                <input
+                                  value={dec.rationale}
+                                  onChange={(e) => setDraftDecisions({ ...draftDecisions, [cid]: { ...dec, rationale: e.target.value } })}
+                                  className="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-white/10 text-xs"
+                                />
+                              </div>
                             </div>
                           </div>
                         );

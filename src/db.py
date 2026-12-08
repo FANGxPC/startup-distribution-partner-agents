@@ -147,8 +147,22 @@ class ReachBridgeDB:
                     utm_campaign TEXT NOT NULL,
                     status TEXT NOT NULL DEFAULT 'pitched',
                     signups_driven INTEGER NOT NULL DEFAULT 0,
+                    predicted_outcome TEXT DEFAULT '',
+                    predicted_signups INTEGER DEFAULT 0,
                     notes TEXT DEFAULT '',
                     updated_at TEXT NOT NULL
+                );
+
+                CREATE TABLE IF NOT EXISTS override_logs (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    run_id TEXT NOT NULL,
+                    partner_id TEXT NOT NULL,
+                    partner_name TEXT NOT NULL,
+                    ai_verdict TEXT NOT NULL,
+                    flagged_issues_json TEXT DEFAULT '[]',
+                    founder_action TEXT NOT NULL,
+                    rationale TEXT NOT NULL,
+                    created_at TEXT NOT NULL
                 );
 
                 CREATE TABLE IF NOT EXISTS llm_usage_logs (
@@ -183,6 +197,18 @@ class ReachBridgeDB:
                 conn.execute("ALTER TABLE evidence_items ADD COLUMN fetched_at TEXT DEFAULT ''")
             if "fetch_source" not in cols:
                 conn.execute("ALTER TABLE evidence_items ADD COLUMN fetch_source TEXT DEFAULT 'live'")
+            hd_cols = {r["name"] for r in conn.execute("PRAGMA table_info(human_decisions)").fetchall()}
+            if "predicted_outcome" not in hd_cols:
+                conn.execute("ALTER TABLE human_decisions ADD COLUMN predicted_outcome TEXT DEFAULT 'replied'")
+            if "predicted_signups" not in hd_cols:
+                conn.execute("ALTER TABLE human_decisions ADD COLUMN predicted_signups INTEGER DEFAULT 0")
+            if "prediction_notes" not in hd_cols:
+                conn.execute("ALTER TABLE human_decisions ADD COLUMN prediction_notes TEXT DEFAULT ''")
+            out_cols = {r["name"] for r in conn.execute("PRAGMA table_info(outcomes)").fetchall()}
+            if "predicted_outcome" not in out_cols:
+                conn.execute("ALTER TABLE outcomes ADD COLUMN predicted_outcome TEXT DEFAULT ''")
+            if "predicted_signups" not in out_cols:
+                conn.execute("ALTER TABLE outcomes ADD COLUMN predicted_signups INTEGER DEFAULT 0")
 
     # --- Real HTTP response cache ---
     def get_http_cache(self, url: str) -> Optional[Tuple[int, str]]:
@@ -415,8 +441,9 @@ class ReachBridgeDB:
                     """
                     INSERT INTO human_decisions
                     (run_id, partner_id, decision, deal_format, offer_type, offer_value,
-                     edited_pitch, rationale, allocated_minutes, decided_at)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                     edited_pitch, rationale, allocated_minutes, predicted_outcome,
+                     predicted_signups, prediction_notes, decided_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         run_id,
@@ -428,9 +455,54 @@ class ReachBridgeDB:
                         d.edited_pitch,
                         d.rationale,
                         d.allocated_minutes,
+                        d.predicted_outcome,
+                        d.predicted_signups,
+                        d.prediction_notes,
                         utc_now_iso(),
                     ),
                 )
+
+    def save_override_log(
+        self,
+        run_id: str,
+        partner_id: str,
+        partner_name: str,
+        ai_verdict: str,
+        flagged_issues: List[str],
+        founder_action: str,
+        rationale: str,
+    ) -> None:
+        with self.connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO override_logs
+                (run_id, partner_id, partner_name, ai_verdict, flagged_issues_json,
+                 founder_action, rationale, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    run_id,
+                    partner_id,
+                    partner_name,
+                    ai_verdict,
+                    json.dumps(flagged_issues),
+                    founder_action,
+                    rationale,
+                    utc_now_iso(),
+                ),
+            )
+
+    def list_override_logs(self, limit: int = 50) -> List[Dict[str, Any]]:
+        with self.connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM override_logs ORDER BY id DESC LIMIT ?", (limit,)
+            ).fetchall()
+            out: List[Dict[str, Any]] = []
+            for r in rows:
+                d = dict(r)
+                d["flagged_issues"] = json.loads(d.pop("flagged_issues_json", "[]") or "[]")
+                out.append(d)
+            return out
 
     def upsert_outcome(
         self,
@@ -443,26 +515,32 @@ class ReachBridgeDB:
         status: str = "pitched",
         signups_driven: int = 0,
         notes: str = "",
+        predicted_outcome: Optional[str] = None,
+        predicted_signups: Optional[int] = None,
     ) -> None:
         with self.connect() as conn:
             existing = conn.execute(
-                "SELECT id FROM outcomes WHERE partner_id = ?", (partner_id,)
+                "SELECT id, predicted_outcome, predicted_signups FROM outcomes WHERE partner_id = ?",
+                (partner_id,),
             ).fetchone()
             if existing:
+                pred_out = predicted_outcome if predicted_outcome is not None else existing["predicted_outcome"]
+                pred_sig = predicted_signups if predicted_signups is not None else existing["predicted_signups"]
                 conn.execute(
                     """
-                    UPDATE outcomes SET status = ?, signups_driven = ?, notes = ?, updated_at = ?
+                    UPDATE outcomes
+                    SET status = ?, signups_driven = ?, notes = ?, predicted_outcome = ?, predicted_signups = ?, updated_at = ?
                     WHERE partner_id = ?
                     """,
-                    (status, signups_driven, notes, utc_now_iso(), partner_id),
+                    (status, signups_driven, notes, pred_out, pred_sig, utc_now_iso(), partner_id),
                 )
             else:
                 conn.execute(
                     """
                     INSERT INTO outcomes
                     (run_id, partner_id, partner_name, partner_key, channel_type, utm_campaign,
-                     status, signups_driven, notes, updated_at)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                     status, signups_driven, predicted_outcome, predicted_signups, notes, updated_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         run_id,
@@ -473,6 +551,8 @@ class ReachBridgeDB:
                         utm_campaign,
                         status,
                         signups_driven,
+                        predicted_outcome or "",
+                        predicted_signups or 0,
                         notes,
                         utc_now_iso(),
                     ),

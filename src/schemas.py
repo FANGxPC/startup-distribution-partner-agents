@@ -206,6 +206,13 @@ class CritiqueResult(BaseModel):
     critic_model: str = ""
 
 
+class DecisionBrief(BaseModel):
+    partner_id: str
+    case_for: List[str] = Field(default_factory=list)
+    case_against: List[str] = Field(default_factory=list)
+    unverified_claims: List[str] = Field(default_factory=list)
+
+
 class HumanDecision(BaseModel):
     partner_id: str
     decision: Literal["approve", "override_approve", "reject"]
@@ -215,6 +222,9 @@ class HumanDecision(BaseModel):
     edited_pitch: str
     rationale: str = Field(..., min_length=3, max_length=500)
     allocated_minutes: int = Field(default=25, ge=5, le=180)
+    predicted_outcome: Literal["no_reply", "replied", "published", "declined"] = "replied"
+    predicted_signups: int = Field(default=0, ge=0, le=10000)
+    prediction_notes: str = ""
 
 
 class SensitivityRow(BaseModel):

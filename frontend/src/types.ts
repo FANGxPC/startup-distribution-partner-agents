@@ -129,6 +129,13 @@ export interface CritiqueHistoryItem {
   critic_model: string;
 }
 
+export interface DecisionBrief {
+  partner_id: string;
+  case_for: string[];
+  case_against: string[];
+  unverified_claims: string[];
+}
+
 export interface HumanDecision {
   partner_id: string;
   decision: "approve" | "override_approve" | "reject";
@@ -138,6 +145,9 @@ export interface HumanDecision {
   edited_pitch: string;
   rationale: string;
   allocated_minutes: number;
+  predicted_outcome: "no_reply" | "replied" | "published" | "declined";
+  predicted_signups: number;
+  prediction_notes?: string;
 }
 
 export interface UsageSummary {

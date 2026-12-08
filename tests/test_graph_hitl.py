@@ -169,6 +169,10 @@ def test_full_langgraph_cyclic_critic_and_hitl_resume(tmp_path, monkeypatch):
     assert "__interrupt__" in paused
     assert paused["revision_count"] == 2
     assert strategist_calls["n"] == 2  # Cyclic critic loop triggered 1 rewrite
+    assert "pod_live_1" in paused.get("decision_briefs", {})
+    brief = paused["decision_briefs"]["pod_live_1"]
+    assert any("Linear" in s for s in brief["case_for"])
+    assert any("reach is unknown" in s.lower() for s in brief["unverified_claims"])
 
     cands_paused = {c["id"]: c for c in paused["candidates"]}
     assert cands_paused["pod_old_1"]["status"] == "killed_inactive"
@@ -185,6 +189,8 @@ def test_full_langgraph_cyclic_critic_and_hitl_resume(tmp_path, monkeypatch):
         edited_pitch=paused["proposals"]["pod_live_1"]["pitch_body"],
         rationale="Direct Linear triage audience overlap and zero cash risk.",
         allocated_minutes=25,
+        predicted_outcome="published",
+        predicted_signups=4,
     )
     resumed = graph_reloaded.invoke(Command(resume=[decision.model_dump()]), cfg)
     assert resumed["status"] == "completed"
@@ -192,4 +198,59 @@ def test_full_langgraph_cyclic_critic_and_hitl_resume(tmp_path, monkeypatch):
     assert len(outcomes) == 1
     assert outcomes[0]["partner_name"] == "Product Ops Podcast"
     assert outcomes[0]["status"] == "pitched"
+    assert outcomes[0]["predicted_outcome"] == "published"
+    assert outcomes[0]["predicted_signups"] == 4
+
+
+def test_override_log_and_outcome_update(tmp_path):
+    db = ReachBridgeDB(tmp_path / "override.db")
+    profile = StartupProfile(
+        name="Cal.com",
+        url="https://cal.com",
+        one_liner="Open-source scheduling.",
+        target_icp="SaaS founders",
+        competitors=["Calendly"],
+    )
+    db.save_run_start("r_ov", "t_ov", profile)
+    db.save_override_log(
+        run_id="r_ov",
+        partner_id="pod_1",
+        partner_name="Founder Show",
+        ai_verdict="FLAGGED",
+        flagged_issues=["OVER_WORD_LIMIT"],
+        founder_action="override_approve",
+        rationale="Strategic relationship outweighs strict length rule.",
+    )
+    logs = db.list_override_logs()
+    assert len(logs) == 1
+    assert logs[0]["founder_action"] == "override_approve"
+    assert logs[0]["flagged_issues"] == ["OVER_WORD_LIMIT"]
+
+    db.upsert_outcome(
+        run_id="r_ov",
+        partner_id="pod_1",
+        partner_name="Founder Show",
+        partner_key="https://foundershow.example.com/rss",
+        channel_type="podcast",
+        utm_campaign="cal_founder_show",
+        status="pitched",
+        predicted_outcome="published",
+        predicted_signups=5,
+    )
+    db.upsert_outcome(
+        run_id="r_ov",
+        partner_id="pod_1",
+        partner_name="Founder Show",
+        partner_key="https://foundershow.example.com/rss",
+        channel_type="podcast",
+        utm_campaign="cal_founder_show",
+        status="published",
+        signups_driven=7,
+        notes="Episode went live Dec 12",
+    )
+    outcomes = db.list_outcomes()
+    assert outcomes[0]["status"] == "published"
+    assert outcomes[0]["signups_driven"] == 7
+    assert outcomes[0]["predicted_outcome"] == "published"
+    assert outcomes[0]["predicted_signups"] == 5
 

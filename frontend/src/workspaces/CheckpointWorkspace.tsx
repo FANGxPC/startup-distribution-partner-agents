@@ -13,8 +13,7 @@ import {
   Lock,
   RotateCcw,
   ShieldAlert,
-  Sparkles,
-  UserCheck,
+  ShieldCheck,
 } from "lucide-react";
 import type {
   CritiqueHistoryItem,
@@ -60,12 +59,12 @@ const OFFER_TYPES: HumanDecision["offer_type"][] = [
 
 function decisionBadgeStyle(decision: HumanDecision["decision"]) {
   if (decision === "reject") {
-    return "bg-[#FDF1F3] border-[#F5C2CC] text-[#881337]";
+    return "bg-[#FCF0F2] border-[#E2A3AF] text-[#9E1B32]";
   }
   if (decision === "override_approve") {
-    return "bg-[#FCF6E8] border-[#EAD29C] text-[#78490A]";
+    return "bg-[#FCF5E6] border-[#DEC07D] text-[#7C4706]";
   }
-  return "bg-[#EEF8F2] border-[#B8DFC9] text-[#0D4A31]";
+  return "bg-[#EEF6F2] border-[#9BCBB7] text-[#0E5A3E]";
 }
 
 function decisionLabel(decision: HumanDecision["decision"]) {
@@ -314,21 +313,21 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
   ];
 
   return (
-    <section className="editorial-card rounded-2xl p-5 sm:p-6 space-y-5 animate-enter">
+    <section className="editorial-card rounded-[2px] p-5 sm:p-6 space-y-5">
       {/* Header */}
-      <div className="flex items-center justify-between gap-3 flex-wrap pb-4 border-b border-[#EAE2D4]">
+      <div className="flex items-center justify-between gap-3 flex-wrap pb-4 border-b border-[#CFC8B8]">
         <div>
           <div className="flex items-center gap-2 flex-wrap">
-            <h3 className="font-display text-xl font-bold text-[#0C2422]">
+            <h3 className="font-display text-xl font-bold text-[#111816]">
               {isCompleted ? "Human Judgment Audit Ledger" : "Human Judgment Checkpoint"}
             </h3>
             {isCompleted && (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#EEF8F2] border border-[#B8DFC9] text-[11px] font-bold text-[#0D4A31]">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[2px] bg-[#EEF6F2] border border-[#9BCBB7] text-[11px] font-bold text-[#0E5A3E]">
                 <Lock className="w-3 h-3" /> Checkpoint Committed · Read-Only Audit
               </span>
             )}
           </div>
-          <p className="text-xs text-[#455956] mt-0.5">
+          <p className="text-xs text-[#47524E] mt-0.5">
             {isCompleted
               ? "Review the committed human verdicts, edited pitches, rationales, predicted outcomes, and per-partner Strategist ↔ Critic history."
               : "Deliberate partner-by-partner: inspect scoped Strategist ↔ Critic revisions, review Decision Briefs, calibrate focus minutes, and sign off."}
@@ -337,16 +336,16 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
 
         <div className="flex items-center gap-2 flex-wrap">
           {runData?.state?.margin_limits && (
-            <span className="px-3 py-1.5 rounded-xl bg-[#FCF6E8] border border-[#EAD29C] text-xs text-[#78490A] font-mono font-bold">
+            <span className="px-3 py-1.5 rounded-[2px] bg-[#FCF5E6] border border-[#DEC07D] text-xs text-[#7C4706] font-mono font-bold">
               CPA ≤ €{runData.state.margin_limits.max_safe_cpa_eur} · Rev ≤{" "}
               {runData.state.margin_limits.max_safe_rev_share_pct}%
             </span>
           )}
           <span
-            className={`px-3 py-1.5 rounded-xl border text-xs font-mono font-bold ${
+            className={`px-3 py-1.5 rounded-[2px] border text-xs font-mono font-bold ${
               overBudget
-                ? "bg-[#FDF1F3] border-[#F5C2CC] text-[#881337]"
-                : "bg-[#EEF8F2] border-[#B8DFC9] text-[#0D4A31]"
+                ? "bg-[#FCF0F2] border-[#E2A3AF] text-[#9E1B32]"
+                : "bg-[#EEF6F2] border-[#9BCBB7] text-[#0E5A3E]"
             }`}
           >
             Focus {effectiveUsedMinutes}/{budgetMins}m · {approvedCount} Approved
@@ -356,11 +355,11 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
 
       {/* Completed Banner */}
       {isCompleted && (
-        <div className="p-3.5 rounded-xl bg-[#EEF8F2] border border-[#B8DFC9] text-xs text-[#0D4A31] flex items-center justify-between flex-wrap gap-3">
+        <div className="p-3.5 rounded-[2px] bg-[#EEF6F2] border border-[#9BCBB7] text-xs text-[#0E5A3E] flex items-center justify-between flex-wrap gap-3">
           <div className="flex items-center gap-2.5 flex-wrap">
-            <CheckCircle2 className="w-4 h-4 text-[#157A52] shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-[#0E5A3E] shrink-0" />
             <span className="font-bold">Checkpoint Committed · Read-Only Audit</span>
-            <span className="text-[#455956] font-mono">
+            <span className="text-[#47524E] font-mono">
               ({approvedCount} approved{overrideCount > 0 ? ` incl. ${overrideCount} override` : ""},{" "}
               {rejectedCount} rejected · {effectiveUsedMinutes}m committed)
             </span>
@@ -368,7 +367,7 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
           <button
             type="button"
             onClick={onGoToKits}
-            className="px-3 py-1.5 rounded-lg bg-[#0C2422] hover:bg-[#143633] text-white font-bold flex items-center gap-1.5 cursor-pointer"
+            className="px-3 py-1.5 rounded-[2px] bg-[#111816] hover:bg-[#1C2623] text-white font-bold flex items-center gap-1.5 cursor-pointer"
           >
             Open Outreach Kits <ArrowRight className="w-3.5 h-3.5" />
           </button>
@@ -377,15 +376,15 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
 
       {/* Empty State */}
       {queueIds.length === 0 ? (
-        <div className="h-[300px] rounded-xl border border-dashed border-[#D3C9B8] bg-[#F8F5EE] flex flex-col items-center justify-center text-center p-6">
-          <div className="w-12 h-12 rounded-2xl bg-[#FCF6E8] border border-[#EAD29C] flex items-center justify-center mb-3">
-            <UserCheck className="w-5 h-5 text-[#C47D18]" />
+        <div className="h-[260px] border border-dashed border-[#BFB7A6] bg-[#F4F0E8] flex flex-col items-start justify-center p-8">
+          <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#C83214] font-bold mb-1">
+            02 Decision Gate Standby
           </div>
-          <p className="font-display text-lg font-bold text-[#0C2422]">
-            No Active Proposals Awaiting Sign-Off
+          <p className="font-display text-lg font-bold text-[#111816]">
+            No Proposals Waiting For Verdict
           </p>
-          <p className="text-xs text-[#455956] max-w-sm mt-1.5 leading-relaxed">
-            Run a verification scan in Discovery &amp; Graph to pause at the Human Judgment Gate with per-partner decision briefs.
+          <p className="text-xs text-[#47524E] max-w-md mt-1.5 leading-relaxed">
+            Run an audit in 01 Discovery to pause at the Human Gate with per-partner decision briefs and Critic logs.
           </p>
         </div>
       ) : (
@@ -394,8 +393,8 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             {/* LEFT 4-COL: Partner Queue */}
             <div className="lg:col-span-4 space-y-3">
-              <div className="flex items-center justify-between gap-2 bg-[#F8F5EE] border border-[#E5DDD0] rounded-xl px-3 py-2">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-[#0C2422]">
+              <div className="flex items-center justify-between gap-2 bg-[#F4F0E8] border border-[#CFC8B8] rounded-[2px] px-3 py-2">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-[#111816]">
                   Partner Queue ({activeIndex + 1}/{queueIds.length})
                 </div>
                 <div className="flex items-center gap-1">
@@ -403,7 +402,7 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                     type="button"
                     disabled={activeIndex <= 0}
                     onClick={() => activeIndex > 0 && setActivePartnerId(queueIds[activeIndex - 1])}
-                    className="px-2 py-1 rounded-lg border border-[#D7CEBF] bg-white text-[11px] font-bold text-[#0C2422] hover:bg-[#F2EDE3] disabled:opacity-40 cursor-pointer flex items-center gap-0.5"
+                    className="px-2 py-1 rounded-[2px] border border-[#BFB7A6] bg-white text-[11px] font-bold text-[#111816] hover:bg-[#EAE4D7] disabled:opacity-40 cursor-pointer flex items-center gap-0.5"
                     title="Previous partner"
                   >
                     <ChevronLeft className="w-3.5 h-3.5" /> Prev
@@ -414,7 +413,7 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                     onClick={() =>
                       activeIndex < queueIds.length - 1 && setActivePartnerId(queueIds[activeIndex + 1])
                     }
-                    className="px-2 py-1 rounded-lg border border-[#D7CEBF] bg-white text-[11px] font-bold text-[#0C2422] hover:bg-[#F2EDE3] disabled:opacity-40 cursor-pointer flex items-center gap-0.5"
+                    className="px-2 py-1 rounded-[2px] border border-[#BFB7A6] bg-white text-[11px] font-bold text-[#111816] hover:bg-[#EAE4D7] disabled:opacity-40 cursor-pointer flex items-center gap-0.5"
                     title="Next partner"
                   >
                     Next <ChevronRight className="w-3.5 h-3.5" />
@@ -426,9 +425,9 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                 <button
                   type="button"
                   onClick={handleBulkApproveCriticPassed}
-                  className="w-full px-3 py-2 rounded-xl border border-[#B8DFC9] bg-[#EEF8F2] hover:bg-[#E1F3E8] text-xs font-bold text-[#0D4A31] flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                  className="w-full px-3 py-2 rounded-[2px] border border-[#0E5A3E] bg-[#EEF6F2] hover:bg-[#DFEFE7] font-mono text-xs font-bold text-[#0E5A3E] flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-[#157A52]" />
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#0E5A3E]" />
                   Bulk-Approve Critic-Passed ({criticPassedUnreviewedIds.length})
                 </button>
               )}
@@ -451,12 +450,12 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                       key={cid}
                       type="button"
                       onClick={() => setActivePartnerId(cid)}
-                      className={`w-full text-left p-3.5 rounded-xl border transition-all cursor-pointer space-y-2 ${
+                      className={`w-full text-left p-3.5 rounded-[2px] border cursor-pointer space-y-2 ${
                         isActive
-                          ? "bg-[#0C2422] text-white border-[#0C2422] shadow-sm"
+                          ? "bg-[#111816] text-white border-[#111816] "
                           : flagged
-                          ? "bg-[#FDF1F3]/70 border-[#F5C2CC] hover:border-[#B91C3C] text-[#112220]"
-                          : "bg-[#F8F5EE] border-[#E5DDD0] hover:border-[#BFB4A2] text-[#112220]"
+                          ? "bg-[#FCF0F2]/70 border-[#E2A3AF] hover:border-[#9E1B32] text-[#111816]"
+                          : "bg-[#F4F0E8] border-[#CFC8B8] hover:border-[#BFB4A2] text-[#111816]"
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
@@ -464,7 +463,7 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                           <div className="flex items-center gap-1.5">
                             <span
                               className={`text-[10px] font-mono font-bold ${
-                                isActive ? "text-[#E29D38]" : "text-[#6B7C78]"
+                                isActive ? "text-[#E09B32]" : "text-[#6B7571]"
                               }`}
                             >
                               #{idx + 1}
@@ -473,7 +472,7 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                           </div>
                           <div
                             className={`text-[11px] font-mono mt-0.5 ${
-                              isActive ? "text-[#CBD5D3]" : "text-[#6B7C78]"
+                              isActive ? "text-[#CBD5D3]" : "text-[#6B7571]"
                             }`}
                           >
                             {cand?.channel_type || "partner"} ·{" "}
@@ -484,8 +483,8 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                         <span
                           className={`text-[10px] font-bold px-2 py-0.5 rounded border shrink-0 ${
                             criticPassed
-                              ? "bg-[#EEF8F2] border-[#B8DFC9] text-[#0D4A31]"
-                              : "bg-[#FDF1F3] border-[#F5C2CC] text-[#881337]"
+                              ? "bg-[#EEF6F2] border-[#9BCBB7] text-[#0E5A3E]"
+                              : "bg-[#FCF0F2] border-[#E2A3AF] text-[#9E1B32]"
                           }`}
                         >
                           {criticPassed ? "CRITIC PASS" : "CRITIC FLAG"}
@@ -502,22 +501,22 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                         </span>
 
                         {isCompleted ? (
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded border bg-[#EEF8F2] border-[#B8DFC9] text-[#0D4A31]">
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded border bg-[#EEF6F2] border-[#9BCBB7] text-[#0E5A3E]">
                             Committed
                           </span>
                         ) : isReviewed ? (
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded border bg-[#EEF8F2] border-[#B8DFC9] text-[#0D4A31]">
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded border bg-[#EEF6F2] border-[#9BCBB7] text-[#0E5A3E]">
                             Reviewed
                           </span>
                         ) : (
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded border bg-[#FCF6E8] border-[#EAD29C] text-[#78490A]">
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded border bg-[#FCF5E6] border-[#DEC07D] text-[#7C4706]">
                             Pending Sign-Off
                           </span>
                         )}
                       </div>
 
                       {!isCompleted && v.hasError && (
-                        <div className="text-[10.5px] font-semibold text-[#B91C3C] bg-[#FDF1F3] border border-[#F5C2CC] rounded px-2 py-0.5">
+                        <div className="text-[10.5px] font-semibold text-[#9E1B32] bg-[#FCF0F2] border border-[#E2A3AF] rounded px-2 py-0.5">
                           Validation required ({v.rationaleError ? "rationale" : "minutes"})
                         </div>
                       )}
@@ -531,44 +530,44 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
             <div className="lg:col-span-8">
               {activePartnerId && activeDec ? (
                 <div
-                  className={`p-5 rounded-2xl bg-[#F8F5EE] border ${
-                    activeFlagged ? "border-[#F5C2CC]" : "border-[#DFD6C7]"
+                  className={`p-5 rounded-[2px] bg-[#F4F0E8] border ${
+                    activeFlagged ? "border-[#E2A3AF]" : "border-[#CFC8B8]"
                   } space-y-4`}
                 >
                   {/* Proposal Header */}
-                  <div className="space-y-3 pb-3.5 border-b border-[#E5DDD0]">
+                  <div className="space-y-3 pb-3.5 border-b border-[#CFC8B8]">
                     <div className="flex items-start justify-between gap-3 flex-wrap">
                       <div>
                         <div className="flex items-center gap-2 flex-wrap">
-                          <h4 className="font-display text-xl font-bold text-[#0C2422]">
+                          <h4 className="font-display text-xl font-bold text-[#111816]">
                             {activeCand?.name || activePartnerId}
                           </h4>
                           <span
-                            className={`text-[10.5px] font-bold px-2 py-0.5 rounded-md border ${
+                            className={`text-[10.5px] font-bold px-2 py-0.5 rounded-[2px] border ${
                               activeFlagged
-                                ? "bg-[#FDF1F3] border-[#F5C2CC] text-[#881337]"
-                                : "bg-[#EEF8F2] border-[#B8DFC9] text-[#0D4A31]"
+                                ? "bg-[#FCF0F2] border-[#E2A3AF] text-[#9E1B32]"
+                                : "bg-[#EEF6F2] border-[#9BCBB7] text-[#0E5A3E]"
                             }`}
                           >
                             {activeFlagged ? "CRITIC FLAGGED" : "CRITIC PASS"}
                           </span>
                           {!isCompleted && (
                             <span
-                              className={`text-[10.5px] font-bold px-2 py-0.5 rounded-md border ${
+                              className={`text-[10.5px] font-bold px-2 py-0.5 rounded-[2px] border ${
                                 effectiveReviewedMap[activePartnerId]
-                                  ? "bg-[#EEF8F2] border-[#B8DFC9] text-[#0D4A31]"
-                                  : "bg-[#FCF6E8] border-[#EAD29C] text-[#78490A]"
+                                  ? "bg-[#EEF6F2] border-[#9BCBB7] text-[#0E5A3E]"
+                                  : "bg-[#FCF5E6] border-[#DEC07D] text-[#7C4706]"
                               }`}
                             >
                               {effectiveReviewedMap[activePartnerId] ? "Reviewed" : "Pending Sign-Off"}
                             </span>
                           )}
                         </div>
-                        <div className="text-xs font-mono text-[#455956] mt-1">
+                        <div className="text-xs font-mono text-[#47524E] mt-1">
                           {activeCand?.channel_type || "channel"} ·{" "}
                           {activeCand?.competitor_overlap?.length || 0} competitor overlap ·{" "}
                           {activeCand?.days_inactive ?? "?"}d ago · Reach:{" "}
-                          <strong className="text-[#0C2422]">
+                          <strong className="text-[#111816]">
                             {effectiveReach != null && effectiveReach > 0
                               ? effectiveReach.toLocaleString()
                               : "unknown"}
@@ -580,7 +579,7 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                         <button
                           type="button"
                           onClick={() => markReviewed(activePartnerId)}
-                          className="px-3 py-1.5 rounded-lg bg-[#0C2422] hover:bg-[#143633] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0"
+                          className="px-3 py-1.5 rounded-[2px] bg-[#111816] hover:bg-[#1C2623] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0"
                         >
                           <CheckCircle2 className="w-3.5 h-3.5 text-[#34D399]" /> Confirm Review
                         </button>
@@ -590,28 +589,28 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                     {/* Pitch Subject + Commercial Economics + Cited Episode */}
                     {activeProp && (
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
-                        <div className="sm:col-span-2 p-2.5 rounded-xl bg-white border border-[#E5DDD0]">
-                          <div className="text-[10px] font-bold uppercase tracking-wider text-[#6B7C78]">
+                        <div className="sm:col-span-2 p-2.5 rounded-[2px] bg-white border border-[#CFC8B8]">
+                          <div className="text-[10px] font-bold uppercase tracking-wider text-[#6B7571]">
                             Pitch Subject
                           </div>
-                          <div className="font-semibold text-[#0C2422] mt-0.5 truncate" title={activeProp.pitch_subject}>
+                          <div className="font-semibold text-[#111816] mt-0.5 truncate" title={activeProp.pitch_subject}>
                             {activeProp.pitch_subject}
                           </div>
                         </div>
-                        <div className="p-2.5 rounded-xl bg-white border border-[#E5DDD0]">
-                          <div className="text-[10px] font-bold uppercase tracking-wider text-[#6B7C78]">
+                        <div className="p-2.5 rounded-[2px] bg-white border border-[#CFC8B8]">
+                          <div className="text-[10px] font-bold uppercase tracking-wider text-[#6B7571]">
                             Proposed Terms
                           </div>
-                          <div className="font-mono font-bold text-[#0C2422] mt-0.5">
+                          <div className="font-mono font-bold text-[#111816] mt-0.5">
                             €{activeProp.proposed_cpa_eur} CPA · {activeProp.proposed_rev_share_pct}% Rev
                           </div>
                         </div>
-                        <div className="p-2.5 rounded-xl bg-white border border-[#E5DDD0]">
-                          <div className="text-[10px] font-bold uppercase tracking-wider text-[#6B7C78]">
+                        <div className="p-2.5 rounded-[2px] bg-white border border-[#CFC8B8]">
+                          <div className="text-[10px] font-bold uppercase tracking-wider text-[#6B7571]">
                             Cited Episode
                           </div>
                           <div
-                            className="font-medium text-[#0C2422] mt-0.5 truncate"
+                            className="font-medium text-[#111816] mt-0.5 truncate"
                             title={activeProp.cited_episode_title}
                           >
                             {activeProp.cited_episode_title}
@@ -623,20 +622,20 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
 
                   {/* Critic Kill Reason Warning */}
                   {activeFlagged && activeCand?.kill_reason && (
-                    <div className="p-3 rounded-xl bg-[#FDF1F3] border border-[#F5C2CC] text-xs text-[#881337] flex items-center gap-2 font-medium">
-                      <ShieldAlert className="w-4 h-4 shrink-0 text-[#B91C3C]" />
+                    <div className="p-3 rounded-[2px] bg-[#FCF0F2] border border-[#E2A3AF] text-xs text-[#9E1B32] flex items-center gap-2 font-medium">
+                      <ShieldAlert className="w-4 h-4 shrink-0 text-[#9E1B32]" />
                       <span>{activeCand.kill_reason}</span>
                     </div>
                   )}
 
                   {/* 3-Band DecisionBrief */}
                   {activeBrief && (
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-                      <div className="p-3.5 rounded-xl bg-[#EEF8F2] border border-[#B8DFC9]">
-                        <div className="font-bold uppercase text-[10.5px] tracking-wider text-[#0D4A31] mb-1.5">
+                    <div className="grid grid-cols-1 md:grid-cols-3 border border-[#CFC8B8] bg-white divide-y md:divide-y-0 md:divide-x divide-[#CFC8B8] text-xs">
+                      <div className="p-3.5 border-t-[3px] border-t-[#0E5A3E]">
+                        <div className="font-mono font-bold uppercase text-[10px] tracking-wider text-[#0E5A3E] mb-1.5">
                           Case For
                         </div>
-                        <ul className="space-y-1 text-[#0D4A31]">
+                        <ul className="space-y-1 text-[#111816]">
                           {(activeBrief.case_for || []).length > 0 ? (
                             activeBrief.case_for.map((item, idx) => <li key={idx}>• {item}</li>)
                           ) : (
@@ -644,11 +643,11 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                           )}
                         </ul>
                       </div>
-                      <div className="p-3.5 rounded-xl bg-[#FDF1F3] border border-[#F5C2CC]">
-                        <div className="font-bold uppercase text-[10.5px] tracking-wider text-[#881337] mb-1.5">
+                      <div className="p-3.5 border-t-[3px] border-t-[#9E1B32]">
+                        <div className="font-mono font-bold uppercase text-[10px] tracking-wider text-[#9E1B32] mb-1.5">
                           Case Against
                         </div>
-                        <ul className="space-y-1 text-[#881337]">
+                        <ul className="space-y-1 text-[#9E1B32]">
                           {(activeBrief.case_against || []).length > 0 ? (
                             activeBrief.case_against.map((item, idx) => <li key={idx}>• {item}</li>)
                           ) : (
@@ -656,11 +655,11 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                           )}
                         </ul>
                       </div>
-                      <div className="p-3.5 rounded-xl bg-[#FCF6E8] border border-[#EAD29C]">
-                        <div className="font-bold uppercase text-[10.5px] tracking-wider text-[#78490A] mb-1.5">
+                      <div className="p-3.5 border-t-[3px] border-t-[#8F5105]">
+                        <div className="font-mono font-bold uppercase text-[10px] tracking-wider text-[#7C4706] mb-1.5">
                           Unverified Claims
                         </div>
-                        <ul className="space-y-1 text-[#78490A]">
+                        <ul className="space-y-1 text-[#7C4706]">
                           {(activeBrief.unverified_claims || []).length > 0 ? (
                             activeBrief.unverified_claims.map((item, idx) => <li key={idx}>• {item}</li>)
                           ) : (
@@ -672,28 +671,28 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                   )}
 
                   {/* Scoped Strategist <-> Critic Debate Accordion */}
-                  <div className="rounded-xl bg-white border border-[#E5DDD0] overflow-hidden">
+                  <div className="rounded-[2px] bg-white border border-[#CFC8B8] overflow-hidden">
                     <button
                       type="button"
                       onClick={() => setDebateOpen((v) => !v)}
-                      className="w-full px-4 py-2.5 flex items-center justify-between gap-2 text-xs font-bold text-[#0C2422] bg-[#F2EDE3]/70 hover:bg-[#F2EDE3] cursor-pointer"
+                      className="w-full px-4 py-2.5 flex items-center justify-between gap-2 text-xs font-bold text-[#111816] bg-[#EAE4D7]/70 hover:bg-[#EAE4D7] cursor-pointer"
                     >
                       <span className="flex items-center gap-1.5">
-                        <Flame className="w-3.5 h-3.5 text-[#D9482B]" />
+                        <Flame className="w-3.5 h-3.5 text-[#C83214]" />
                         Strategist ↔ Critic Revision Loop for {activeCand?.name || activePartnerId} (
                         {scopedDebates.length})
                       </span>
                       {debateOpen ? (
-                        <ChevronUp className="w-4 h-4 text-[#455956]" />
+                        <ChevronUp className="w-4 h-4 text-[#47524E]" />
                       ) : (
-                        <ChevronDown className="w-4 h-4 text-[#455956]" />
+                        <ChevronDown className="w-4 h-4 text-[#47524E]" />
                       )}
                     </button>
 
                     {debateOpen && (
                       <div className="p-3.5 space-y-2.5">
                         {scopedDebates.length === 0 ? (
-                          <div className="text-xs text-[#6B7C78]">
+                          <div className="text-xs text-[#6B7571]">
                             No Critic revision loops recorded for this partner.
                           </div>
                         ) : (
@@ -705,30 +704,30 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                             return (
                               <div
                                 key={`${d.partner_id}-${d.iteration}-${idx}`}
-                                className="p-3 rounded-xl bg-[#F8F5EE] border border-[#E5DDD0] text-xs space-y-1.5"
+                                className="p-3 rounded-[2px] bg-[#F4F0E8] border border-[#CFC8B8] text-xs space-y-1.5"
                               >
                                 <div className="flex items-center justify-between gap-2 flex-wrap">
-                                  <span className="font-bold text-[#0C2422]">
+                                  <span className="font-bold text-[#111816]">
                                     Round {d.iteration} · {d.strategist_model} ↔ {d.critic_model}
                                   </span>
                                   <span
                                     className={`text-[10px] font-bold px-2 py-0.5 rounded border ${
                                       d.passed
-                                        ? "bg-[#EEF8F2] border-[#B8DFC9] text-[#0D4A31]"
-                                        : "bg-[#FCF6E8] border-[#EAD29C] text-[#78490A]"
+                                        ? "bg-[#EEF6F2] border-[#9BCBB7] text-[#0E5A3E]"
+                                        : "bg-[#FCF5E6] border-[#DEC07D] text-[#7C4706]"
                                     }`}
                                   >
                                     {d.passed ? "PASSED" : "FLAGGED"}
                                   </span>
                                 </div>
                                 {issues.length > 0 && (
-                                  <div className="p-2 rounded-lg bg-[#FDF1F3] border border-[#F5C2CC] text-[#881337] text-[11px]">
+                                  <div className="p-2 rounded-[2px] bg-[#FCF0F2] border border-[#E2A3AF] text-[#9E1B32] text-[11px]">
                                     <strong>Issues:</strong> {issues.join(" · ")}
                                   </div>
                                 )}
                                 {d.revision_instructions && (
-                                  <div className="text-[11px] text-[#455956]">
-                                    <strong className="text-[#0C2422]">Revision Directive:</strong>{" "}
+                                  <div className="text-[11px] text-[#47524E]">
+                                    <strong className="text-[#111816]">Revision Directive:</strong>{" "}
                                     {d.revision_instructions}
                                   </div>
                                 )}
@@ -742,24 +741,24 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
 
                   {/* Primary Evidence Quote */}
                   {activeCand?.claims && activeCand.claims.length > 0 && (
-                    <div className="p-3.5 rounded-xl bg-white border border-[#E5DDD0] text-xs space-y-1.5">
+                    <div className="p-3.5 rounded-[2px] bg-white border border-[#CFC8B8] text-xs space-y-1.5">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-bold text-[#0C2422]">
+                        <span className="font-bold text-[#111816]">
                           Primary Evidence Quote ({activeCand.claims.filter((x) => x.verified).length}{" "}
                           verified · {activeCand.stripped_claims_count ?? 0} stripped)
                         </span>
                         <span
                           className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase border ${
                             activeCand.claims[0].verified
-                              ? "bg-[#EEF8F2] border-[#B8DFC9] text-[#0D4A31]"
-                              : "bg-[#FDF1F3] border-[#F5C2CC] text-[#881337]"
+                              ? "bg-[#EEF6F2] border-[#9BCBB7] text-[#0E5A3E]"
+                              : "bg-[#FCF0F2] border-[#E2A3AF] text-[#9E1B32]"
                           }`}
                         >
                           {activeCand.claims[0].verified ? "VERIFIED" : "UNVERIFIED"}
                         </span>
                       </div>
-                      <div className="text-[#112220] font-medium">“{activeCand.claims[0].quote}”</div>
-                      <div className="text-[11px] font-mono text-[#6B7C78] flex flex-wrap gap-3">
+                      <div className="text-[#111816] font-medium">“{activeCand.claims[0].quote}”</div>
+                      <div className="text-[11px] font-mono text-[#6B7571] flex flex-wrap gap-3">
                         <span>
                           pubDate:{" "}
                           {activeCand.claims[0].published_at
@@ -777,7 +776,7 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                             href={activeCand.claims[0].source_url}
                             target="_blank"
                             rel="noreferrer"
-                            className="text-[#C0391E] font-semibold hover:underline"
+                            className="text-[#9C230C] font-semibold hover:underline"
                           >
                             Source ↗
                           </a>
@@ -789,26 +788,26 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                   {/* Decision & Terms Form (Read-Only when isCompleted) */}
                   <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
                     <div className="md:col-span-2">
-                      <label className="block text-[10.5px] uppercase font-bold text-[#455956] mb-1">
+                      <label className="block text-[10.5px] uppercase font-bold text-[#47524E] mb-1">
                         Human Verdict
                       </label>
-                      <div className="flex rounded-lg border border-[#D7CEBF] bg-white p-0.5 gap-0.5">
+                      <div className="flex rounded-[2px] border border-[#BFB7A6] bg-white p-0.5 gap-0.5">
                         {decisionOptions.map((opt) => (
                           <button
                             key={opt.value}
                             type="button"
                             disabled={isCompleted}
                             onClick={() => updateDecisionField(activePartnerId, "decision", opt.value)}
-                            className={`flex-1 py-1.5 rounded-md text-[11px] font-bold transition-colors ${
+                            className={`flex-1 py-1.5 rounded-[2px] text-[11px] font-bold transition-colors ${
                               isCompleted ? "cursor-default" : "cursor-pointer"
                             } ${
                               activeDec.decision === opt.value
                                 ? opt.value === "reject"
-                                  ? "bg-[#B91C3C] text-white"
+                                  ? "bg-[#9E1B32] text-white"
                                   : opt.value === "override_approve"
-                                  ? "bg-[#C47D18] text-white"
-                                  : "bg-[#0C2422] text-white"
-                                : "text-[#455956] hover:text-[#112220] disabled:opacity-60"
+                                  ? "bg-[#8F5105] text-white"
+                                  : "bg-[#111816] text-white"
+                                : "text-[#47524E] hover:text-[#111816] disabled:opacity-60"
                             }`}
                           >
                             {opt.label}
@@ -818,7 +817,7 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                     </div>
 
                     <div>
-                      <label className="block text-[10.5px] uppercase font-bold text-[#455956] mb-1">
+                      <label className="block text-[10.5px] uppercase font-bold text-[#47524E] mb-1">
                         Deal Format
                       </label>
                       <select
@@ -827,7 +826,7 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                         onChange={(e) =>
                           updateDecisionField(activePartnerId, "deal_format", e.target.value)
                         }
-                        className="w-full h-9 px-2 rounded-lg bg-white border border-[#D7CEBF] text-xs text-[#112220] outline-none disabled:bg-[#F2EDE3]"
+                        className="w-full h-9 px-2 rounded-[2px] bg-white border border-[#BFB7A6] text-xs text-[#111816] outline-none disabled:bg-[#EAE4D7]"
                       >
                         {DEAL_FORMATS.map((fmt) => (
                           <option key={fmt} value={fmt}>
@@ -838,7 +837,7 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                     </div>
 
                     <div>
-                      <label className="block text-[10.5px] uppercase font-bold text-[#455956] mb-1">
+                      <label className="block text-[10.5px] uppercase font-bold text-[#47524E] mb-1">
                         Offer Structure
                       </label>
                       <select
@@ -851,7 +850,7 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                             e.target.value as HumanDecision["offer_type"]
                           )
                         }
-                        className="w-full h-9 px-2 rounded-lg bg-white border border-[#D7CEBF] text-xs text-[#112220] outline-none disabled:bg-[#F2EDE3]"
+                        className="w-full h-9 px-2 rounded-[2px] bg-white border border-[#BFB7A6] text-xs text-[#111816] outline-none disabled:bg-[#EAE4D7]"
                       >
                         {OFFER_TYPES.map((t) => (
                           <option key={t} value={t}>
@@ -862,8 +861,8 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                     </div>
 
                     <div>
-                      <label className="block text-[10.5px] uppercase font-bold text-[#455956] mb-1">
-                        Focus Mins (5–180)
+                      <label className="block text-[10.5px] uppercase font-bold text-[#47524E] mb-1">
+                        Focus Mins (5 to 180)
                       </label>
                       <input
                         type="number"
@@ -878,12 +877,12 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                             Number(e.target.value)
                           )
                         }
-                        className={`w-full h-9 px-2.5 rounded-lg bg-white border text-xs font-mono text-[#112220] outline-none disabled:bg-[#F2EDE3] ${
-                          activeValidation.minutesError ? "border-[#B91C3C]" : "border-[#D7CEBF]"
+                        className={`w-full h-9 px-2.5 rounded-[2px] bg-white border text-xs font-mono text-[#111816] outline-none disabled:bg-[#EAE4D7] ${
+                          activeValidation.minutesError ? "border-[#9E1B32]" : "border-[#BFB7A6]"
                         }`}
                       />
                       {activeValidation.minutesError && (
-                        <p className="text-[10.5px] text-[#B91C3C] font-semibold mt-1">
+                        <p className="text-[10.5px] text-[#9E1B32] font-semibold mt-1">
                           {activeValidation.minutesError}
                         </p>
                       )}
@@ -892,7 +891,7 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
 
                   {/* Offer Value / Terms */}
                   <div>
-                    <label className="block text-[10.5px] uppercase font-bold text-[#455956] mb-1">
+                    <label className="block text-[10.5px] uppercase font-bold text-[#47524E] mb-1">
                       Committed Offer Terms
                     </label>
                     <input
@@ -901,20 +900,20 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                       onChange={(e) =>
                         updateDecisionField(activePartnerId, "offer_value", e.target.value)
                       }
-                      className="w-full h-9 px-3 rounded-lg bg-white border border-[#D7CEBF] text-xs text-[#112220] outline-none disabled:bg-[#F2EDE3]"
+                      className="w-full h-9 px-3 rounded-[2px] bg-white border border-[#BFB7A6] text-xs text-[#111816] outline-none disabled:bg-[#EAE4D7]"
                     />
                   </div>
 
                   {/* Edited Pitch */}
                   <div>
-                    <div className="flex items-center justify-between text-xs text-[#455956] mb-1 flex-wrap gap-2">
+                    <div className="flex items-center justify-between text-xs text-[#47524E] mb-1 flex-wrap gap-2">
                       <span>
                         Outreach Email (
                         <strong
                           className={
                             activeWordCount > runParams.max_pitch_words
-                              ? "text-[#B91C3C]"
-                              : "text-[#0C2422]"
+                              ? "text-[#9E1B32]"
+                              : "text-[#111816]"
                           }
                         >
                           {activeWordCount}/{runParams.max_pitch_words} words
@@ -933,7 +932,7 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                           onClick={() =>
                             updateDecisionField(activePartnerId, "edited_pitch", activeProp.pitch_body)
                           }
-                          className="flex items-center gap-1 text-[#455956] hover:text-[#0C2422] font-semibold cursor-pointer"
+                          className="flex items-center gap-1 text-[#47524E] hover:text-[#111816] font-semibold cursor-pointer"
                         >
                           <RotateCcw className="w-3 h-3" /> Reset
                         </button>
@@ -946,14 +945,14 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                       onChange={(e) =>
                         updateDecisionField(activePartnerId, "edited_pitch", e.target.value)
                       }
-                      className="w-full px-3 py-2 rounded-lg bg-white border border-[#D7CEBF] text-xs text-[#112220] leading-relaxed outline-none focus:border-[#D9482B] disabled:bg-[#F2EDE3]"
+                      className="w-full px-3 py-2 rounded-[2px] bg-white border border-[#BFB7A6] text-xs text-[#111816] leading-relaxed outline-none focus:border-[#C83214] disabled:bg-[#EAE4D7]"
                     />
                   </div>
 
                   {/* Predictions & Strategic Rationale */}
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                     <div>
-                      <label className="block text-[10.5px] uppercase font-bold text-[#455956] mb-1">
+                      <label className="block text-[10.5px] uppercase font-bold text-[#47524E] mb-1">
                         Outcome Prediction
                       </label>
                       <select
@@ -966,7 +965,7 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                             e.target.value as HumanDecision["predicted_outcome"]
                           )
                         }
-                        className="w-full h-9 px-2.5 rounded-lg bg-white border border-[#D7CEBF] text-xs text-[#112220] outline-none disabled:bg-[#F2EDE3]"
+                        className="w-full h-9 px-2.5 rounded-[2px] bg-white border border-[#BFB7A6] text-xs text-[#111816] outline-none disabled:bg-[#EAE4D7]"
                       >
                         <option value="replied">Expect Reply</option>
                         <option value="published">Expect Publish / Feature</option>
@@ -976,7 +975,7 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                     </div>
 
                     <div>
-                      <label className="block text-[10.5px] uppercase font-bold text-[#455956] mb-1">
+                      <label className="block text-[10.5px] uppercase font-bold text-[#47524E] mb-1">
                         Predicted Paid Signups
                       </label>
                       <input
@@ -992,12 +991,12 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                             Number(e.target.value)
                           )
                         }
-                        className="w-full h-9 px-2.5 rounded-lg bg-white border border-[#D7CEBF] text-xs font-mono text-[#112220] outline-none disabled:bg-[#F2EDE3]"
+                        className="w-full h-9 px-2.5 rounded-[2px] bg-white border border-[#BFB7A6] text-xs font-mono text-[#111816] outline-none disabled:bg-[#EAE4D7]"
                       />
                     </div>
 
                     <div className="md:col-span-1">
-                      <label className="block text-[10.5px] uppercase font-bold text-[#455956] mb-1">
+                      <label className="block text-[10.5px] uppercase font-bold text-[#47524E] mb-1">
                         Strategic Rationale {activeDec.decision === "override_approve" && "· Override Audit"}
                       </label>
                       <input
@@ -1007,21 +1006,21 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                           updateDecisionField(activePartnerId, "rationale", e.target.value)
                         }
                         placeholder="Why approve, override, or reject? (min 3 chars)"
-                        className={`w-full h-9 px-3 rounded-lg bg-white border text-xs text-[#112220] outline-none disabled:bg-[#F2EDE3] ${
+                        className={`w-full h-9 px-3 rounded-[2px] bg-white border text-xs text-[#111816] outline-none disabled:bg-[#EAE4D7] ${
                           activeDec.decision === "override_approve"
-                            ? "border-[#C47D18] ring-2 ring-[#C47D18]/40 bg-[#FCF6E8]/40"
+                            ? "border-[#8F5105] border-2 bg-[#FCF5E6]"
                             : activeValidation.rationaleError
-                            ? "border-[#B91C3C]"
-                            : "border-[#D7CEBF]"
+                            ? "border-[#9E1B32]"
+                            : "border-[#BFB7A6]"
                         }`}
                       />
                       {activeDec.decision === "override_approve" && (
-                        <p className="text-[10.5px] text-[#78490A] font-semibold mt-1">
+                        <p className="text-[10.5px] text-[#7C4706] font-semibold mt-1">
                           Override Audit Ring: Explain why you are overriding the Critic flag (recorded in SQLite override ledger).
                         </p>
                       )}
                       {activeValidation.rationaleError && (
-                        <p className="text-[10.5px] text-[#B91C3C] font-semibold mt-1">
+                        <p className="text-[10.5px] text-[#9E1B32] font-semibold mt-1">
                           {activeValidation.rationaleError}
                         </p>
                       )}
@@ -1029,8 +1028,8 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                   </div>
 
                   {isCompleted && activeDec.prediction_notes && (
-                    <div className="p-2.5 rounded-lg bg-white border border-[#E5DDD0] text-xs text-[#455956]">
-                      <strong className="text-[#0C2422]">Prediction Notes:</strong>{" "}
+                    <div className="p-2.5 rounded-[2px] bg-white border border-[#CFC8B8] text-xs text-[#47524E]">
+                      <strong className="text-[#111816]">Prediction Notes:</strong>{" "}
                       {activeDec.prediction_notes}
                     </div>
                   )}
@@ -1040,28 +1039,28 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
           </div>
 
           {/* Weekly Focus Cap & Commit Bar */}
-          <div className="rounded-2xl border border-[#D3C9B8] bg-white p-4 shadow-xs space-y-3">
+          <div className="rounded-[2px] border border-[#BFB7A6] bg-white p-4  space-y-3">
             <div className="flex items-center justify-between gap-3 flex-wrap">
               <div className="flex items-center gap-3 flex-wrap">
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0C2422]">
-                  <Clock className="w-4 h-4 text-[#D9482B]" />
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#111816]">
+                  <Clock className="w-4 h-4 text-[#C83214]" />
                   Weekly Focus Cap:
-                  <span className={`font-mono ${overBudget ? "text-[#B91C3C]" : "text-[#157A52]"}`}>
+                  <span className={`font-mono ${overBudget ? "text-[#9E1B32]" : "text-[#0E5A3E]"}`}>
                     {effectiveUsedMinutes} / {budgetMins} min
                   </span>
                 </span>
                 {overBudget && (
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#FDF1F3] border border-[#F5C2CC] text-[11px] font-bold text-[#881337]">
+                  <span className="px-2.5 py-0.5 rounded-[2px] bg-[#FCF0F2] border border-[#E2A3AF] text-[11px] font-bold text-[#9E1B32]">
                     Over weekly focus budget by {effectiveUsedMinutes - budgetMins}m
                   </span>
                 )}
                 {!isCompleted && pendingCount > 0 && (
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#FCF6E8] border border-[#EAD29C] text-[11px] font-bold text-[#78490A]">
+                  <span className="px-2.5 py-0.5 rounded-[2px] bg-[#FCF5E6] border border-[#DEC07D] text-[11px] font-bold text-[#7C4706]">
                     {pendingCount} partner(s) still pending review
                   </span>
                 )}
                 {!isCompleted && invalidPartners.length > 0 && (
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#FDF1F3] border border-[#F5C2CC] text-[11px] font-bold text-[#881337]">
+                  <span className="px-2.5 py-0.5 rounded-[2px] bg-[#FCF0F2] border border-[#E2A3AF] text-[11px] font-bold text-[#9E1B32]">
                     {nonRejectedInvalidCount > 0
                       ? `${nonRejectedInvalidCount} active decision(s) fail validation (rationale ≥ 3 chars, 5–180m)`
                       : `${invalidPartners.length} proposal(s) fail schema validation (rationale ≥ 3 chars, 5–180m)`}
@@ -1069,15 +1068,15 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                 )}
               </div>
 
-              <span className="text-[11px] font-mono text-[#6B7C78]">
+              <span className="text-[11px] font-mono text-[#6B7571]">
                 {approvedCount} selected · {rejectedCount} rejected
               </span>
             </div>
 
-            <div className="w-full h-2 rounded-full bg-[#F2EDE3] border border-[#E5DDD0] overflow-hidden">
+            <div className="w-full h-2 rounded-[2px] bg-[#EAE4D7] border border-[#CFC8B8] overflow-hidden">
               <div
-                className={`h-full transition-all duration-300 ${
-                  overBudget ? "bg-[#B91C3C]" : "bg-[#157A52]"
+                className={`h-full duration-300 ${
+                  overBudget ? "bg-[#9E1B32]" : "bg-[#0E5A3E]"
                 }`}
                 style={{
                   width: `${Math.min(100, Math.round((effectiveUsedMinutes / Math.max(1, budgetMins)) * 100))}%`,
@@ -1086,7 +1085,7 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
             </div>
 
             {checkpointError && (
-              <div className="p-2.5 rounded-xl bg-[#FDF1F3] border border-[#F5C2CC] text-xs text-[#881337] flex items-center gap-2 font-medium">
+              <div className="p-2.5 rounded-[2px] bg-[#FCF0F2] border border-[#E2A3AF] text-xs text-[#9E1B32] flex items-center gap-2 font-medium">
                 <AlertTriangle className="w-4 h-4 shrink-0" /> {checkpointError}
               </div>
             )}
@@ -1096,7 +1095,7 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                 type="button"
                 onClick={onResumeGraph}
                 disabled={!canCommit}
-                className="cta-vermilion w-full py-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="cta-vermilion w-full py-3 rounded-[2px] text-xs font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {resuming && <Loader2 className="w-4 h-4 animate-spin" />}
                 {resuming
@@ -1113,7 +1112,7 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
               <button
                 type="button"
                 onClick={onGoToKits}
-                className="w-full py-2.5 rounded-xl bg-[#0C2422] hover:bg-[#143633] text-white text-xs font-bold flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-2.5 rounded-[2px] bg-[#111816] hover:bg-[#1C2623] text-white text-xs font-bold flex items-center justify-center gap-2 cursor-pointer"
               >
                 Open Committed Outreach Kits <ArrowRight className="w-4 h-4" />
               </button>

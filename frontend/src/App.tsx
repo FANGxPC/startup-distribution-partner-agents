@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, ArrowRight, Layers, Sparkles, X } from "lucide-react";
+import { AlertTriangle, ArrowRight, X } from "lucide-react";
 import { CommandHero } from "./components/CommandHero";
 import { InspectorDrawer } from "./components/InspectorDrawer";
 import { KpiStrip } from "./components/KpiStrip";
@@ -85,7 +85,6 @@ export default function App() {
   const [reviewedMap, setReviewedMap] = useState<Record<string, boolean>>({});
   const [checkpointError, setCheckpointError] = useState<string>("");
   const [resuming, setResuming] = useState<boolean>(false);
-  const [showShowcaseStrip, setShowShowcaseStrip] = useState<boolean>(true);
 
   const [negPartner, setNegPartner] = useState("SaaS Growth Weekly");
   const [negFee, setNegFee] = useState(400);
@@ -153,9 +152,8 @@ export default function App() {
               const firstViable = data.state.candidates.find((c) => !c.status.startsWith("killed"));
               setSelectedCand(firstViable || data.state.candidates[0] || null);
               if (data.override_logs) setOverrideLogs(data.override_logs);
-              setShowShowcaseStrip(true);
               setMissionMsg(
-                `Pre-loaded Verified Snapshot (${data.run_id}) — inspect evidence & Decision Gate, or click Run Verification Scan for a fresh live crawl.`
+                `Pre-loaded snapshot (${data.run_id}): inspect evidence and Decision Gate, or run a fresh live audit.`
               );
             })
             .catch(() => undefined);
@@ -406,7 +404,7 @@ export default function App() {
           );
           setSelectedCand(firstViable || payload.data?.state?.candidates?.[0] || null);
           setWorkspace(prog.status === "completed" ? "kits" : "checkpoint");
-          setMissionMsg("Paused at Human Checkpoint — inspect decision briefs & evidence before approving.");
+          setMissionMsg("Halted at Human Checkpoint: review decision briefs and sign off before export.");
           fetch("/api/bootstrap")
             .then((r) => r.json())
             .then((b) => setPastRuns(b.past_runs || []));
@@ -571,33 +569,25 @@ export default function App() {
   const manualBaselineMins =
     runData?.run_meta?.manual_baseline_mins ?? runParams.manual_baseline_mins;
 
-  const showcaseCapabilities: Array<{ id: WorkspaceId; step: string; label: string }> = [
-    { id: "discovery", step: "01", label: "Discovery" },
-    { id: "checkpoint", step: "02", label: "Decision Gate" },
-    { id: "kits", step: "03", label: "Outreach Kits" },
-    { id: "breakeven", step: "04", label: "Break-Even Desk" },
-    { id: "audit", step: "05", label: "Audit & Outcomes" },
-  ];
-
   const nextActionCta = (() => {
     if (workspace === "discovery" && status === "awaiting_human") {
       return {
-        message: "Verification & Critic debate paused at durable Human Checkpoint.",
-        label: "Proceed to 02 Decision Gate →",
+        message: "Audit paused at durable Human Gate: review Decision Briefs and sign off.",
+        label: "Open 02 Decision Gate ->",
         target: "checkpoint" as WorkspaceId,
       };
     }
     if (workspace === "discovery" && status === "completed") {
       return {
-        message: "Human decisions committed — signed-off partner kits & exports are ready.",
-        label: "Inspect 03 Outreach Kits →",
+        message: "Human verdict committed: partner outreach correspondence and CSV tracker ready.",
+        label: "Open 03 Outreach Kits ->",
         target: "kits" as WorkspaceId,
       };
     }
     if (workspace === "checkpoint" && status === "completed") {
       return {
-        message: "Audit verdicts committed to SQLite — jump to generated correspondence.",
-        label: "Open 03 Outreach Kits →",
+        message: "Verdicts written to SQLite. Signed correspondence ready for copy or export.",
+        label: "Open 03 Outreach Kits ->",
         target: "kits" as WorkspaceId,
       };
     }
@@ -657,7 +647,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row text-[#112220]">
+    <div className="min-h-screen flex flex-col lg:flex-row text-[#111816]">
       <SidebarNav
         workspace={workspace}
         setWorkspace={setWorkspace}
@@ -673,14 +663,14 @@ export default function App() {
         selectedRunThread={selectedRunThread}
         setSelectedRunThread={setSelectedRunThread}
         onLoadThread={handleLoadThread}
-        onOpenSettings={() => setDrawer({ title: "Free Provider Configuration ($0.00)", kind: "settings" })}
+        onOpenSettings={() => setDrawer({ title: "Provider Keys ($0.00)", kind: "settings" })}
         zeroKeyActive={availableProviders.length === 0}
       />
 
       <main className="flex-1 min-w-0">
-        <div className="max-w-[1320px] mx-auto px-5 sm:px-8 py-4 space-y-3.5">
+        <div className="max-w-[1320px] mx-auto px-4 sm:px-7 py-4 space-y-3">
           {isCompact ? (
-            <div className="sticky top-0 z-20 bg-[#F8F5EE]/95 backdrop-blur-sm pt-3 pb-2 -mt-3 border-b border-[#E5DDD0] space-y-2">
+            <div className="sticky top-0 z-20 bg-[#F4F0E8] pt-3 pb-2 -mt-3 border-b border-[#CFC8B8] space-y-2">
               <CommandHero {...commandHeroProps} />
               <KpiStrip {...kpiStripProps} />
               <LangGraphFlow {...langGraphProps} />
@@ -689,98 +679,41 @@ export default function App() {
             <>
               <CommandHero {...commandHeroProps} />
               <KpiStrip {...kpiStripProps} />
-              <section className={`editorial-card rounded-2xl p-3 ${status === "running" ? "scan-beam" : ""}`}>
-                <div className="flex items-center justify-between mb-2 px-1 flex-wrap gap-2">
-                  <div className="flex items-center gap-2">
-                    <Layers className="w-3.5 h-3.5 text-[#D9482B]" />
-                    <span className="text-[11px] font-extrabold text-[#0C2422] uppercase tracking-[0.11em]">
-                      Verification State Graph
-                    </span>
-                  </div>
-                  <span className="text-[11px] text-[#6B7C78]">
-                    Click any pipeline stage to inspect live execution trace
-                  </span>
-                </div>
-                <LangGraphFlow {...langGraphProps} />
-              </section>
+              <LangGraphFlow {...langGraphProps} />
             </>
           )}
 
           {runError && (
-            <div className="rounded-xl border border-[#F5C2CC] bg-[#FDF1F3] px-4 py-3 text-xs text-[#881337] flex items-center justify-between gap-2 shadow-xs">
+            <div className="border-l-[3px] border-l-[#9E1B32] border border-[#E2A3AF] bg-[#FCF0F2] px-4 py-2.5 text-xs text-[#9E1B32] flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-[#B91C3C] shrink-0" />
+                <AlertTriangle className="w-4 h-4 text-[#9E1B32] shrink-0" />
                 <span>
-                  <strong>Live Source / Pipeline Failure:</strong> {runError}
+                  <strong>Pipeline Failure:</strong> {runError}
                 </span>
               </div>
-              <button onClick={() => setRunError("")} className="text-[#881337] hover:text-[#4C0519] cursor-pointer">
+              <button type="button" onClick={() => setRunError("")} className="text-[#9E1B32] hover:text-[#111816] cursor-pointer">
                 <X className="w-4 h-4" />
               </button>
             </div>
           )}
 
           {(cachedCandidatesCount > 0 || failedCandidatesCount > 0) && (
-            <div className="rounded-xl border border-[#EAD29C] bg-[#FCF6E8] px-4 py-2 text-xs text-[#78490A] flex items-center justify-between flex-wrap gap-2">
-              <span>
-                <strong>HTTP Source Notice:</strong>{" "}
-                {cachedCandidatesCount > 0 &&
-                  `${cachedCandidatesCount} channel(s) served from verified SQLite HTTP cache (fetch timestamps shown per claim). `}
-                {failedCandidatesCount > 0 &&
-                  `${failedCandidatesCount} channel(s) failed live HTTP verification and were eliminated cleanly.`}
-              </span>
+            <div className="border-l-[3px] border-l-[#8F5105] border border-[#DEC07D] bg-[#FCF5E6] px-4 py-2 text-xs text-[#7C4706] font-mono">
+              <strong>HTTP Ledger:</strong>{" "}
+              {cachedCandidatesCount > 0 &&
+                `${cachedCandidatesCount} channel(s) served from SQLite HTTP cache with fetch timestamps. `}
+              {failedCandidatesCount > 0 &&
+                `${failedCandidatesCount} channel(s) failed live HTTP check and were dropped.`}
             </div>
           )}
 
-          {/* Cold-Start Guided Showcase Strip */}
-          {showShowcaseStrip && (
-            <section className="rounded-xl border border-[#193F3C] bg-[#0C2422] text-[#F8F5EE] px-3.5 py-2 flex items-center justify-between gap-3 flex-wrap shadow-xs">
-              <div className="flex items-center gap-2.5 flex-wrap">
-                <span className="inline-flex items-center gap-1.5 text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-[#6EE7B7]">
-                  <Sparkles className="w-3.5 h-3.5 text-[#E29D38]" />
-                  5-Capability Showcase
-                </span>
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  {showcaseCapabilities.map((cap) => {
-                    const active = workspace === cap.id;
-                    return (
-                      <button
-                        key={cap.id}
-                        type="button"
-                        onClick={() => setWorkspace(cap.id)}
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer ${
-                          active
-                            ? "bg-[#E29D38] border-[#E29D38] text-[#0C2422] font-bold"
-                            : "bg-[#143633] border-[#24534F] text-[#DCEAE8] hover:border-[#E29D38]/70 hover:text-white"
-                        }`}
-                      >
-                        <span className="font-mono text-[10px] opacity-80">{cap.step}</span>
-                        <span>{cap.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-              <button
-                type="button"
-                aria-label="Dismiss showcase strip"
-                onClick={() => setShowShowcaseStrip(false)}
-                className="p-1 rounded-lg text-[#9BC0BC] hover:text-white hover:bg-[#143633] cursor-pointer"
-                title="Dismiss guided showcase strip"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            </section>
-          )}
-
-          {/* Contextual Next-Action CTA */}
           {nextActionCta && (
-            <div className="rounded-xl border border-[#F5C7BA] bg-[#FDF2EE] px-4 py-2 text-xs text-[#982510] flex items-center justify-between gap-3 flex-wrap">
-              <span className="font-semibold">{nextActionCta.message}</span>
+            <div className="border-l-[3px] border-l-[#C83214] border border-[#CFC8B8] bg-white px-4 py-2 text-xs text-[#111816] flex items-center justify-between gap-3 flex-wrap">
+              <span className="font-mono font-semibold">{nextActionCta.message}</span>
               <button
                 type="button"
                 onClick={() => setWorkspace(nextActionCta.target)}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#D9482B] hover:bg-[#C0391E] text-white text-[11px] font-bold transition-colors cursor-pointer shrink-0"
+                className="cta-vermilion inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-bold cursor-pointer shrink-0"
               >
                 <span>{nextActionCta.label}</span>
                 <ArrowRight className="w-3.5 h-3.5" />

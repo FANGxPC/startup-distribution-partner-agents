@@ -4,38 +4,32 @@
 @layer base {
   :root {
     color-scheme: light;
-    /* 60% Warm Neutral Surfaces */
-    --bg-canvas: #f8f5ee;
+    /* Documentary Dossier + Swiss Ledger Palette (Flat ink on newsprint) */
+    --bg-canvas: #f4f0e8;
     --bg-surface: #ffffff;
-    --bg-recessed: #f2ede3;
-    --border-hairline: #e5ddd0;
-    --border-strong: #d3c9b8;
+    --bg-recessed: #eae4d7;
+    --border-hairline: #cfc8b8;
+    --border-strong: #111816;
 
-    /* 30% Deep Forest Spruce Structural Anchors */
-    --ink-forest: #0c2422;
-    --ink-forest-elevated: #143633;
-    --ink-primary: #112220;
-    --ink-secondary: #455956;
-    --ink-muted: #6b7c78;
+    /* Printer Ink Anchors */
+    --ink-black: #111816;
+    --ink-elevated: #1c2623;
+    --ink-secondary: #47524e;
+    --ink-muted: #6b7571;
 
-    /* 10% Split-Complementary Semantic Accents */
-    --accent-vermilion: #d9482b;
-    --accent-vermilion-deep: #b83218;
-    --accent-ochre: #c47d18;
-    --accent-emerald: #157a52;
-    --accent-crimson: #b91c3c;
-    --accent-cobalt: #24528a;
+    /* Single Editorial Vermilion + Forensic Data Inks */
+    --accent-vermilion: #c83214;
+    --accent-vermilion-deep: #9c230c;
+    --accent-ochre: #8f5105;
+    --accent-emerald: #0e5a3e;
+    --accent-crimson: #9e1b32;
+    --accent-cobalt: #1b4378;
   }
 
   body {
-    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     background-color: var(--bg-canvas);
-    color: var(--ink-primary);
-    background-image:
-      radial-gradient(1080px 520px at 86% -4%, rgba(217, 72, 43, 0.055), transparent 64%),
-      radial-gradient(900px 540px at 18% 22%, rgba(21, 122, 82, 0.045), transparent 62%),
-      radial-gradient(760px 440px at 78% 92%, rgba(196, 125, 24, 0.05), transparent 62%);
-    background-attachment: fixed;
+    color: var(--ink-black);
   }
 
   h1, h2.font-display, h3.font-display, .font-display {
@@ -44,7 +38,7 @@
   }
 
   code, pre, .font-mono {
-    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   }
 
   button:focus-visible,
@@ -52,193 +46,91 @@
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible {
-    outline: 2px solid rgba(217, 72, 43, 0.55);
+    outline: 2px solid #c83214;
     outline-offset: 2px;
   }
-}
-
-@keyframes slideUpFade {
-  from {
-    opacity: 0.94;
-    transform: translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes shimmerSweep {
-  0% {
-    transform: translateX(-110%);
-  }
-  100% {
-    transform: translateX(240%);
-  }
-}
-
-@keyframes subtlePulse {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.45;
-  }
-}
-
-.animate-enter {
-  animation: slideUpFade 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.animate-enter-delay-1 {
-  animation: slideUpFade 0.36s cubic-bezier(0.16, 1, 0.3, 1) 50ms both;
-}
-
-.animate-enter-delay-2 {
-  animation: slideUpFade 0.36s cubic-bezier(0.16, 1, 0.3, 1) 100ms both;
-}
-
-.animate-enter-delay-3 {
-  animation: slideUpFade 0.36s cubic-bezier(0.16, 1, 0.3, 1) 150ms both;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-enter,
-  .animate-enter-delay-1,
-  .animate-enter-delay-2,
-  .animate-enter-delay-3,
-  .drawer-slide-in,
-  .scan-beam::after {
-    animation: none !important;
-  }
-}
-
-@keyframes drawerSlideIn {
-  from {
-    opacity: 0;
-    transform: translateX(18px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-.drawer-slide-in {
-  animation: drawerSlideIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .sticky-masthead {
   position: sticky;
   top: 0;
   z-index: 25;
-  background: rgba(248, 245, 238, 0.92);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--border-hairline);
+  background-color: #f4f0e8;
+  border-bottom: 1px solid #cfc8b8;
 }
 
 mark.competitor-mark,
 .editorial-mark {
-  background-color: rgba(196, 125, 24, 0.22);
+  background-color: #fcf1d6;
   color: #5c3605;
-  border-bottom: 1.5px solid rgba(196, 125, 24, 0.65);
-  border-radius: 3px;
+  border-bottom: 2px solid #c83214;
+  border-radius: 0;
   padding: 0 3px;
   font-weight: 600;
 }
 
 .heatmap-cell-safe {
-  background-color: rgba(21, 122, 82, 0.11);
-  color: #0d4a31;
-  border-color: rgba(21, 122, 82, 0.28);
+  background-color: #eef6f2;
+  color: #0e5a3e;
+  border-color: #9bcbb7;
 }
 
 .heatmap-cell-warn {
-  background-color: rgba(196, 125, 24, 0.12);
-  color: #78490a;
-  border-color: rgba(196, 125, 24, 0.32);
+  background-color: #fcf5e6;
+  color: #7c4706;
+  border-color: #dec07d;
 }
 
 .heatmap-cell-danger {
-  background-color: rgba(185, 28, 60, 0.09);
-  color: #881337;
-  border-color: rgba(185, 28, 60, 0.26);
+  background-color: #fcf0f2;
+  color: #9e1b32;
+  border-color: #e2a3af;
 }
 
 .tnum {
   font-variant-numeric: tabular-nums;
 }
 
-.scan-beam {
-  position: relative;
-  overflow: hidden;
-}
-
-.scan-beam::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 42%;
-  height: 2.5px;
-  background: linear-gradient(90deg, transparent, #d9482b, #e29d38, transparent);
-  animation: shimmerSweep 1.7s ease-in-out infinite;
-}
-
-/* Signature Editorial Surfaces */
+/* Architectural Flat Ledger Surfaces (0px–2px corners, zero shadows, zero gradients) */
 .editorial-card {
   background: #ffffff;
-  border: 1px solid #e5ddd0;
-  box-shadow:
-    0 1px 2px rgba(12, 36, 34, 0.035),
-    0 10px 26px -16px rgba(12, 36, 34, 0.11);
+  border: 1px solid #cfc8b8;
+  border-radius: 2px;
 }
 
 .editorial-hero {
-  background: linear-gradient(155deg, #ffffff 0%, #fcfaf6 68%, #f5f8f6 100%);
-  border: 1px solid #dfd6c7;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    0 16px 38px -22px rgba(12, 36, 34, 0.14);
+  background: #ffffff;
+  border: 1px solid #111816;
+  border-radius: 2px;
 }
 
 .input-editorial {
-  background-color: #f8f5ee;
-  border: 1px solid #d7cebf;
-  color: #112220;
-  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+  background-color: #f4f0e8;
+  border: 1px solid #bfb7a6;
+  border-radius: 2px;
+  color: #111816;
+  transition: border-color 100ms linear, background-color 100ms linear;
 }
 
 .input-editorial:hover {
-  border-color: #bfb4a2;
+  border-color: #111816;
 }
 
 .input-editorial:focus {
   background-color: #ffffff;
-  border-color: #d9482b;
-  box-shadow: 0 0 0 3px rgba(217, 72, 43, 0.1);
+  border-color: #c83214;
 }
 
 .cta-vermilion {
-  background: linear-gradient(135deg, #df4e31 0%, #c0391e 100%);
+  background-color: #c83214;
   color: #ffffff;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.24),
-    0 8px 20px -8px rgba(192, 57, 30, 0.52);
-  transition: transform 150ms ease, box-shadow 150ms ease, filter 150ms ease;
+  border: 1px solid #9c230c;
+  border-radius: 2px;
+  transition: background-color 100ms linear;
 }
 
 .cta-vermilion:hover:not(:disabled) {
-  transform: translateY(-1px);
-  filter: brightness(1.04);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.3),
-    0 12px 24px -8px rgba(192, 57, 30, 0.62);
-}
-
-.cta-vermilion:active:not(:disabled) {
-  transform: translateY(0);
+  background-color: #9c230c;
 }
 
 .react-flow__node {
@@ -246,20 +138,20 @@ mark.competitor-mark,
 }
 
 .react-flow__controls {
-  box-shadow: 0 4px 12px rgba(12, 36, 34, 0.08) !important;
-  border-radius: 10px !important;
+  box-shadow: none !important;
+  border-radius: 2px !important;
   overflow: hidden;
-  border: 1px solid #dfd6c7 !important;
+  border: 1px solid #cfc8b8 !important;
 }
 
 .react-flow__controls button {
   background: #ffffff !important;
-  border-color: #e8e0d2 !important;
-  color: #112220 !important;
+  border-color: #cfc8b8 !important;
+  color: #111816 !important;
 }
 
 .react-flow__controls button:hover {
-  background: #f5f0e6 !important;
+  background: #eae4d7 !important;
 }
 
 ::-webkit-scrollbar {
@@ -268,14 +160,14 @@ mark.competitor-mark,
 }
 
 ::-webkit-scrollbar-track {
-  background: #f2ede3;
+  background: #eae4d7;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #c7bdb0;
-  border-radius: 999px;
+  background: #a8a091;
+  border-radius: 0;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #a59b8c;
+  background: #111816;
 }

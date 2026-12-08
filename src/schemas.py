@@ -103,6 +103,16 @@ class ExtractedQuote(BaseModel):
     verbatim_quote: str
     competitor_mentioned: Optional[str] = None
 
+    @field_validator("episode_or_post_title", "source_url", "verbatim_quote", mode="before")
+    @classmethod
+    def coerce_nested_dict_to_str(cls, v: object) -> str:
+        if isinstance(v, dict):
+            for key in ("title", "text", "quote", "url", "value", "name"):
+                if v.get(key):
+                    return str(v[key]).strip()
+            return " ".join(str(x) for x in v.values() if x).strip()
+        return "" if v is None else str(v)
+
 
 class TopicGapAnalysis(BaseModel):
     audience_summary: str = Field(..., min_length=5, max_length=500)

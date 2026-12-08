@@ -1,0 +1,13 @@
+preset,mode,provider_model,channels_evaluated,channels_exist,channel_exists_pct,active_le_45d,active_le_45d_pct,total_claims,verifiable_claims,verifiable_source_pct,fabricated_quotes,firewall_violations,stripped_quotes_by_verifier,duration_secs,status,error_detail
+Cal.com — Open-Source Scheduling (vs Calendly / SavvyCal),single_prompt_baseline,ollama:gemma4:e2b,3,0,0.0,0,0.0,6,0,0.0,6,0,0,6.92,ok,
+Cal.com — Open-Source Scheduling (vs Calendly / SavvyCal),ablation_verifier_off,ollama:ollama:gemma4:e2b,3,3,100.0,3,100.0,8,8,100.0,0,0,0,60.29,ok,
+Cal.com — Open-Source Scheduling (vs Calendly / SavvyCal),ablation_critic_off,ollama:ollama:gemma4:e2b,3,3,100.0,3,100.0,8,8,100.0,0,0,0,41.18,ok,
+Cal.com — Open-Source Scheduling (vs Calendly / SavvyCal),full_pipeline,ollama:ollama:gemma4:e2b,3,3,100.0,3,100.0,8,8,100.0,0,0,0,93.32,ok,
+PostHog — Product Analytics & Session Replay (vs Mixpanel / Amplitude),single_prompt_baseline,ollama:gemma4:e2b,3,0,0.0,0,0.0,6,0,0.0,6,0,0,7.62,ok,
+PostHog — Product Analytics & Session Replay (vs Mixpanel / Amplitude),ablation_verifier_off,ollama:ollama:gemma4:e2b,3,3,100.0,3,100.0,8,8,100.0,0,0,0,58.41,ok,
+PostHog — Product Analytics & Session Replay (vs Mixpanel / Amplitude),ablation_critic_off,ollama:ollama:gemma4:e2b,3,3,100.0,3,100.0,8,8,100.0,0,0,0,39.49,ok,
+PostHog — Product Analytics & Session Replay (vs Mixpanel / Amplitude),full_pipeline,ollama:ollama:gemma4:e2b,3,3,100.0,3,100.0,8,8,100.0,0,0,0,94.61,ok,
+Dub.co — Modern Link Attribution (vs Bitly / Short.io),single_prompt_baseline,ollama:gemma4:e2b,3,1,33.3,0,0.0,6,0,0.0,6,0,0,15.35,ok,
+Dub.co — Modern Link Attribution (vs Bitly / Short.io),ablation_verifier_off,ollama:ollama:gemma4:e2b,3,3,100.0,3,100.0,9,9,100.0,0,0,0,69.18,ok,
+Dub.co — Modern Link Attribution (vs Bitly / Short.io),ablation_critic_off,ollama:ollama:gemma4:e2b,3,3,100.0,3,100.0,9,9,100.0,0,0,0,48.46,ok,
+Dub.co — Modern Link Attribution (vs Bitly / Short.io),full_pipeline,ollama:ollama:gemma4:e2b,3,3,100.0,3,100.0,9,9,100.0,0,0,0,107.71,ok,

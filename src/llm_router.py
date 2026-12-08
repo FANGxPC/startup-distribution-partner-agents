@@ -254,7 +254,7 @@ class FreeLLMRouter:
                 "format": "json",
                 "think": False,
                 "stream": False,
-                "options": {"temperature": 0.2, "num_ctx": 4096, "num_predict": 550},
+                "options": {"temperature": 0.2, "num_ctx": 4096, "num_predict": 1400},
             }
             resp = httpx.post(
                 f"{self.ollama_url.rstrip('/')}/api/chat",

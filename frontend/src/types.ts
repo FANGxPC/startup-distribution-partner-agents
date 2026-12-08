@@ -4,12 +4,14 @@ export type WorkspaceId = "discovery" | "checkpoint" | "kits" | "breakeven" | "a
 
 export type GraphFilter = "viable" | "all" | "green" | "amber" | "red";
 
-export type DrawerKind = "settings" | "guardrails" | "trace";
+export type DrawerKind = "settings" | "guardrails" | "trace" | "demo";
+export type DemoTab = "presets" | "trace" | "eval" | "keys";
 
 export interface DrawerState {
   title: string;
   kind: DrawerKind;
   nodeId?: string;
+  demoTab?: DemoTab;
 }
 
 export type ReachOverrides = Record<string, number | null>;
@@ -57,6 +59,7 @@ export interface ClaimRecord {
   fetched_at: string;
   fetch_source: string;
   verified: boolean;
+  http_status?: number;
   competitor_mentioned?: string | null;
   verification_note: string;
 }

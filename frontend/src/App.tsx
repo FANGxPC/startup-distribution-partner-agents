@@ -1,14 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, ArrowRight, X } from "lucide-react";
-import { CommandHero } from "./components/CommandHero";
+import { AlertTriangle, X } from "lucide-react";
 import { InspectorDrawer } from "./components/InspectorDrawer";
-import { KpiStrip } from "./components/KpiStrip";
-import { LangGraphFlow } from "./components/LangGraphFlow";
 import { SidebarNav } from "./components/SidebarNav";
+import { TopBar } from "./components/TopBar";
 import {
   DEFAULT_CREDS,
   DEFAULT_PARAMETERS,
   type CritiqueHistoryItem,
+  type DemoTab,
   type DrawerState,
   type GraphFilter,
   type HumanDecision,
@@ -65,7 +64,6 @@ export default function App() {
   const [stage, setStage] = useState<string>("idle");
   const [status, setStatus] = useState<string>("idle");
   const [logs, setLogs] = useState<Array<{ stage: string; message: string }>>([]);
-  const [missionMsg, setMissionMsg] = useState<string>("");
   const [runError, setRunError] = useState<string>("");
   const [extracting, setExtracting] = useState<boolean>(false);
   const [runData, setRunData] = useState<RunDataPayload | null>(null);
@@ -76,6 +74,7 @@ export default function App() {
   } | null>(null);
 
   const [workspace, setWorkspace] = useState<WorkspaceId>("discovery");
+  const [railExpanded, setRailExpanded] = useState<boolean>(false);
   const [graphFilter, setGraphFilter] = useState<GraphFilter>("viable");
   const [selectedCand, setSelectedCand] = useState<PartnerCandidate | null>(null);
   const [reachOverrides, setReachOverrides] = useState<ReachOverrides>({});
@@ -137,10 +136,13 @@ export default function App() {
               setThreadId(data.thread_id);
               if (data.state.startup_profile) {
                 const matchedKey =
-                  names.find((k) => boot.presets[k]?.name === data.state.startup_profile?.name) || names[0] || "loaded";
+                  names.find((k) => boot.presets[k]?.name === data.state.startup_profile?.name) ||
+                  names[0] ||
+                  "loaded";
                 applyPreset(matchedKey, data.state.startup_profile);
               }
-              const loadedStatus = data.state.status || (data.run_meta as { status?: string })?.status || "awaiting_human";
+              const loadedStatus =
+                data.state.status || (data.run_meta as { status?: string })?.status || "awaiting_human";
               setStatus(loadedStatus);
               setStage(
                 loadedStatus === "completed"
@@ -152,9 +154,6 @@ export default function App() {
               const firstViable = data.state.candidates.find((c) => !c.status.startsWith("killed"));
               setSelectedCand(firstViable || data.state.candidates[0] || null);
               if (data.override_logs) setOverrideLogs(data.override_logs);
-              setMissionMsg(
-                `Pre-loaded snapshot (${data.run_id}): inspect evidence and Decision Gate, or run a fresh live audit.`
-              );
             })
             .catch(() => undefined);
         }
@@ -175,9 +174,7 @@ export default function App() {
     if (!proposals && committedDecisions.length === 0) return;
 
     const cMap = Object.fromEntries(cands.map((c) => [c.id, c]));
-    const committedByPartner = Object.fromEntries(
-      committedDecisions.map((d) => [d.partner_id, d])
-    );
+    const committedByPartner = Object.fromEntries(committedDecisions.map((d) => [d.partner_id, d]));
     const next: Record<string, HumanDecision> = {};
     const nextReviewed: Record<string, boolean> = {};
 
@@ -249,29 +246,6 @@ export default function App() {
     [activeCandidates]
   );
 
-  const cachedCandidatesCount = useMemo(
-    () => activeCandidates.filter((c) => c.fetch_status === "cached_live").length,
-    [activeCandidates]
-  );
-
-  const failedCandidatesCount = useMemo(
-    () => activeCandidates.filter((c) => c.status === "killed_unreachable").length,
-    [activeCandidates]
-  );
-
-  const verifiedClaimsTotal = useMemo(
-    () =>
-      activeCandidates.reduce(
-        (acc, c) =>
-          acc +
-          (c.claims
-            ? c.claims.filter((x) => x.verified).length
-            : c.evidence_items.filter((e) => e.http_status >= 200 && e.http_status < 400).length),
-        0
-      ),
-    [activeCandidates]
-  );
-
   const activeDebates: CritiqueHistoryItem[] = useMemo(
     () => runData?.state?.debate_history || livePartial?.debates || [],
     [runData, livePartial]
@@ -288,19 +262,13 @@ export default function App() {
     [draftDecisions]
   );
 
-  const budgetMins = Math.round((runData?.state?.startup_profile?.weekly_hours || profile.weekly_hours || 2.5) * 60);
+  const budgetMins = Math.round(
+    (runData?.state?.startup_profile?.weekly_hours || profile.weekly_hours || 2.5) * 60
+  );
 
   const computedMaxSafeCpa =
     runData?.state?.margin_limits?.max_safe_cpa_eur ??
     Number(((profile.ltv_eur || 0) * ((profile.gross_margin_pct || 0) / 100) * runParams.risk_buffer).toFixed(2));
-  const computedMaxSafeRev =
-    runData?.state?.margin_limits?.max_safe_rev_share_pct ??
-    Number(
-      Math.min(
-        runParams.max_rev_share_cap_pct,
-        (profile.gross_margin_pct || 0) * runParams.margin_rev_share_fraction
-      ).toFixed(1)
-    );
 
   const approvedPairs = useMemo(() => {
     const decs = runData?.state?.human_decisions || [];
@@ -329,7 +297,6 @@ export default function App() {
     if (!profile.url.trim()) return;
     setRunError("");
     setExtracting(true);
-    setMissionMsg(`Fetching live webpage ${profile.url}...`);
     try {
       const resp = await fetch("/api/extract-profile", {
         method: "POST",
@@ -339,10 +306,8 @@ export default function App() {
       const body = await resp.json();
       if (!resp.ok) throw new Error(body.detail || "Extraction failed");
       applyPreset("custom", body.profile);
-      setMissionMsg(body.source_status);
     } catch (e) {
       setRunError(`URL extraction error: ${(e as Error).message}`);
-      setMissionMsg("");
     } finally {
       setExtracting(false);
     }
@@ -360,13 +325,7 @@ export default function App() {
     setCheckpointError("");
     setReachOverrides({});
     setSelectedNegCandId(null);
-    setLogs([
-      {
-        stage: "init",
-        message: "Starting live verification scan across iTunes podcasts, RSS feeds, newsletters & HN blogs...",
-      },
-    ]);
-    setMissionMsg("Scanning live public feeds and verifying channel reachability...");
+    setLogs([{ stage: "init", message: "Starting live feed verification scan..." }]);
     setWorkspace("discovery");
 
     try {
@@ -404,30 +363,24 @@ export default function App() {
           );
           setSelectedCand(firstViable || payload.data?.state?.candidates?.[0] || null);
           setWorkspace(prog.status === "completed" ? "kits" : "checkpoint");
-          setMissionMsg("Halted at Human Checkpoint: review decision briefs and sign off before export.");
           fetch("/api/bootstrap")
             .then((r) => r.json())
             .then((b) => setPastRuns(b.past_runs || []));
         } else if (prog.status === "failed") {
           es.close();
           setRunError(prog.error || "Pipeline failed");
-          setMissionMsg("");
         }
       };
-      es.onerror = () => {
-        es.close();
-      };
+      es.onerror = () => es.close();
     } catch (e) {
       setStatus("failed");
       setRunError((e as Error).message);
-      setMissionMsg("");
     }
   };
 
   const handleStopStream = () => {
     sseRef.current?.close();
     setStatus("idle");
-    setMissionMsg("Live stream paused.");
   };
 
   const handleLoadThread = async () => {
@@ -456,9 +409,9 @@ export default function App() {
     setStatus(loadedStatus);
     setSelectedCand(data.state?.candidates?.[0] || null);
     if (data.override_logs) setOverrideLogs(data.override_logs);
+    setDrawer(null);
     if (!data.state?.proposals || Object.keys(data.state.proposals).length === 0) {
       setWorkspace("discovery");
-      setMissionMsg(`Loaded run ${data.run_id} (${loadedStatus}).`);
     } else {
       setWorkspace(loadedStatus === "completed" ? "kits" : "checkpoint");
     }
@@ -469,28 +422,22 @@ export default function App() {
     const proposalIds = Object.keys(runData?.state?.proposals || {});
     const unreviewedCount = proposalIds.filter((cid) => !reviewedMap[cid]).length;
     if (unreviewedCount > 0) {
-      setCheckpointError(
-        `${unreviewedCount} proposal(s) still pending review. Confirm sign-off on every partner before committing.`
-      );
+      setCheckpointError(`${unreviewedCount} proposal(s) still require review before committing.`);
       return;
     }
     for (const dec of Object.values(draftDecisions)) {
       if (dec.rationale.trim().length < 3) {
-        setCheckpointError(
-          `Validation failed for ${dec.partner_id}: Rationale must be at least 3 characters.`
-        );
+        setCheckpointError(`Rationale must be at least 3 characters (${dec.partner_id}).`);
         return;
       }
       const mins = Number(dec.allocated_minutes);
       if (!Number.isFinite(mins) || mins < 5 || mins > 180) {
-        setCheckpointError(
-          `Validation failed for ${dec.partner_id}: Focus minutes must be between 5 and 180.`
-        );
+        setCheckpointError(`Focus minutes must be between 5 and 180 (${dec.partner_id}).`);
         return;
       }
     }
     if (totalAllocatedMins > budgetMins) {
-      setCheckpointError(`Weekly focus cap exceeded: ${totalAllocatedMins} mins > ${budgetMins} min budget.`);
+      setCheckpointError(`Weekly focus cap exceeded (${totalAllocatedMins}m > ${budgetMins}m).`);
       return;
     }
     setResuming(true);
@@ -507,7 +454,6 @@ export default function App() {
       setStatus("completed");
       setWorkspace("kits");
       if (body.override_logs) setOverrideLogs(body.override_logs);
-      setMissionMsg("Human decisions committed to SQLite. Outreach Kits & CSV export ready.");
       fetch("/api/bootstrap")
         .then((r) => r.json())
         .then((b) => {
@@ -557,6 +503,14 @@ export default function App() {
     setTimeout(() => setCopiedId(""), 1400);
   };
 
+  const openDemoDrawer = (tab: DemoTab = "presets") => {
+    setDrawer({ title: "Demo, Pipeline Trace & Evaluation", kind: "demo", demoTab: tab });
+  };
+
+  const openGuardrailsDrawer = () => {
+    setDrawer({ title: "Target & Guardrails", kind: "guardrails" });
+  };
+
   const competitorsList =
     (runData?.state?.startup_profile?.competitors as string[]) ||
     competitorsText
@@ -564,163 +518,57 @@ export default function App() {
       .map((s) => s.trim())
       .filter(Boolean);
 
-  const isCompact = workspace !== "discovery";
-  const flaggedCandidatesCount = activeCandidates.filter((c) => c.status === "killed_critic").length;
-  const manualBaselineMins =
-    runData?.run_meta?.manual_baseline_mins ?? runParams.manual_baseline_mins;
-
-  const nextActionCta = (() => {
-    if (workspace === "discovery" && status === "awaiting_human") {
-      return {
-        message: "Audit paused at durable Human Gate: review Decision Briefs and sign off.",
-        label: "Open 02 Decision Gate ->",
-        target: "checkpoint" as WorkspaceId,
-      };
-    }
-    if (workspace === "discovery" && status === "completed") {
-      return {
-        message: "Human verdict committed: partner outreach correspondence and CSV tracker ready.",
-        label: "Open 03 Outreach Kits ->",
-        target: "kits" as WorkspaceId,
-      };
-    }
-    if (workspace === "checkpoint" && status === "completed") {
-      return {
-        message: "Verdicts written to SQLite. Signed correspondence ready for copy or export.",
-        label: "Open 03 Outreach Kits ->",
-        target: "kits" as WorkspaceId,
-      };
-    }
-    return null;
-  })();
-
-  const commandHeroProps = {
-    presets,
-    activePreset,
-    onApplyPreset: applyPreset,
-    profile,
-    setProfile,
-    competitorsText,
-    setCompetitorsText,
-    keywordsText,
-    setKeywordsText,
-    capsText,
-    setCapsText,
-    status,
-    missionMsg,
-    extracting,
-    runParams,
-    setRunParams,
-    paramDocs,
-    onAutoExtract: handleAutoExtract,
-    onLaunchScan: handleLaunchScan,
-    onStopStream: handleStopStream,
-    compact: isCompact,
-    onOpenGuardrails: () => setDrawer({ title: "Guardrails & Truth-Base", kind: "guardrails" }),
-  };
-
-  const kpiStripProps = {
-    activeCandidatesCount: activeCandidates.length,
-    viableCandidatesCount,
-    inactiveCutoffDays: runParams.inactive_cutoff_days,
-    verifiedClaimsTotal,
-    strippedQuotesCount: runData?.state?.stripped_quotes_count ?? 0,
-    computedMaxSafeCpa,
-    computedMaxSafeRev,
-    profile,
-    runParams,
-    agentDurationSecs: runData?.run_meta?.agent_duration_secs,
-    activeUsage,
-    compact: isCompact,
-    manualBaselineMins,
-  };
-
-  const langGraphProps = {
-    stage,
-    status,
-    revisionCount: runData?.state?.revision_count || 0,
-    compact: isCompact,
-    candidatesCount: activeCandidates.length,
-    flaggedCount: flaggedCandidatesCount,
-    onInspectNode: (nodeId: string, label: string) =>
-      setDrawer({ title: `Node Inspection: ${label}`, kind: "trace", nodeId }),
-  };
-
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row text-[#111816]">
+    <div className="min-h-screen lg:h-screen flex flex-col lg:flex-row bg-[#FAF9F7] text-[#161816] lg:overflow-hidden">
       <SidebarNav
         workspace={workspace}
         setWorkspace={setWorkspace}
+        expanded={railExpanded}
+        setExpanded={setRailExpanded}
         status={status}
         activeCandidatesCount={activeCandidates.length}
         proposalsCount={proposalsCount}
         approvedCount={approvedPairs.length}
         auditCount={outcomes.length + overrideLogs.length}
-        activeUsage={activeUsage}
         availableProviders={availableProviders}
-        ollamaModels={ollamaModels}
-        pastRuns={pastRuns}
-        selectedRunThread={selectedRunThread}
-        setSelectedRunThread={setSelectedRunThread}
-        onLoadThread={handleLoadThread}
-        onOpenSettings={() => setDrawer({ title: "Provider Keys ($0.00)", kind: "settings" })}
-        zeroKeyActive={availableProviders.length === 0}
+        onOpenDemoEval={openDemoDrawer}
+        onOpenGuardrails={openGuardrailsDrawer}
       />
 
-      <main className="flex-1 min-w-0">
-        <div className="max-w-[1320px] mx-auto px-4 sm:px-7 py-4 space-y-3">
-          {isCompact ? (
-            <div className="sticky top-0 z-20 bg-[#F4F0E8] pt-3 pb-2 -mt-3 border-b border-[#CFC8B8] space-y-2">
-              <CommandHero {...commandHeroProps} />
-              <KpiStrip {...kpiStripProps} />
-              <LangGraphFlow {...langGraphProps} />
-            </div>
-          ) : (
-            <>
-              <CommandHero {...commandHeroProps} />
-              <KpiStrip {...kpiStripProps} />
-              <LangGraphFlow {...langGraphProps} />
-            </>
-          )}
+      <div className="flex-1 flex flex-col min-w-0 lg:h-screen">
+        <TopBar
+          profile={profile}
+          setProfile={setProfile}
+          status={status}
+          extracting={extracting}
+          viableCount={viableCandidatesCount}
+          totalCandidatesCount={activeCandidates.length}
+          maxSafeCpa={computedMaxSafeCpa}
+          onAutoExtract={handleAutoExtract}
+          onLaunchScan={handleLaunchScan}
+          onStopStream={handleStopStream}
+          onOpenGuardrails={openGuardrailsDrawer}
+          onOpenDemoEval={openDemoDrawer}
+          onNavigateWorkspace={setWorkspace}
+        />
 
-          {runError && (
-            <div className="border-l-[3px] border-l-[#9E1B32] border border-[#E2A3AF] bg-[#FCF0F2] px-4 py-2.5 text-xs text-[#9E1B32] flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-[#9E1B32] shrink-0" />
-                <span>
-                  <strong>Pipeline Failure:</strong> {runError}
-                </span>
-              </div>
-              <button type="button" onClick={() => setRunError("")} className="text-[#9E1B32] hover:text-[#111816] cursor-pointer">
-                <X className="w-4 h-4" />
-              </button>
+        {runError && (
+          <div className="bg-[#FFF1F2] border-b border-[#FECDD3] px-4 py-2 text-xs text-[#9F1239] flex items-center justify-between gap-2 shrink-0">
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+              <span>{runError}</span>
             </div>
-          )}
+            <button
+              type="button"
+              onClick={() => setRunError("")}
+              className="text-[#9F1239] hover:text-[#161816] cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
 
-          {(cachedCandidatesCount > 0 || failedCandidatesCount > 0) && (
-            <div className="border-l-[3px] border-l-[#8F5105] border border-[#DEC07D] bg-[#FCF5E6] px-4 py-2 text-xs text-[#7C4706] font-mono">
-              <strong>HTTP Ledger:</strong>{" "}
-              {cachedCandidatesCount > 0 &&
-                `${cachedCandidatesCount} channel(s) served from SQLite HTTP cache with fetch timestamps. `}
-              {failedCandidatesCount > 0 &&
-                `${failedCandidatesCount} channel(s) failed live HTTP check and were dropped.`}
-            </div>
-          )}
-
-          {nextActionCta && (
-            <div className="border-l-[3px] border-l-[#C83214] border border-[#CFC8B8] bg-white px-4 py-2 text-xs text-[#111816] flex items-center justify-between gap-3 flex-wrap">
-              <span className="font-mono font-semibold">{nextActionCta.message}</span>
-              <button
-                type="button"
-                onClick={() => setWorkspace(nextActionCta.target)}
-                className="cta-vermilion inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-bold cursor-pointer shrink-0"
-              >
-                <span>{nextActionCta.label}</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          )}
-
+        <main className="flex-1 min-h-0 flex flex-col">
           {workspace === "discovery" && (
             <DiscoveryWorkspace
               runData={runData}
@@ -734,6 +582,7 @@ export default function App() {
               setSelectedCand={setSelectedCand}
               onSyncReach={(val) => setNegReach(val)}
               logs={logs}
+              status={status}
               reachOverrides={reachOverrides}
               onUpdateReachOverride={(partnerId, reach) =>
                 setReachOverrides((prev) => ({ ...prev, [partnerId]: reach }))
@@ -818,23 +667,17 @@ export default function App() {
           {workspace === "audit" && (
             <AuditWorkspace
               runId={runId}
-              threadId={threadId}
               startupName={profile.name}
               outcomes={outcomes}
               setOutcomes={setOutcomes}
               overrideLogs={overrideLogs}
-              testers={testers}
-              setTesters={setTesters}
-              disclosureMd={disclosureMd}
-              copiedId={copiedId}
-              onCopy={handleCopy}
               activeCandidates={activeCandidates}
               runData={runData}
-              activeUsage={activeUsage}
+              onOpenEvalDrawer={() => openDemoDrawer("eval")}
             />
           )}
-        </div>
-      </main>
+        </main>
+      </div>
 
       {drawer && (
         <InspectorDrawer
@@ -848,6 +691,9 @@ export default function App() {
           activeDebates={activeDebates}
           activeCandidates={activeCandidates}
           status={status}
+          stage={stage}
+          runId={runId}
+          threadId={threadId}
           runData={runData}
           activeUsage={activeUsage}
           profile={profile}
@@ -861,6 +707,19 @@ export default function App() {
           runParams={runParams}
           setRunParams={setRunParams}
           paramDocs={paramDocs}
+          presets={presets}
+          activePreset={activePreset}
+          onApplyPreset={applyPreset}
+          pastRuns={pastRuns}
+          selectedRunThread={selectedRunThread}
+          setSelectedRunThread={setSelectedRunThread}
+          onLoadThread={handleLoadThread}
+          testers={testers}
+          setTesters={setTesters}
+          overrideLogs={overrideLogs}
+          disclosureMd={disclosureMd}
+          copiedId={copiedId}
+          onCopy={handleCopy}
         />
       )}
     </div>

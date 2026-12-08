@@ -1,19 +1,14 @@
 import React, { useMemo, useState } from "react";
 import {
-  ArrowUpDown,
-  BarChart3,
-  Bot,
   ChevronDown,
   ChevronRight,
   ExternalLink,
-  FilterX,
   Gauge,
+  List,
   Mail,
-  Map as MapIcon,
   Mic,
+  Network,
   Radio,
-  ShieldAlert,
-  Table2,
 } from "lucide-react";
 import {
   OverlapNetwork,
@@ -39,20 +34,13 @@ interface DiscoveryWorkspaceProps {
   setSelectedCand: (c: PartnerCandidate | null) => void;
   onSyncReach: (reachStr: string) => void;
   logs: Array<{ stage: string; message: string }>;
+  status?: string;
   reachOverrides?: ReachOverrides;
   onUpdateReachOverride?: (partnerId: string, reach: number | null) => void;
   onStressTestQuote?: (cand: PartnerCandidate) => void;
 }
 
-type DiscoveryViewMode = "map" | "ledger";
-type LedgerSortKey =
-  | "tier"
-  | "name"
-  | "posts_per_month"
-  | "days_inactive"
-  | "overlap"
-  | "reach"
-  | "claims";
+type DiscoveryViewMode = "list" | "map";
 
 function escapeRegExp(str: string): string {
   return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -89,16 +77,10 @@ function renderHighlightedQuote(quote: string, terms: string[]): React.ReactNode
   );
 }
 
-function formatFetchSourceBadge(src?: string): { label: string; isCached: boolean } {
-  const norm = (src || "live_ok").toLowerCase();
-  if (norm === "cached_live") return { label: "CACHED LIVE", isCached: true };
-  if (norm === "live_ok" || norm === "live") return { label: "LIVE", isCached: false };
-  return { label: norm.toUpperCase().replace(/_/g, " "), isCached: false };
-}
-
 function formatTimestamp(ts?: string): string {
-  if (!ts) return "Unavailable";
-  return ts.length > 19 ? ts.slice(0, 19).replace("T", " ") : ts;
+  if (!ts) return "n/a";
+  const norm = ts.replace(/^(\d{4}-\d{2}-\d{2})T/, "$1 ");
+  return norm.length > 19 ? norm.slice(0, 19) : norm;
 }
 
 function getVerifiedClaimsCount(c: PartnerCandidate): number {
@@ -120,28 +102,23 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
   setSelectedCand,
   onSyncReach,
   logs,
+  status = "idle",
   reachOverrides,
   onUpdateReachOverride,
   onStressTestQuote,
 }) => {
-  // Wave-2 TS Guard: use local fallback defaulting to "viable" when onGraphFilterChange is not yet wired
   const [localFilter, setLocalFilter] = useState<GraphFilter>("viable");
   const effectiveFilter: GraphFilter = onGraphFilterChange ? graphFilter : localFilter;
 
-  const [viewMode, setViewMode] = useState<DiscoveryViewMode>("map");
+  const [viewMode, setViewMode] = useState<DiscoveryViewMode>("list");
   const [selectedCompetitor, setSelectedCompetitor] = useState<string | null>(null);
   const [showUnverifiedDrawer, setShowUnverifiedDrawer] = useState<boolean>(false);
-  const [sortKey, setSortKey] = useState<LedgerSortKey>("tier");
-  const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
 
   const handleSelectFilter = (next: GraphFilter) => {
-    if (onGraphFilterChange) {
-      onGraphFilterChange(next);
-    } else {
+    if (onGraphFilterChange) onGraphFilterChange(next);
+    else {
       setLocalFilter(next);
-      if (next !== "viable") {
-        setGraphFilter(next);
-      }
+      if (next !== "viable") setGraphFilter(next);
     }
   };
 
@@ -156,31 +133,10 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
     const green = activeCandidates.filter((c) => classifyTier(c) === "green").length;
     const amber = activeCandidates.filter((c) => classifyTier(c) === "amber").length;
     const red = activeCandidates.filter((c) => classifyTier(c) === "red").length;
-    return {
-      viable: green + amber,
-      all: activeCandidates.length,
-      green,
-      amber,
-      red,
-    };
+    return { viable: green + amber, all: activeCandidates.length, green, amber, red };
   }, [activeCandidates]);
 
-  const eliminatedCandidates = useMemo(
-    () => activeCandidates.filter((c) => classifyTier(c) === "red"),
-    [activeCandidates]
-  );
-
-  const firewallReasonGroups = useMemo(() => {
-    const groups = new Map<string, number>();
-    for (const c of eliminatedCandidates) {
-      const reason = (c.kill_reason || c.status || "Eliminated by gate").trim();
-      const shortReason = reason.length > 72 ? `${reason.slice(0, 69)}...` : reason;
-      groups.set(shortReason, (groups.get(shortReason) || 0) + 1);
-    }
-    return Array.from(groups.entries()).sort((a, b) => b[1] - a[1]);
-  }, [eliminatedCandidates]);
-
-  const filteredCandidates = useMemo(() => {
+  const visibleCandidates = useMemo(() => {
     return activeCandidates.filter((c) => {
       const tier = classifyTier(c);
       const tierOk =
@@ -195,99 +151,37 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
     });
   }, [activeCandidates, effectiveFilter, selectedCompetitor]);
 
-  const sortedLedgerCandidates = useMemo(() => {
-    const tierOrder = { green: 0, amber: 1, red: 2 };
-    const copy = [...filteredCandidates];
-    copy.sort((a, b) => {
-      let cmp = 0;
-      switch (sortKey) {
-        case "tier":
-          cmp = tierOrder[classifyTier(a)] - tierOrder[classifyTier(b)];
-          if (cmp === 0) cmp = (b.competitor_overlap?.length || 0) - (a.competitor_overlap?.length || 0);
-          break;
-        case "name":
-          cmp = a.name.localeCompare(b.name);
-          break;
-        case "posts_per_month":
-          cmp = (a.posts_per_month || 0) - (b.posts_per_month || 0);
-          break;
-        case "days_inactive":
-          cmp = (a.days_inactive ?? 9999) - (b.days_inactive ?? 9999);
-          break;
-        case "overlap":
-          cmp = (a.competitor_overlap?.length || 0) - (b.competitor_overlap?.length || 0);
-          break;
-        case "reach":
-          cmp = (getEffectiveReach(a) ?? -1) - (getEffectiveReach(b) ?? -1);
-          break;
-        case "claims":
-          cmp = getVerifiedClaimsCount(a) - getVerifiedClaimsCount(b);
-          break;
-      }
-      return sortDir === "asc" ? cmp : -cmp;
-    });
-    return copy;
-  }, [filteredCandidates, sortKey, sortDir, reachOverrides]);
-
-  const toggleSort = (key: LedgerSortKey) => {
-    if (sortKey === key) {
-      setSortDir((prev) => (prev === "asc" ? "desc" : "asc"));
-    } else {
-      setSortKey(key);
-      setSortDir(key === "tier" || key === "name" || key === "days_inactive" ? "asc" : "desc");
-    }
-  };
-
-  const nicheKeywordsList = useMemo(() => {
-    const raw = runData?.state?.startup_profile?.niche_keywords;
-    if (!raw) return [];
-    if (Array.isArray(raw)) return raw;
-    return raw
-      .split(",")
-      .map((s) => s.trim())
-      .filter(Boolean);
-  }, [runData?.state?.startup_profile?.niche_keywords]);
-
   const selectedCandEffectiveReach = selectedCand ? getEffectiveReach(selectedCand) : null;
 
-  // Build normalized claims list + HTTP status lookup for selectedCand
+  const nicheKeywordsList = useMemo(() => {
+    const kw = runData?.state?.startup_profile?.niche_keywords;
+    if (Array.isArray(kw)) return kw;
+    if (typeof kw === "string") {
+      return kw
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
+    return [];
+  }, [runData]);
+
   const dossierClaims = useMemo(() => {
     if (!selectedCand) return { verified: [], unverified: [] };
-
-    const statusByUrl = new Map<string, number>();
-    for (const ev of selectedCand.evidence_items || []) {
-      if (ev.source_url && ev.http_status) {
-        statusByUrl.set(ev.source_url, ev.http_status);
-      }
-    }
-
+    const rawClaims = selectedCand.claims || [];
     const baseList =
-      selectedCand.claims && selectedCand.claims.length > 0
-        ? selectedCand.claims.map((cl) => ({
-            quote: cl.quote,
-            source_url: cl.source_url,
-            published_at: cl.published_at,
-            fetched_at: cl.fetched_at,
-            fetch_source: cl.fetch_source || selectedCand.fetch_status || "live_ok",
-            verified: cl.verified,
-            competitor_mentioned: cl.competitor_mentioned,
-            verification_note: cl.verification_note,
-            http_status: statusByUrl.get(cl.source_url) || selectedCand.http_status || 200,
-          }))
+      rawClaims.length > 0
+        ? rawClaims
         : (selectedCand.evidence_items || []).map((ev) => ({
-            quote: ev.verified_quote || ev.raw_excerpt || ev.title,
+            quote: ev.verified_quote || ev.raw_excerpt,
             source_url: ev.source_url,
             published_at: ev.published_at,
             fetched_at: ev.fetched_at,
-            fetch_source: ev.fetch_source || selectedCand.fetch_status || "live_ok",
-            verified: ev.http_status >= 200 && ev.http_status < 400,
+            fetch_source: ev.fetch_source,
+            verified: Boolean(ev.quote_verified) || (ev.http_status >= 200 && ev.http_status < 400),
+            http_status: ev.http_status,
             competitor_mentioned: ev.competitor_mentioned,
-            verification_note: ev.quote_verified
-              ? "Verbatim quote verified in HTTP-fetched feed"
-              : `HTTP ${ev.http_status || "?"}`,
-            http_status: ev.http_status || selectedCand.http_status || 0,
+            verification_note: "HTTP feed excerpt",
           }));
-
     return {
       verified: baseList.filter((c) => c.verified),
       unverified: baseList.filter((c) => !c.verified),
@@ -297,181 +191,101 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
   const matrixEntries = Object.entries(runData?.competitor_matrix || {});
 
   return (
-    <div className="space-y-4">
-      {(matrixEntries.length > 0 || selectedCompetitor) && (
-        <section className="editorial-card rounded-[2px] px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
-          <div className="flex items-center gap-2 text-xs font-bold text-[#111816]">
-            <BarChart3 className="w-4 h-4 text-[#1B4378]" />
-            <span>Verified Competitor Citations Observed Live:</span>
-          </div>
-          <div className="flex items-center gap-2 flex-wrap">
-            {matrixEntries.map(([comp, mat]) => {
-              const isActive =
-                Boolean(selectedCompetitor && selectedCompetitor.toLowerCase() === comp.toLowerCase());
-              return (
-                <button
-                  key={comp}
-                  type="button"
-                  aria-pressed={isActive}
-                  onClick={() => setSelectedCompetitor(isActive ? null : comp)}
-                  className={`px-3 py-1 rounded-[2px] border text-xs cursor-pointer flex items-center gap-1.5 ${
-                    isActive
-                      ? "bg-[#111816] border-[#111816] text-[#F4F0E8] "
-                      : "bg-[#EFF4FA] border-[#B6C9E4] text-[#1B4378] hover:border-[#1B4378]"
-                  }`}
-                >
-                  <strong>{comp}:</strong>
-                  <span className={`font-mono font-semibold ${isActive ? "text-[#FDE047]" : "text-[#1B4378]"}`}>
-                    {mat.podcast || 0} Podcasts · {mat.newsletter || 0} Newsletters
-                  </span>
-                </button>
-              );
-            })}
-            {selectedCompetitor && (
+    <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12">
+      {/* LEFT COLUMN (42%): Clean Filter + Channel List or Graph */}
+      <section className="lg:col-span-5 bg-[#FAF9F7] border-b lg:border-b-0 lg:border-r border-[#E6E4DF] flex flex-col min-h-0 lg:h-full">
+        {/* Filter Bar + List/Graph Switch */}
+        <div className="px-4 py-3 bg-white border-b border-[#E6E4DF] space-y-2.5 shrink-0">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-[14px] font-bold text-[#161816]">Verified Channels</h2>
+            <div className="inline-flex rounded-md border border-[#E6E4DF] bg-[#FAF9F7] p-0.5">
               <button
                 type="button"
-                onClick={() => setSelectedCompetitor(null)}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[2px] bg-[#FDF2EE] border border-[#F5C7BA] text-[#9C230C] text-xs font-bold hover:bg-[#FDE6DF] cursor-pointer"
+                onClick={() => setViewMode("list")}
+                className={`inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium cursor-pointer ${
+                  viewMode === "list" ? "bg-white text-[#161816] border border-[#D5D2CB]" : "text-[#5E625D]"
+                }`}
               >
-                <FilterX className="w-3.5 h-3.5" />
-                Clear filter ({selectedCompetitor})
+                <List className="w-3 h-3" /> List
               </button>
-            )}
-          </div>
-        </section>
-      )}
-
-      <section className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-        {/* Left 7 Cols: Signal-First Overlap Map / Gate Ledger + Execution Stream */}
-        <div className="xl:col-span-7 editorial-card rounded-[2px] p-5 space-y-4">
-          <div className="flex items-start justify-between gap-3 flex-wrap">
-            <div>
-              <h3 className="font-display text-lg font-bold text-[#111816]">
-                {viewMode === "map" ? "Verified Channel Overlap Map" : "Discovery & Firewall Gate Ledger"}
-              </h3>
-              <p className="text-xs text-[#47524E]">
-                {viewMode === "map"
-                  ? "Viable channels shown first. Select any node or competitor hub to inspect dated citations."
-                  : "Sortable evidence and deterministic recency ledger across all crawled feeds."}
-              </p>
-            </div>
-
-            {/* Map | Ledger Toggle */}
-            <div className="inline-flex rounded-[2px] border border-[#CFC8B8] bg-[#F4F0E8] p-0.5 shrink-0">
               <button
                 type="button"
                 onClick={() => setViewMode("map")}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] text-xs font-bold transition-colors cursor-pointer ${
-                  viewMode === "map"
-                    ? "bg-[#111816] text-[#F4F0E8] "
-                    : "text-[#47524E] hover:text-[#111816]"
+                className={`inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium cursor-pointer ${
+                  viewMode === "map" ? "bg-white text-[#161816] border border-[#D5D2CB]" : "text-[#5E625D]"
                 }`}
               >
-                <MapIcon className="w-3.5 h-3.5" /> Map
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode("ledger")}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] text-xs font-bold transition-colors cursor-pointer ${
-                  viewMode === "ledger"
-                    ? "bg-[#111816] text-[#F4F0E8] "
-                    : "text-[#47524E] hover:text-[#111816]"
-                }`}
-              >
-                <Table2 className="w-3.5 h-3.5" /> Ledger
+                <Network className="w-3 h-3" /> Graph
               </button>
             </div>
           </div>
 
-          {/* Ruled Segmented Tier Filter Strip */}
-          <div className="flex items-center justify-between gap-2 flex-wrap">
-            <div className="inline-flex flex-wrap border border-[#CFC8B8] bg-[#F4F0E8] divide-x divide-[#CFC8B8]">
-              {(
-                [
-                  { id: "viable", label: "Viable", count: counts.viable },
-                  { id: "all", label: "All", count: counts.all },
-                  { id: "green", label: "Overlap", count: counts.green },
-                  { id: "amber", label: "Adjacent", count: counts.amber },
-                  { id: "red", label: "Eliminated", count: counts.red },
-                ] as const
-              ).map((pill) => {
-                const active = effectiveFilter === pill.id;
-                const activePalette =
-                  pill.id === "red"
-                    ? "bg-[#9E1B32] text-white"
-                    : pill.id === "green"
-                    ? "bg-[#0E5A3E] text-white"
-                    : pill.id === "amber"
-                    ? "bg-[#8F5105] text-white"
-                    : "bg-[#111816] text-[#F4F0E8]";
+          <div className="flex items-center gap-1 flex-wrap">
+            {(
+              [
+                { id: "viable", label: `Viable ${counts.viable}` },
+                { id: "green", label: `Overlap ${counts.green}` },
+                { id: "amber", label: `Adjacent ${counts.amber}` },
+                { id: "all", label: `All ${counts.all}` },
+                { id: "red", label: `Dropped ${counts.red}` },
+              ] as const
+            ).map((f) => {
+              const active = effectiveFilter === f.id;
+              return (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => handleSelectFilter(f.id)}
+                  className={`px-2 py-1 rounded-md text-[11px] font-medium cursor-pointer tnum ${
+                    active
+                      ? "bg-[#161816] text-white"
+                      : "bg-[#F3F2EE] text-[#5E625D] hover:text-[#161816]"
+                  }`}
+                >
+                  {f.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Competitor quick-filter pills when overlap hits exist */}
+          {matrixEntries.some(([, m]) => (m.podcast || 0) + (m.newsletter || 0) > 0) && (
+            <div className="flex items-center gap-1.5 flex-wrap pt-0.5 text-[11px]">
+              <span className="text-[#8A8E88]">Competitor mentions:</span>
+              {matrixEntries.map(([comp, mat]) => {
+                const count = (mat.podcast || 0) + (mat.newsletter || 0);
+                if (count === 0) return null;
+                const active = selectedCompetitor?.toLowerCase() === comp.toLowerCase();
                 return (
                   <button
-                    key={pill.id}
+                    key={comp}
                     type="button"
-                    onClick={() => handleSelectFilter(pill.id)}
-                    className={`px-2.5 py-1 font-mono text-[11px] font-bold cursor-pointer tnum ${
+                    onClick={() => setSelectedCompetitor(active ? null : comp)}
+                    className={`px-2 py-0.5 rounded border text-[11px] font-medium cursor-pointer ${
                       active
-                        ? activePalette
-                        : "bg-[#F4F0E8] text-[#47524E] hover:bg-[#EAE4D7] hover:text-[#111816]"
+                        ? "bg-[#14453D] border-[#14453D] text-white"
+                        : "bg-[#FAF9F7] border-[#E6E4DF] text-[#161816] hover:border-[#14453D]"
                     }`}
                   >
-                    {pill.label}
-                    {activeCandidates.length > 0 ? ` (${pill.count})` : ""}
+                    {comp} ({count})
                   </button>
                 );
               })}
-            </div>
-
-            {selectedCompetitor && (
-              <span className="text-[11px] font-semibold text-[#1B4378] bg-[#EFF4FA] border border-[#B6C9E4] px-2.5 py-1 rounded-[2px] flex items-center gap-1.5">
-                Competitor: <strong>{selectedCompetitor}</strong>
+              {selectedCompetitor && (
                 <button
                   type="button"
                   onClick={() => setSelectedCompetitor(null)}
-                  className="text-[#9C230C] hover:underline font-bold cursor-pointer"
+                  className="text-[11px] text-[#B91C3C] hover:underline cursor-pointer"
                 >
-                  Clear filter
+                  Reset
                 </button>
-              </span>
-            )}
-          </div>
-
-          {/* Deterministic Firewall Summary Strip */}
-          {counts.red > 0 && (
-            <div className="rounded-[2px] border border-[#E2A3AF] bg-[#FCF0F2] px-3.5 py-2.5 text-xs text-[#9E1B32] flex items-center justify-between gap-3 flex-wrap">
-              <div className="flex items-start gap-2 min-w-0">
-                <ShieldAlert className="w-4 h-4 text-[#9E1B32] shrink-0 mt-0.5" />
-                <div className="min-w-0">
-                  <span className="font-bold">
-                    Deterministic Firewall eliminated {counts.red} channel{counts.red === 1 ? "" : "s"}
-                  </span>
-                  {effectiveFilter === "viable" && (
-                    <span className="text-[#9E1B32]/85"> (hidden from Viable view to reduce noise)</span>
-                  )}
-                  {firewallReasonGroups.length > 0 && (
-                    <div className="mt-1 flex items-center gap-1.5 flex-wrap text-[11px]">
-                      {firewallReasonGroups.slice(0, 3).map(([reason, n]) => (
-                        <span
-                          key={reason}
-                          className="px-2 py-0.5 rounded bg-white/85 border border-[#E2A3AF] font-medium"
-                        >
-                          {n}× {reason}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => handleSelectFilter(effectiveFilter === "red" ? "viable" : "red")}
-                className="px-2.5 py-1 rounded-[2px] bg-white border border-[#E2A3AF] text-[#9E1B32] font-bold text-[11px] hover:bg-[#FCE6EA] shrink-0 cursor-pointer"
-              >
-                {effectiveFilter === "red" ? "Back to Viable" : `Inspect Eliminated (${counts.red})`}
-              </button>
+              )}
             </div>
           )}
+        </div>
 
+        {/* Scrollable Channel List OR Topology Map */}
+        <div className="flex-1 min-h-0 overflow-y-auto p-3 space-y-2">
           {viewMode === "map" ? (
             <OverlapNetwork
               startupName={startupName}
@@ -483,578 +297,329 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
               selectedCompetitor={selectedCompetitor}
               onSelectCompetitor={setSelectedCompetitor}
             />
+          ) : visibleCandidates.length === 0 ? (
+            <div className="p-8 rounded-md border border-dashed border-[#D5D2CB] bg-white text-center text-xs text-[#5E625D]">
+              {activeCandidates.length === 0
+                ? "Enter a startup URL above and click Run Audit to verify live feeds."
+                : "No channels match the selected filter."}
+            </div>
           ) : (
-            <div className="rounded-[2px] border border-[#CFC8B8] bg-white overflow-hidden">
-              {sortedLedgerCandidates.length === 0 ? (
-                <div className="p-8 text-center text-xs text-[#47524E] bg-[#F4F0E8]">
-                  No candidates match the current filter criteria.
-                </div>
-              ) : (
-                <div className="overflow-x-auto max-h-[440px] overflow-y-auto">
-                  <table className="w-full text-left border-collapse text-xs">
-                    <thead className="sticky top-0 z-10 bg-[#EAE4D7] border-b border-[#CFC8B8] text-[10.5px] uppercase tracking-wider text-[#47524E]">
-                      <tr>
-                        {(
-                          [
-                            { key: "name", label: "Partner" },
-                            { key: "tier", label: "Tier/Status" },
-                            { key: "posts_per_month", label: "Posts/mo" },
-                            { key: "days_inactive", label: "Days Inactive" },
-                            { key: "overlap", label: "Competitor Overlap" },
-                            { key: "reach", label: "Reach" },
-                            { key: "claims", label: "Verified Claims" },
-                          ] as const
-                        ).map((col) => (
-                          <th key={col.key} className="px-3 py-2.5 font-bold whitespace-nowrap">
-                            <button
-                              type="button"
-                              onClick={() => toggleSort(col.key)}
-                              className="inline-flex items-center gap-1 hover:text-[#111816] cursor-pointer"
-                            >
-                              {col.label}
-                              <ArrowUpDown
-                                className={`w-3 h-3 ${
-                                  sortKey === col.key ? "text-[#C83214]" : "opacity-45"
-                                }`}
-                              />
-                            </button>
-                          </th>
-                        ))}
-                        <th className="px-3 py-2.5 font-bold text-right whitespace-nowrap">Action</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#CFC8B8]">
-                      {sortedLedgerCandidates.map((cand) => {
-                        const tier = classifyTier(cand);
-                        const isSelected = selectedCand?.id === cand.id;
-                        const effReach = getEffectiveReach(cand);
-                        const verifiedN = getVerifiedClaimsCount(cand);
-                        const strippedN = cand.stripped_claims_count ?? 0;
-                        const tierBadge =
-                          tier === "green"
-                            ? "bg-[#EEF6F2] border-[#9BCBB7] text-[#0E5A3E]"
-                            : tier === "amber"
-                            ? "bg-[#FCF5E6] border-[#DEC07D] text-[#7C4706]"
-                            : "bg-[#FCF0F2] border-[#E2A3AF] text-[#9E1B32]";
-                        return (
-                          <tr
-                            key={cand.id}
-                            onClick={() => setSelectedCand(cand)}
-                            className={`cursor-pointer transition-colors ${
-                              isSelected ? "bg-[#FDF2EE]/75" : "hover:bg-[#F4F0E8]"
-                            }`}
-                          >
-                            <td className="px-3 py-2.5 max-w-[190px]">
-                              <div className="flex items-center gap-1.5 font-bold text-[#111816] truncate">
-                                {cand.channel_type === "podcast" ? (
-                                  <Mic className="w-3.5 h-3.5 text-[#C83214] shrink-0" />
-                                ) : (
-                                  <Mail className="w-3.5 h-3.5 text-[#1B4378] shrink-0" />
-                                )}
-                                <span className="truncate">{cand.name}</span>
-                              </div>
-                              <div className="text-[10px] font-mono text-[#6B7571]">
-                                HTTP {cand.http_status || "?"} · {formatFetchSourceBadge(cand.fetch_status).label}
-                              </div>
-                            </td>
-                            <td className="px-3 py-2.5">
-                              <span
-                                className={`inline-block px-2 py-0.5 rounded border text-[10px] font-bold ${tierBadge}`}
-                              >
-                                {cand.status}
-                              </span>
-                              {tier === "red" && cand.kill_reason && (
-                                <div className="text-[10px] text-[#9E1B32] mt-0.5 max-w-[150px] truncate" title={cand.kill_reason}>
-                                  {cand.kill_reason}
-                                </div>
-                              )}
-                            </td>
-                            <td className="px-3 py-2.5 font-mono tnum text-[#111816]">
-                              {cand.posts_per_month ?? 0}
-                            </td>
-                            <td className="px-3 py-2.5 font-mono tnum text-[#111816]">
-                              {cand.days_inactive !== null && cand.days_inactive !== undefined
-                                ? `${cand.days_inactive}d`
-                                : "--"}
-                            </td>
-                            <td className="px-3 py-2.5">
-                              {cand.competitor_overlap && cand.competitor_overlap.length > 0 ? (
-                                <div className="flex flex-wrap gap-1">
-                                  {cand.competitor_overlap.map((ov) => (
-                                    <span
-                                      key={ov}
-                                      className="px-1.5 py-0.5 rounded bg-[#EEF6F2] border border-[#9BCBB7] text-[#0E5A3E] text-[10px] font-bold"
-                                    >
-                                      {ov}
-                                    </span>
-                                  ))}
-                                </div>
-                              ) : (
-                                <span className="text-[11px] text-[#6B7571]">Adjacent</span>
-                              )}
-                            </td>
-                            <td className="px-3 py-2.5 font-mono tnum">
-                              {effReach && effReach > 0 ? (
-                                <span className="font-semibold text-[#111816]">
-                                  {effReach.toLocaleString()}
-                                </span>
-                              ) : (
-                                <span className="text-[#7C4706] bg-[#FCF5E6] border border-[#DEC07D] px-1.5 py-0.5 rounded text-[10px]">
-                                  unknown
-                                </span>
-                              )}
-                            </td>
-                            <td className="px-3 py-2.5 font-mono tnum">
-                              <span className="font-bold text-[#0E5A3E]">{verifiedN}</span>
-                              {strippedN > 0 && (
-                                <span className="ml-1 text-[10px] text-[#9E1B32]">(-{strippedN})</span>
-                              )}
-                            </td>
-                            <td className="px-3 py-2.5 text-right whitespace-nowrap">
-                              <div className="inline-flex items-center gap-1">
-                                <button
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setSelectedCand(cand);
-                                  }}
-                                  className="px-2 py-1 rounded border border-[#CFC8B8] bg-[#F4F0E8] hover:bg-white text-[10.5px] font-bold text-[#111816] cursor-pointer"
-                                >
-                                  Audit
-                                </button>
-                                {onStressTestQuote && (
-                                  <button
-                                    type="button"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      onStressTestQuote({ ...cand, estimated_reach: effReach });
-                                    }}
-                                    className="px-2 py-1 rounded bg-[#111816] text-[#F4F0E8] hover:bg-[#1C2623] text-[10.5px] font-bold cursor-pointer"
-                                  >
-                                    Stress-Test
-                                  </button>
-                                )}
-                              </div>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              )}
+            <div className="space-y-1.5">
+              {visibleCandidates.map((cand) => {
+                const tier = classifyTier(cand);
+                const isSelected = selectedCand?.id === cand.id;
+                const verifiedN = getVerifiedClaimsCount(cand);
+                const effReach = getEffectiveReach(cand);
+                const dotColor =
+                  tier === "green"
+                    ? "bg-[#0D7A52]"
+                    : tier === "amber"
+                    ? "bg-[#D97706]"
+                    : "bg-[#B91C3C]";
+
+                return (
+                  <button
+                    key={cand.id}
+                    type="button"
+                    onClick={() => setSelectedCand(cand)}
+                    className={`w-full text-left p-3 rounded-lg border transition-colors cursor-pointer ${
+                      isSelected
+                        ? "bg-white border-[#14453D] ring-1 ring-[#14453D]"
+                        : "bg-white border-[#E6E4DF] hover:border-[#D5D2CB]"
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className={`w-2 h-2 rounded-full shrink-0 ${dotColor}`} />
+                        <span className="text-[13px] font-semibold text-[#161816] truncate">
+                          {cand.name}
+                        </span>
+                      </div>
+                      <span className="font-mono text-[10.5px] text-[#5E625D] shrink-0 tnum">
+                        {verifiedN} claims
+                      </span>
+                    </div>
+
+                    <div className="mt-1.5 pl-4 flex items-center justify-between gap-2 text-[11px] text-[#5E625D] font-mono tnum">
+                      <span className="truncate">
+                        {cand.channel_type} · {cand.days_inactive !== null && cand.days_inactive !== undefined ? `${cand.days_inactive}d` : "n/a"} · {cand.posts_per_month}/mo
+                      </span>
+                      {cand.competitor_overlap && cand.competitor_overlap.length > 0 ? (
+                        <span className="text-[#065F46] font-semibold shrink-0">
+                          {cand.competitor_overlap.join(", ")}
+                        </span>
+                      ) : effReach ? (
+                        <span>{effReach.toLocaleString()}</span>
+                      ) : tier === "red" ? (
+                        <span className="text-[#9F1239] truncate max-w-[130px]">
+                          {cand.status}
+                        </span>
+                      ) : (
+                        <span className="text-[#8A8E88]">adjacent</span>
+                      )}
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           )}
 
-          {/* Un-capped Live Scan Execution Stream */}
-          {logs.length > 0 && (
-            <div className="pt-3 border-t border-[#CFC8B8] space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-[10.5px] uppercase tracking-[0.12em] font-bold text-[#47524E]">
-                  Live Execution Stream
-                </span>
-                <span className="text-[10.5px] font-mono text-[#6B7571] tnum">
-                  {logs.length} event{logs.length === 1 ? "" : "s"}
-                </span>
-              </div>
-              <div className="max-h-56 overflow-y-auto space-y-1.5 pr-1">
-                {logs.map((l, idx) => (
-                  <div
-                    key={idx}
-                    className="flex items-start gap-2 p-2.5 rounded-[2px] bg-[#F4F0E8] border border-[#CFC8B8] text-xs"
-                  >
-                    <Bot className="w-3.5 h-3.5 text-[#C83214] shrink-0 mt-0.5" />
-                    <span className="font-mono text-[10.5px] uppercase font-bold text-[#9C230C] shrink-0">
-                      {l.stage}:
-                    </span>
-                    <span className="text-[#111816]">{l.message}</span>
+          {/* Live Execution Stream shown unobtrusively ONLY during active crawl */}
+          {status === "running" && logs.length > 0 && (
+            <div className="mt-3 p-3 rounded-lg bg-white border border-[#E6E4DF] space-y-1.5">
+              <div className="text-[11px] font-semibold text-[#14453D]">Live Crawl Progress</div>
+              <div className="max-h-36 overflow-y-auto space-y-1 text-[11px] font-mono text-[#5E625D]">
+                {logs.slice(-6).map((l, i) => (
+                  <div key={i} className="truncate">
+                    [{l.stage}] {l.message}
                   </div>
                 ))}
               </div>
             </div>
           )}
         </div>
+      </section>
 
-        {/* Right 5 Cols: Forensic Partner Evidence Dossier */}
-        <div className="xl:col-span-5 editorial-card rounded-[2px] p-5 min-h-[540px] flex flex-col">
-          {!selectedCand ? (
-            <div className="flex-1 flex flex-col items-start justify-center p-6 border border-dashed border-[#BFB7A6] bg-[#F4F0E8]">
-              <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#C83214] font-bold mb-1">
-                Inspector Ready
-              </div>
-              <h3 className="font-display text-lg font-bold text-[#111816]">Partner Evidence Dossier</h3>
-              <p className="text-xs text-[#47524E] max-w-sm mt-1.5 leading-relaxed">
-                Select any channel node or ledger row to audit verbatim quotes, HTTP response codes, publish dates, and topic gaps.
-              </p>
-              <div className="mt-4 w-full bg-white border border-[#CFC8B8] p-3.5 text-left space-y-1.5 text-[11px] font-mono text-[#47524E]">
-                <div className="font-bold text-[#111816] uppercase tracking-wider text-[10px]">
-                  Verification Rules
-                </div>
-                <div>[1] Unknown reach stays "unknown" until entered</div>
-                <div>[2] Quotes carry exact HTTP status &amp; fetch timestamps</div>
-                <div>[3] Ungrounded LLM text is stripped automatically</div>
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-4 overflow-y-auto max-h-[760px] pr-1">
-              {/* Candidate Forensic Header */}
-              <div className="space-y-2.5 pb-3 border-b border-[#CFC8B8]">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-[2px] bg-[#EAE4D7] border border-[#CFC8B8] flex items-center justify-center text-[#111816] shrink-0">
-                        {selectedCand.channel_type === "podcast" ? (
-                          <Mic className="w-3.5 h-3.5" />
-                        ) : (
-                          <Mail className="w-3.5 h-3.5" />
-                        )}
-                      </span>
-                      <h3 className="font-display text-lg font-bold text-[#111816] truncate">
-                        {selectedCand.name}
-                      </h3>
-                    </div>
-                  </div>
-                  <span
-                    className={`text-[10.5px] font-bold px-2.5 py-1 rounded-[2px] border shrink-0 ${
-                      classifyTier(selectedCand) === "green"
-                        ? "bg-[#EEF6F2] border-[#9BCBB7] text-[#0E5A3E]"
-                        : classifyTier(selectedCand) === "amber"
-                        ? "bg-[#FCF5E6] border-[#DEC07D] text-[#7C4706]"
-                        : "bg-[#FCF0F2] border-[#E2A3AF] text-[#9E1B32]"
-                    }`}
-                  >
-                    {selectedCand.status}
-                  </span>
+      {/* RIGHT COLUMN (58%): Calm Spacious Channel Evidence Dossier */}
+      <section className="lg:col-span-7 bg-white flex flex-col min-h-0 lg:h-full lg:overflow-y-auto p-5 sm:p-6">
+        {!selectedCand ? (
+          <div className="flex-1 flex flex-col items-center justify-center text-center p-8 text-[#5E625D]">
+            <p className="text-sm font-semibold text-[#161816]">Select a Channel</p>
+            <p className="text-xs max-w-xs mt-1 leading-relaxed">
+              Click any channel on the left to inspect verified episode quotes, HTTP fetch timestamps, and sponsorship paths.
+            </p>
+          </div>
+        ) : (
+          <div className="max-w-3xl space-y-5">
+            {/* Dossier Header */}
+            <div className="flex items-start justify-between gap-3 flex-wrap pb-4 border-b border-[#E6E4DF]">
+              <div className="min-w-0 space-y-1">
+                <div className="flex items-center gap-2">
+                  {selectedCand.channel_type === "podcast" ? (
+                    <Mic className="w-4 h-4 text-[#14453D] shrink-0" />
+                  ) : (
+                    <Mail className="w-4 h-4 text-[#14453D] shrink-0" />
+                  )}
+                  <h1 className="text-lg font-bold tracking-tight text-[#161816] truncate">
+                    {selectedCand.name}
+                  </h1>
                 </div>
 
-                {/* Forensic Provenance Stamps */}
-                <div className="flex items-center gap-1.5 flex-wrap text-[10.5px] font-mono">
-                  <span className="px-2 py-0.5 rounded bg-[#EAE4D7] border border-[#CFC8B8] font-bold text-[#111816]">
-                    {selectedCand.channel_type.toUpperCase()}
-                  </span>
-                  <span
-                    className={`px-2 py-0.5 rounded border font-bold ${
-                      selectedCand.http_status >= 200 && selectedCand.http_status < 400
-                        ? "bg-[#EEF6F2] border-[#9BCBB7] text-[#0E5A3E]"
-                        : "bg-[#FCF0F2] border-[#E2A3AF] text-[#9E1B32]"
-                    }`}
-                  >
-                    HTTP {selectedCand.http_status || "?"}
-                  </span>
-                  {(() => {
-                    const badge = formatFetchSourceBadge(selectedCand.fetch_status);
-                    return (
-                      <span
-                        className={`px-2 py-0.5 rounded border font-bold ${
-                          badge.isCached
-                            ? "bg-[#FCF5E6] border-[#DEC07D] text-[#7C4706]"
-                            : "bg-[#EEF6F2] border-[#9BCBB7] text-[#0E5A3E]"
-                        }`}
-                      >
-                        {badge.label}
-                      </span>
-                    );
-                  })()}
-                  <span className="px-2 py-0.5 rounded bg-[#F4F0E8] border border-[#CFC8B8] text-[#47524E]">
-                    {selectedCand.days_inactive ?? "?"}d ago · {selectedCand.posts_per_month}/mo
-                  </span>
+                <div className="flex items-center gap-2 flex-wrap text-xs font-mono text-[#5E625D] tnum">
+                  <span>HTTP {selectedCand.http_status || "?"}</span>
+                  <span className="text-[#D5D2CB]">·</span>
+                  <span>{selectedCand.days_inactive ?? "?"}d ago</span>
+                  <span className="text-[#D5D2CB]">·</span>
+                  <span>{selectedCand.posts_per_month}/mo</span>
                   {selectedCand.feed_url && (
-                    <a
-                      href={selectedCand.feed_url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded bg-[#FDF2EE] border border-[#F5C7BA] text-[#9C230C] font-bold hover:underline"
-                    >
-                      <Radio className="w-3 h-3" /> Feed
-                    </a>
+                    <>
+                      <span className="text-[#D5D2CB]">·</span>
+                      <a
+                        href={selectedCand.feed_url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 text-[#14453D] hover:underline"
+                      >
+                        <Radio className="w-3 h-3" /> Feed
+                      </a>
+                    </>
                   )}
                 </div>
               </div>
 
-              {selectedCand.kill_reason && (
-                <div className="p-3 rounded-[2px] bg-[#FCF0F2] border border-[#E2A3AF] text-xs text-[#9E1B32] font-medium">
-                  <strong>Firewall Reason:</strong> {selectedCand.kill_reason}
-                </div>
-              )}
-
-              {/* Verifiable Signal Breakdown & Reach Sync */}
-              <div className="grid grid-cols-3 gap-2 text-xs">
-                <div className="p-2.5 rounded-[2px] bg-[#EEF6F2] border border-[#9BCBB7]">
-                  <span className="text-[#0E5A3E] block text-[10px] uppercase font-bold">Overlap</span>
-                  <strong className="text-[#0E5A3E] mt-0.5 block truncate">
-                    {selectedCand.competitor_overlap.length > 0
-                      ? selectedCand.competitor_overlap.join(", ")
-                      : "None"}
-                  </strong>
-                </div>
-                <div className="p-2.5 rounded-[2px] bg-[#F4F0E8] border border-[#CFC8B8]">
-                  <span className="text-[#47524E] block text-[10px] uppercase font-bold">Cadence</span>
-                  <strong className="text-[#111816] font-mono mt-0.5 block tnum">
-                    {selectedCand.posts_per_month}/mo
-                  </strong>
-                </div>
-                <div className="p-2.5 rounded-[2px] bg-[#F4F0E8] border border-[#CFC8B8]">
-                  <label className="text-[#47524E] block text-[10px] uppercase font-bold mb-0.5">
-                    Reach{" "}
-                    <span className="font-mono lowercase text-[#111816]">
-                      ({selectedCandEffectiveReach ? selectedCandEffectiveReach.toLocaleString() : "unknown"})
-                    </span>
-                  </label>
-                  <input
-                    type="number"
-                    min={0}
-                    placeholder="unknown"
-                    value={selectedCandEffectiveReach ?? ""}
-                    onChange={(e) => {
-                      const raw = e.target.value.trim();
-                      const parsed = raw === "" ? null : Number(raw);
-                      const parsedReach =
-                        parsed !== null && Number.isFinite(parsed) && parsed >= 0
-                          ? Math.round(parsed)
-                          : null;
-                      onUpdateReachOverride?.(selectedCand.id, parsedReach);
-                      setSelectedCand({ ...selectedCand, estimated_reach: parsedReach });
-                      onSyncReach(parsedReach !== null && parsedReach > 0 ? String(parsedReach) : "");
-                    }}
-                    className="w-full px-1.5 py-0.5 rounded bg-white border border-[#BFB7A6] text-xs text-[#111816] font-mono outline-none focus:border-[#C83214]"
-                  />
-                </div>
-              </div>
-
-              {/* Stress-Test Quote Shortcut */}
-              <div className="flex items-center justify-between gap-2 p-2.5 rounded-[2px] bg-[#F4F0E8] border border-[#CFC8B8] text-xs">
-                <div className="flex items-center gap-2 text-[#47524E]">
-                  <Gauge className="w-4 h-4 text-[#C83214] shrink-0" />
-                  <span>
-                    Effective Reach:{" "}
-                    <strong className="font-mono text-[#111816]">
-                      {selectedCandEffectiveReach && selectedCandEffectiveReach > 0
-                        ? selectedCandEffectiveReach.toLocaleString()
-                        : "unknown (floor mode)"}
-                    </strong>
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const syncedCand: PartnerCandidate = {
-                      ...selectedCand,
-                      estimated_reach: selectedCandEffectiveReach,
-                    };
-                    onSyncReach(
-                      selectedCandEffectiveReach && selectedCandEffectiveReach > 0
-                        ? String(selectedCandEffectiveReach)
-                        : ""
-                    );
-                    onStressTestQuote?.(syncedCand);
-                  }}
-                  className="px-3 py-1.5 rounded-[2px] bg-[#111816] hover:bg-[#1C2623] text-[#F4F0E8] text-[11px] font-bold transition-colors shrink-0 cursor-pointer"
-                >
-                  Stress-Test Quote →
-                </button>
-              </div>
-
-              {selectedCand.submission_url && (
-                <div className="p-3 rounded-[2px] bg-[#EAE4D7] border border-[#CFC8B8] text-xs">
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-[#111816]">Submission / Partner Path Verified</span>
-                    <a
-                      href={selectedCand.submission_url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-[#9C230C] font-bold hover:underline flex items-center gap-1"
-                    >
-                      Open <ExternalLink className="w-3 h-3" />
-                    </a>
-                  </div>
-                  {selectedCand.submission_guidelines && (
-                    <p className="text-[11px] text-[#47524E] mt-1 line-clamp-2">
-                      {selectedCand.submission_guidelines}
-                    </p>
-                  )}
-                </div>
-              )}
-
-              {/* Audience & Topic Gaps */}
-              {(selectedCand.audience_summary || (selectedCand.topic_gaps && selectedCand.topic_gaps.length > 0)) && (
-                <div className="rounded-[2px] bg-[#F4F0E8] p-3.5 border border-[#CFC8B8] space-y-2.5 text-xs">
-                  <div className="font-mono text-[10.5px] uppercase tracking-wider font-bold text-[#111816]">
-                    Audience &amp; Topic Gaps
-                  </div>
-                  {selectedCand.audience_summary && (
-                    <p className="text-[#111816] leading-relaxed">{selectedCand.audience_summary}</p>
-                  )}
-                  {selectedCand.topic_gaps && selectedCand.topic_gaps.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 pt-0.5">
-                      {selectedCand.topic_gaps.map((gap, idx) => (
-                        <span
-                          key={idx}
-                          className="px-2 py-1 rounded-[2px] bg-white border border-[#CFC8B8] text-[#111816] text-[11px] font-medium leading-snug"
-                        >
-                          {gap}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* Grounding Integrity Bar */}
-              <div className="p-2.5 rounded-[2px] bg-[#F4F0E8] border border-[#CFC8B8] text-xs flex items-center justify-between flex-wrap gap-2">
-                <span className="text-[#47524E] tnum">
-                  Verified:{" "}
-                  <strong className="text-[#0E5A3E] font-mono">{dossierClaims.verified.length}</strong> ·
-                  Unverified:{" "}
-                  <strong className="text-[#8F5105] font-mono">{dossierClaims.unverified.length}</strong> ·
-                  Stripped:{" "}
-                  <strong className="text-[#9E1B32] font-mono">
-                    {selectedCand.stripped_claims_count ?? 0}
-                  </strong>
-                </span>
-                <span className="font-mono text-[10.5px] font-bold px-2 py-0.5 rounded bg-white border border-[#CFC8B8] text-[#111816]">
-                  {formatFetchSourceBadge(selectedCand.fetch_status).label}
-                </span>
-              </div>
-
-              {/* Verified Editorial Pull-Quote Evidence Cards */}
-              <div className="space-y-3">
-                {dossierClaims.verified.length === 0 && (
-                  <div className="p-3 rounded-[2px] bg-[#F4F0E8] border border-dashed border-[#BFB7A6] text-xs text-[#47524E]">
-                    No verified verbatim claims recorded for this channel.
-                  </div>
+              <div className="flex items-center gap-2 shrink-0">
+                {selectedCand.submission_url && (
+                  <a
+                    href={selectedCand.submission_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="h-8 px-3 rounded-md border border-[#D5D2CB] bg-[#FAF9F7] hover:bg-[#F3F2EE] text-xs font-medium text-[#161816] inline-flex items-center gap-1.5"
+                  >
+                    Pitch Page <ExternalLink className="w-3 h-3" />
+                  </a>
                 )}
-                {dossierClaims.verified.map((cl, i) => {
-                  const srcBadge = formatFetchSourceBadge(cl.fetch_source);
-                  const highlightTerms = [
-                    ...(cl.competitor_mentioned ? [cl.competitor_mentioned] : []),
-                    ...(selectedCand.competitor_overlap || []),
-                    ...competitors,
-                    ...nicheKeywordsList,
-                  ];
-                  return (
-                    <div
-                      key={i}
-                      className="p-3.5 rounded-[2px] border border-l-4 text-xs bg-white border-[#CFC8B8] border-l-[#0E5A3E]"
-                    >
-                      <div className="flex items-center justify-between gap-2 mb-2 flex-wrap">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase border bg-[#EEF6F2] text-[#0E5A3E] border-[#9BCBB7]">
-                            VERIFIED
-                          </span>
-                          <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold border bg-[#F4F0E8] border-[#CFC8B8] text-[#111816]">
-                            HTTP {cl.http_status || selectedCand.http_status || "?"}
-                          </span>
-                        </div>
-                        <span
-                          className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold border ${
-                            srcBadge.isCached
-                              ? "bg-[#FCF5E6] border-[#DEC07D] text-[#7C4706]"
-                              : "bg-[#EEF6F2] border-[#9BCBB7] text-[#0E5A3E]"
-                          }`}
-                        >
-                          {srcBadge.label}
-                        </span>
-                      </div>
-                      <blockquote className="text-[#111816] text-[12.5px] leading-relaxed font-medium">
-                        “{renderHighlightedQuote(cl.quote, highlightTerms)}”
-                      </blockquote>
-                      <div className="text-[10.5px] text-[#47524E] mt-2.5 flex items-center gap-3 flex-wrap font-mono">
-                        <span>pubDate: {formatTimestamp(cl.published_at)}</span>
-                        <span>fetched: {formatTimestamp(cl.fetched_at)}</span>
-                        {cl.competitor_mentioned && (
-                          <span className="px-1.5 py-0.5 rounded bg-[#EEF6F2] text-[#0E5A3E] border border-[#9BCBB7] font-sans font-bold">
-                            Mentions {cl.competitor_mentioned}
-                          </span>
-                        )}
-                        {cl.source_url && (
-                          <a
-                            href={cl.source_url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="text-[#9C230C] font-semibold hover:underline truncate max-w-[230px]"
-                          >
-                            {cl.source_url} ↗
-                          </a>
-                        )}
-                      </div>
-                      {cl.verification_note && (
-                        <div className="text-[10.5px] text-[#6B7571] mt-1">{cl.verification_note}</div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
 
-              {/* Collapsible Unverified / Stripped Claims Section */}
-              {(dossierClaims.unverified.length > 0 || (selectedCand.stripped_claims_count ?? 0) > 0) && (
-                <div className="rounded-[2px] border border-[#DEC07D] bg-[#FCF5E6]/60 overflow-hidden">
+                {onStressTestQuote && (
                   <button
                     type="button"
-                    onClick={() => setShowUnverifiedDrawer((prev) => !prev)}
-                    className="w-full px-3.5 py-2.5 flex items-center justify-between text-xs font-bold text-[#7C4706] hover:bg-[#FCF5E6] cursor-pointer"
+                    onClick={() => {
+                      const syncedCand: PartnerCandidate = {
+                        ...selectedCand,
+                        estimated_reach: selectedCandEffectiveReach,
+                      };
+                      onSyncReach(
+                        selectedCandEffectiveReach && selectedCandEffectiveReach > 0
+                          ? String(selectedCandEffectiveReach)
+                          : ""
+                      );
+                      onStressTestQuote(syncedCand);
+                    }}
+                    className="btn-primary h-8 px-3 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                   >
-                    <span className="flex items-center gap-1.5">
-                      {showUnverifiedDrawer ? (
-                        <ChevronDown className="w-4 h-4" />
-                      ) : (
-                        <ChevronRight className="w-4 h-4" />
-                      )}
-                      Unverified / Stripped Claims
-                    </span>
-                    <span className="font-mono text-[10.5px] tnum">
-                      {dossierClaims.unverified.length} unverified ·{" "}
-                      {selectedCand.stripped_claims_count ?? 0} stripped
-                    </span>
+                    <Gauge className="w-3.5 h-3.5" /> Stress-Test Quote
                   </button>
-                  {showUnverifiedDrawer && (
-                    <div className="px-3.5 pb-3.5 pt-1 space-y-2 border-t border-[#DEC07D]/60">
-                      {(selectedCand.stripped_claims_count ?? 0) > 0 && (
-                        <div className="p-2.5 rounded-[2px] bg-[#FCF0F2] border border-[#E2A3AF] text-[11px] text-[#9E1B32]">
-                          <strong>{selectedCand.stripped_claims_count}</strong> ungrounded claim(s) were
-                          automatically stripped because they could not be matched verbatim against the
-                          HTTP-fetched source feed.
-                        </div>
-                      )}
-                      {dossierClaims.unverified.map((cl, idx) => {
-                        const srcBadge = formatFetchSourceBadge(cl.fetch_source);
-                        return (
-                          <div
-                            key={idx}
-                            className="p-3 rounded-[2px] border border-l-4 bg-[#FCF0F2] border-[#E2A3AF] border-l-[#9E1B32] text-xs"
-                          >
-                            <div className="flex items-center justify-between gap-2 mb-1.5">
-                              <div className="flex items-center gap-1.5">
-                                <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase border bg-white text-[#9E1B32] border-[#E2A3AF]">
-                                  UNVERIFIED
-                                </span>
-                                <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold border bg-white border-[#E2A3AF] text-[#9E1B32]">
-                                  HTTP {cl.http_status || selectedCand.http_status || "?"}
-                                </span>
-                              </div>
-                              <span className="text-[10px] font-mono text-[#9E1B32]">{srcBadge.label}</span>
-                            </div>
-                            <blockquote className="text-[#111816] text-[12px] leading-relaxed">
-                              “{cl.quote}”
-                            </blockquote>
-                            <div className="text-[10.5px] text-[#9E1B32] mt-1.5 font-mono flex items-center gap-3 flex-wrap">
-                              <span>pubDate: {formatTimestamp(cl.published_at)}</span>
-                              <span>fetched: {formatTimestamp(cl.fetched_at)}</span>
-                            </div>
-                            {cl.verification_note && (
-                              <div className="text-[10.5px] text-[#9E1B32]/90 mt-1">
-                                {cl.verification_note}
-                              </div>
-                            )}
+                )}
+              </div>
+            </div>
+
+            {selectedCand.kill_reason && (
+              <div className="p-3 rounded-md bg-[#FFF1F2] border border-[#FECDD3] text-xs text-[#9F1239]">
+                <strong>Eliminated:</strong> {selectedCand.kill_reason}
+              </div>
+            )}
+
+            {/* Key Signal Row */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div className="p-3 rounded-md bg-[#FAF9F7] border border-[#E6E4DF]">
+                <div className="text-[11px] text-[#5E625D]">Competitor Overlap</div>
+                <div className="font-semibold text-[#161816] mt-0.5 truncate">
+                  {selectedCand.competitor_overlap.length > 0
+                    ? selectedCand.competitor_overlap.join(", ")
+                    : "Adjacent Fit"}
+                </div>
+              </div>
+
+              <div className="p-3 rounded-md bg-[#FAF9F7] border border-[#E6E4DF]">
+                <div className="text-[11px] text-[#5E625D]">Verified Claims</div>
+                <div className="font-mono font-semibold text-[#161816] mt-0.5 tnum">
+                  {dossierClaims.verified.length} verified · {selectedCand.stripped_claims_count ?? 0} stripped
+                </div>
+              </div>
+
+              <div className="p-3 rounded-md bg-[#FAF9F7] border border-[#E6E4DF]">
+                <label className="block text-[11px] text-[#5E625D] mb-0.5">
+                  Audience Reach ({selectedCandEffectiveReach ? selectedCandEffectiveReach.toLocaleString() : "unknown"})
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  placeholder="Enter verified reach"
+                  value={selectedCandEffectiveReach ?? ""}
+                  onChange={(e) => {
+                    const raw = e.target.value.trim();
+                    const parsed = raw === "" ? null : Number(raw);
+                    const parsedReach =
+                      parsed !== null && Number.isFinite(parsed) && parsed >= 0
+                        ? Math.round(parsed)
+                        : null;
+                    onUpdateReachOverride?.(selectedCand.id, parsedReach);
+                    setSelectedCand({ ...selectedCand, estimated_reach: parsedReach });
+                    onSyncReach(parsedReach !== null && parsedReach > 0 ? String(parsedReach) : "");
+                  }}
+                  className="input-clean w-full px-2 py-1 text-xs font-mono outline-none"
+                />
+              </div>
+            </div>
+
+            {/* Audience Summary */}
+            {(selectedCand.audience_summary || (selectedCand.topic_gaps && selectedCand.topic_gaps.length > 0)) && (
+              <div className="space-y-2 text-xs">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-[#5E625D]">
+                  Audience &amp; Editorial Angle
+                </div>
+                {selectedCand.audience_summary && (
+                  <p className="text-[13px] text-[#161816] leading-relaxed">
+                    {selectedCand.audience_summary}
+                  </p>
+                )}
+                {selectedCand.topic_gaps && selectedCand.topic_gaps.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {selectedCand.topic_gaps.map((gap, idx) => (
+                      <span
+                        key={idx}
+                        className="px-2.5 py-1 rounded-md bg-[#FAF9F7] border border-[#E6E4DF] text-[#161816] text-[11.5px]"
+                      >
+                        {gap}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Verified Verbatim Excerpts */}
+            <div className="space-y-2.5">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#5E625D]">
+                Verified Feed Excerpts ({dossierClaims.verified.length})
+              </div>
+
+              {dossierClaims.verified.length === 0 ? (
+                <div className="p-4 rounded-md bg-[#FAF9F7] border border-dashed border-[#D5D2CB] text-xs text-[#5E625D]">
+                  No verified verbatim claims stored for this channel.
+                </div>
+              ) : (
+                <div className="space-y-2.5">
+                  {dossierClaims.verified.map((cl, i) => {
+                    const highlightTerms = [
+                      ...(cl.competitor_mentioned ? [cl.competitor_mentioned] : []),
+                      ...(selectedCand.competitor_overlap || []),
+                      ...competitors,
+                      ...nicheKeywordsList,
+                    ];
+                    return (
+                      <div
+                        key={i}
+                        className="p-3.5 rounded-md border border-[#E6E4DF] border-l-[3px] border-l-[#0D7A52] bg-white space-y-2 text-xs"
+                      >
+                        <blockquote className="text-[13px] text-[#161816] leading-relaxed">
+                          “{renderHighlightedQuote(cl.quote, highlightTerms)}”
+                        </blockquote>
+                        <div className="flex items-center justify-between gap-2 flex-wrap text-[11px] font-mono text-[#5E625D]">
+                          <div className="flex items-center gap-3 flex-wrap">
+                            <span>HTTP {cl.http_status || selectedCand.http_status || "?"}</span>
+                            <span>pub {formatTimestamp(cl.published_at)}</span>
+                            <span>fetched {formatTimestamp(cl.fetched_at)}</span>
                           </div>
-                        );
-                      })}
-                    </div>
-                  )}
+                          {cl.source_url && (
+                            <a
+                              href={cl.source_url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="text-[#14453D] font-sans font-medium hover:underline inline-flex items-center gap-1"
+                            >
+                              Source <ExternalLink className="w-3 h-3" />
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               )}
             </div>
-          )}
-        </div>
+
+            {/* Collapsible Unverified / Stripped Accordion */}
+            {(dossierClaims.unverified.length > 0 || (selectedCand.stripped_claims_count ?? 0) > 0) && (
+              <div className="rounded-md border border-[#E6E4DF] bg-[#FAF9F7] overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => setShowUnverifiedDrawer((p) => !p)}
+                  className="w-full px-3.5 py-2 flex items-center justify-between text-xs font-medium text-[#5E625D] hover:text-[#161816] cursor-pointer"
+                >
+                  <span className="flex items-center gap-1.5">
+                    {showUnverifiedDrawer ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
+                    Unverified / Stripped Records
+                  </span>
+                  <span className="font-mono text-[11px] tnum">
+                    {dossierClaims.unverified.length} unverified · {selectedCand.stripped_claims_count ?? 0} stripped
+                  </span>
+                </button>
+                {showUnverifiedDrawer && (
+                  <div className="px-3.5 pb-3.5 pt-1 space-y-2 border-t border-[#E6E4DF]">
+                    {dossierClaims.unverified.map((cl, idx) => (
+                      <div key={idx} className="p-2.5 rounded bg-white border border-[#FECDD3] text-xs space-y-1">
+                        <div className="text-[#161816]">“{cl.quote}”</div>
+                        <div className="font-mono text-[10.5px] text-[#9F1239]">
+                          HTTP {cl.http_status || "?"} · {cl.verification_note}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
       </section>
     </div>
   );

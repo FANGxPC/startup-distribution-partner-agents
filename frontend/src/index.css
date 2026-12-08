@@ -4,41 +4,31 @@
 @layer base {
   :root {
     color-scheme: light;
-    /* Documentary Dossier + Swiss Ledger Palette (Flat ink on newsprint) */
-    --bg-canvas: #f4f0e8;
+    --bg-canvas: #faf9f7;
     --bg-surface: #ffffff;
-    --bg-recessed: #eae4d7;
-    --border-hairline: #cfc8b8;
-    --border-strong: #111816;
+    --bg-subtle: #f3f2ee;
+    --border-hairline: #e6e4df;
+    --border-strong: #d5d2cb;
 
-    /* Printer Ink Anchors */
-    --ink-black: #111816;
-    --ink-elevated: #1c2623;
-    --ink-secondary: #47524e;
-    --ink-muted: #6b7571;
+    --ink-primary: #161816;
+    --ink-secondary: #5e625d;
+    --ink-muted: #8a8e88;
 
-    /* Single Editorial Vermilion + Forensic Data Inks */
-    --accent-vermilion: #c83214;
-    --accent-vermilion-deep: #9c230c;
-    --accent-ochre: #8f5105;
-    --accent-emerald: #0e5a3e;
-    --accent-crimson: #9e1b32;
-    --accent-cobalt: #1b4378;
+    --accent-primary: #14453d;
+    --accent-primary-hover: #0e322c;
+    --accent-positive: #0d7a52;
+    --accent-warn: #b45309;
+    --accent-danger: #b91c3c;
   }
 
   body {
-    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     background-color: var(--bg-canvas);
-    color: var(--ink-black);
-  }
-
-  h1, h2.font-display, h3.font-display, .font-display {
-    font-family: 'Fraunces', Georgia, serif;
-    font-optical-sizing: auto;
+    color: var(--ink-primary);
   }
 
   code, pre, .font-mono {
-    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   }
 
   button:focus-visible,
@@ -46,91 +36,74 @@
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible {
-    outline: 2px solid #c83214;
-    outline-offset: 2px;
+    outline: 2px solid #14453d;
+    outline-offset: 1px;
   }
-}
-
-.sticky-masthead {
-  position: sticky;
-  top: 0;
-  z-index: 25;
-  background-color: #f4f0e8;
-  border-bottom: 1px solid #cfc8b8;
-}
-
-mark.competitor-mark,
-.editorial-mark {
-  background-color: #fcf1d6;
-  color: #5c3605;
-  border-bottom: 2px solid #c83214;
-  border-radius: 0;
-  padding: 0 3px;
-  font-weight: 600;
-}
-
-.heatmap-cell-safe {
-  background-color: #eef6f2;
-  color: #0e5a3e;
-  border-color: #9bcbb7;
-}
-
-.heatmap-cell-warn {
-  background-color: #fcf5e6;
-  color: #7c4706;
-  border-color: #dec07d;
-}
-
-.heatmap-cell-danger {
-  background-color: #fcf0f2;
-  color: #9e1b32;
-  border-color: #e2a3af;
 }
 
 .tnum {
   font-variant-numeric: tabular-nums;
 }
 
-/* Architectural Flat Ledger Surfaces (0px–2px corners, zero shadows, zero gradients) */
-.editorial-card {
-  background: #ffffff;
-  border: 1px solid #cfc8b8;
+mark.competitor-mark {
+  background-color: #fef3c7;
+  color: #78350f;
+  border-bottom: 1.5px solid #d97706;
   border-radius: 2px;
+  padding: 0 3px;
+  font-weight: 600;
 }
 
-.editorial-hero {
-  background: #ffffff;
-  border: 1px solid #111816;
-  border-radius: 2px;
+.heatmap-cell-safe {
+  background-color: #ecfdf5;
+  color: #065f46;
+  border-color: #a7f3d0;
 }
 
-.input-editorial {
-  background-color: #f4f0e8;
-  border: 1px solid #bfb7a6;
-  border-radius: 2px;
-  color: #111816;
-  transition: border-color 100ms linear, background-color 100ms linear;
+.heatmap-cell-warn {
+  background-color: #fffbeb;
+  color: #92400e;
+  border-color: #fde68a;
 }
 
-.input-editorial:hover {
-  border-color: #111816;
+.heatmap-cell-danger {
+  background-color: #fff1f2;
+  color: #9f1239;
+  border-color: #fecdd3;
 }
 
-.input-editorial:focus {
+.surface-card {
   background-color: #ffffff;
-  border-color: #c83214;
+  border: 1px solid #e6e4df;
+  border-radius: 8px;
 }
 
-.cta-vermilion {
-  background-color: #c83214;
+.input-clean {
+  background-color: #ffffff;
+  border: 1px solid #d5d2cb;
+  border-radius: 6px;
+  color: #161816;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.input-clean:hover {
+  border-color: #a8a49c;
+}
+
+.input-clean:focus {
+  border-color: #14453d;
+}
+
+.btn-primary {
+  background-color: #14453d;
   color: #ffffff;
-  border: 1px solid #9c230c;
-  border-radius: 2px;
-  transition: background-color 100ms linear;
+  border: 1px solid #14453d;
+  border-radius: 6px;
+  transition: background-color 120ms ease;
 }
 
-.cta-vermilion:hover:not(:disabled) {
-  background-color: #9c230c;
+.btn-primary:hover:not(:disabled) {
+  background-color: #0e322c;
 }
 
 .react-flow__node {
@@ -139,35 +112,35 @@ mark.competitor-mark,
 
 .react-flow__controls {
   box-shadow: none !important;
-  border-radius: 2px !important;
+  border-radius: 6px !important;
   overflow: hidden;
-  border: 1px solid #cfc8b8 !important;
+  border: 1px solid #e6e4df !important;
 }
 
 .react-flow__controls button {
   background: #ffffff !important;
-  border-color: #cfc8b8 !important;
-  color: #111816 !important;
+  border-color: #e6e4df !important;
+  color: #161816 !important;
 }
 
 .react-flow__controls button:hover {
-  background: #eae4d7 !important;
+  background: #f3f2ee !important;
 }
 
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #eae4d7;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #a8a091;
-  border-radius: 0;
+  background: #d5d2cb;
+  border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #111816;
+  background: #9ca098;
 }

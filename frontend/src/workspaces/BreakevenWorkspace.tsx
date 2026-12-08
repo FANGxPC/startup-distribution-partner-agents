@@ -1,13 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import {
-  AlertTriangle,
-  Calculator,
-  Check,
-  CheckCircle2,
-  Copy,
-  Loader2,
-  ShieldCheck,
-} from "lucide-react";
+import { Calculator, Check, Copy, Loader2 } from "lucide-react";
 import { ProfitChart } from "../components/ProfitChart";
 import type {
   NegotiationResult,
@@ -48,19 +40,7 @@ interface BreakevenWorkspaceProps {
   selectedCandidateId?: string | null;
 }
 
-interface DemoScenario {
-  id: string;
-  label: string;
-  partner: string;
-  fee: number;
-  rev: number;
-  reach: string;
-  ctr: number;
-  conv: number;
-  reply: string;
-}
-
-const DEMO_SCENARIOS: DemoScenario[] = [
+const DEMO_SCENARIOS = [
   {
     id: "unknown-podcast",
     label: "Unknown-Reach Podcast Ask (€450)",
@@ -70,8 +50,7 @@ const DEMO_SCENARIOS: DemoScenario[] = [
     reach: "",
     ctr: 2.0,
     conv: 2.5,
-    reply:
-      "We don't share verified download counts publicly, but our flat host-read spot is €450/episode.",
+    reply: "We don't share verified download counts publicly, but our flat host-read spot is €450/episode.",
   },
   {
     id: "overpriced-newsletter",
@@ -82,8 +61,7 @@ const DEMO_SCENARIOS: DemoScenario[] = [
     reach: "5000",
     ctr: 2.0,
     conv: 2.5,
-    reply:
-      "Our newsletter goes to 5,000 B2B operators. A primary sponsored slot is €1,200 flat.",
+    reply: "Our newsletter goes to 5,000 B2B operators. A primary sponsored slot is €1,200 flat.",
   },
   {
     id: "safe-rev-share",
@@ -94,8 +72,7 @@ const DEMO_SCENARIOS: DemoScenario[] = [
     reach: "6500",
     ctr: 2.0,
     conv: 2.5,
-    reply:
-      "Happy to run a performance partnership at 18% rev-share with zero upfront flat fee.",
+    reply: "Happy to run a performance partnership at 18% rev-share with zero upfront flat fee.",
   },
 ];
 
@@ -145,13 +122,9 @@ export const BreakevenWorkspace: React.FC<BreakevenWorkspaceProps> = ({
     if (selectedCandidateId !== undefined) setLocalCandidateId(selectedCandidateId);
   }, [selectedCandidateId]);
 
-  const effectiveCandidateId = localCandidateId;
   const parsedNegReach = parseReachValue(negReach);
 
-  const marginLimits = useMemo(
-    () => computeMarginLimits(profile, runParams),
-    [profile, runParams]
-  );
+  const marginLimits = useMemo(() => computeMarginLimits(profile, runParams), [profile, runParams]);
 
   const clientResult = useMemo(
     () =>
@@ -174,18 +147,12 @@ export const BreakevenWorkspace: React.FC<BreakevenWorkspaceProps> = ({
     const sameFee = Math.abs(negResult.asked_flat_fee_eur - (Number.isFinite(negFee) ? Math.max(0, negFee) : 0)) < 0.01;
     const sameRev = Math.abs(negResult.asked_rev_share_pct - (Number.isFinite(negRev) ? Math.max(0, negRev) : 0)) < 0.01;
     const serverReach = negResult.reach_known && negResult.estimated_reach ? negResult.estimated_reach : null;
-    const sameReach = serverReach === parsedNegReach;
-    const sameCtr = Math.abs((negResult.assumed_ctr_pct ?? 0) - negCtr) < 0.01;
-    const sameConv = Math.abs((negResult.assumed_signup_conv_pct ?? 0) - negConv) < 0.01;
-    return samePartner && sameFee && sameRev && sameReach && sameCtr && sameConv;
-  }, [negResult, negPartner, negFee, negRev, parsedNegReach, negCtr, negConv]);
+    return samePartner && sameFee && sameRev && serverReach === parsedNegReach;
+  }, [negResult, negPartner, negFee, negRev, parsedNegReach]);
 
   const activeResult: NegotiationResult = useMemo(() => {
     if (serverMatchesCurrent && negResult) {
-      return {
-        ...clientResult,
-        counter_draft: negResult.counter_draft ?? null,
-      };
+      return { ...clientResult, counter_draft: negResult.counter_draft ?? null };
     }
     return clientResult;
   }, [clientResult, serverMatchesCurrent, negResult]);
@@ -200,27 +167,19 @@ export const BreakevenWorkspace: React.FC<BreakevenWorkspaceProps> = ({
     const maxRev = marginLimits.max_safe_rev_share_pct;
 
     const summary = !activeResult.reach_known
-      ? `€0 upfront + €${bounty.toFixed(0)}/paid signup (or ≤${maxRev.toFixed(1)}% rev-share)`
-      : `€${baseFee} base + €${bounty.toFixed(0)}/paid signup (or ≤${maxRev.toFixed(1)}% rev-share)`;
+      ? `€0 upfront + €${bounty.toFixed(0)}/paid signup (or <=${maxRev.toFixed(1)}% rev-share)`
+      : `€${baseFee} base + €${bounty.toFixed(0)}/paid signup (or <=${maxRev.toFixed(1)}% rev-share)`;
 
-    const subject = `Re: ${activeResult.partner_name} x ${profile.name} | Performance-Aligned Counter-Offer`;
+    const subject = `Re: ${activeResult.partner_name} x ${profile.name} | Performance-Aligned Offer`;
     const body = !activeResult.reach_known
-      ? `Thanks for sharing your flat rate of €${activeResult.asked_flat_fee_eur.toFixed(0)}. Because verified episode/issue reach isn't available yet, €${activeResult.asked_flat_fee_eur.toFixed(0)} upfront would require ${activeResult.required_break_even_signups.toFixed(2)} paid signups just to break even on our €${activeResult.gp_per_signup_eur.toFixed(2)} gross profit/signup. We'd love to start immediately with a €${bounty.toFixed(0)} performance bounty per paid signup (or ${maxRev.toFixed(1)}% capped rev-share) with full UTM tracking.`
-      : `Thanks for sending your rate (€${activeResult.asked_flat_fee_eur.toFixed(0)} flat). At ${(activeResult.estimated_reach ?? 0).toLocaleString("en-US")} reach, our margin guardrail caps risk-adjusted flat spend at €${(safeCap ?? 0).toFixed(0)}. Instead of declining, we'd love to propose €${baseFee} guaranteed base + €${bounty.toFixed(0)} per verified paid signup (or ≤${maxRev.toFixed(1)}% rev-share), giving you higher upside if conversion beats ${negConv}%.`;
+      ? `Thanks for sharing your €${activeResult.asked_flat_fee_eur.toFixed(0)} rate. Because verified reach isn't published yet, €${activeResult.asked_flat_fee_eur.toFixed(0)} upfront would require ${activeResult.required_break_even_signups.toFixed(2)} paid signups just to break even on our €${activeResult.gp_per_signup_eur.toFixed(2)} gross profit/signup. We can start immediately with €${bounty.toFixed(0)} per paid signup (or ${maxRev.toFixed(1)}% rev-share) with tracked UTMs.`
+      : `Thanks for sending your €${activeResult.asked_flat_fee_eur.toFixed(0)} flat rate. At ${(activeResult.estimated_reach ?? 0).toLocaleString("en-US")} reach, our risk-adjusted ceiling is €${(safeCap ?? 0).toFixed(0)}. We'd like to propose €${baseFee} base + €${bounty.toFixed(0)} per paid signup (or <=${maxRev.toFixed(1)}% rev-share), giving you higher upside above ${negConv}% conversion.`;
 
-    return {
-      counter_offer_summary: summary,
-      reply_subject: subject,
-      reply_body: body,
-      isDeterministicPreview: true,
-    };
+    return { counter_offer_summary: summary, reply_subject: subject, reply_body: body };
   }, [activeResult, marginLimits.max_safe_rev_share_pct, negConv, profile.name, runParams.counter_base_fee_ratio]);
 
-  const displayedCounter = activeResult.counter_draft
-    ? { ...activeResult.counter_draft, isDeterministicPreview: false }
-    : !activeResult.is_profitable_at_ask
-    ? fallbackCounterDraft
-    : null;
+  const displayedCounter =
+    activeResult.counter_draft || (!activeResult.is_profitable_at_ask ? fallbackCounterDraft : null);
 
   const matrixLookup = useMemo(() => {
     const map = new Map<string, SensitivityRow>();
@@ -233,56 +192,30 @@ export const BreakevenWorkspace: React.FC<BreakevenWorkspaceProps> = ({
   const handleReachChange = (rawVal: string) => {
     setNegReach(rawVal);
     const nextReach = parseReachValue(rawVal);
-    if (effectiveCandidateId) {
-      const matched = activeCandidates.find((c) => c.id === effectiveCandidateId);
+    if (localCandidateId) {
+      const matched = activeCandidates.find((c) => c.id === localCandidateId);
       if (!matched || matched.name === negPartner) {
-        onUpdateReachOverride?.(effectiveCandidateId, nextReach);
+        onUpdateReachOverride?.(localCandidateId, nextReach);
       }
     }
   };
 
-  const applyScenario = (s: DemoScenario) => {
-    setLocalCandidateId(null);
-    setNegPartner(s.partner);
-    setNegFee(s.fee);
-    setNegRev(s.rev);
-    setNegReach(s.reach);
-    setNegCtr(s.ctr);
-    setNegConv(s.conv);
-    setNegReply(s.reply);
-  };
-
   return (
-    <section className="editorial-card rounded-[2px] p-6 space-y-5">
-      {/* Header + Candidate Import + Demo Scenario Chips */}
-      <div className="space-y-3 pb-4 border-b border-[#CFC8B8]">
-        <div className="flex items-start justify-between gap-3 flex-wrap">
-          <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="font-display text-xl font-bold text-[#111816]">
-                Break-Even Negotiation Desk
-              </h3>
-              <span
-                className={`px-2 py-0.5 rounded-[2px] text-[10.5px] font-bold border ${
-                  serverMatchesCurrent
-                    ? "bg-[#EEF6F2] text-[#0E5A3E] border-[#9BCBB7]"
-                    : "bg-[#F4F0E8] text-[#47524E] border-[#CFC8B8]"
-                }`}
-              >
-                {serverMatchesCurrent ? "Server Verified (/api/negotiate)" : "Live 60fps Parity Math"}
-              </span>
-            </div>
-            <p className="text-xs text-[#47524E] mt-0.5">
-              Stress-test sponsor quotes strictly against LTV gross margin (€
-              {marginLimits.gp_per_signup_eur.toFixed(2)} GP/signup ·{" "}
-              {Math.round(runParams.risk_buffer * 100)}% risk buffer). Reach stays “unknown” unless
-              entered from verified partner data.
-            </p>
-          </div>
+    <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12">
+      {/* LEFT COLUMN (36%): Quote Controls */}
+      <section className="lg:col-span-4 bg-[#FAF9F7] border-b lg:border-b-0 lg:border-r border-[#E6E4DF] flex flex-col min-h-0 lg:h-full lg:overflow-y-auto p-5 space-y-4">
+        <div>
+          <h2 className="text-[15px] font-bold text-[#161816]">Deal Break-Even Calculator</h2>
+          <p className="text-xs text-[#5E625D] mt-0.5">
+            €{marginLimits.gp_per_signup_eur.toFixed(2)} GP/signup · Max CPA €{marginLimits.max_safe_cpa_eur.toFixed(2)}
+          </p>
+        </div>
 
+        {/* Clean compact selectors instead of giant demo pill bars */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2">
           {activeCandidates.length > 0 && (
             <select
-              value={effectiveCandidateId && activeCandidates.some((c) => c.id === effectiveCandidateId) ? effectiveCandidateId : ""}
+              value={localCandidateId && activeCandidates.some((c) => c.id === localCandidateId) ? localCandidateId : ""}
               onChange={(e) => {
                 const cand = activeCandidates.find((c) => c.id === e.target.value);
                 if (cand) {
@@ -295,279 +228,234 @@ export const BreakevenWorkspace: React.FC<BreakevenWorkspaceProps> = ({
                   setNegReach(overrideReach && overrideReach > 0 ? String(overrideReach) : "");
                 }
               }}
-              className="h-9 px-3 rounded-[2px] bg-[#F4F0E8] border border-[#BFB7A6] text-xs font-semibold text-[#111816] outline-none"
+              className="input-clean h-8 px-2.5 text-xs outline-none"
             >
-              <option value="">Import channel from live scan...</option>
+              <option value="">Import scanned channel...</option>
               {activeCandidates.map((c) => (
                 <option key={c.id} value={c.id}>
-                  {c.name} ({c.channel_type})
+                  {c.name}
                 </option>
               ))}
             </select>
           )}
-        </div>
 
-        {/* 1-Click Demo Scenario Chips */}
-        <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-[10.5px] uppercase tracking-wider font-bold text-[#6B7571]">
-            Demo Scenarios:
-          </span>
-          {DEMO_SCENARIOS.map((s) => {
-            const isSelected =
-              negPartner === s.partner &&
-              negFee === s.fee &&
-              negRev === s.rev &&
-              negReach === s.reach;
-            return (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => applyScenario(s)}
-                className={`px-2.5 py-1 rounded-[2px] text-[11px] font-semibold border transition cursor-pointer ${
-                  isSelected
-                    ? "bg-[#111816] text-[#F4F0E8] border-[#111816]"
-                    : "bg-[#F4F0E8] text-[#111816] border-[#BFB7A6] hover:border-[#C83214]"
-                }`}
-              >
+          <select
+            value=""
+            onChange={(e) => {
+              const s = DEMO_SCENARIOS.find((x) => x.id === e.target.value);
+              if (s) {
+                setLocalCandidateId(null);
+                setNegPartner(s.partner);
+                setNegFee(s.fee);
+                setNegRev(s.rev);
+                setNegReach(s.reach);
+                setNegCtr(s.ctr);
+                setNegConv(s.conv);
+                setNegReply(s.reply);
+              }
+            }}
+            className="input-clean h-8 px-2.5 text-xs text-[#5E625D] outline-none"
+          >
+            <option value="">Load example quote...</option>
+            {DEMO_SCENARIOS.map((s) => (
+              <option key={s.id} value={s.id}>
                 {s.label}
-              </button>
-            );
-          })}
+              </option>
+            ))}
+          </select>
         </div>
-      </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-        {/* Controls Column */}
-        <div className="xl:col-span-5 space-y-3.5">
-          <div className="p-4 rounded-[2px] bg-[#F4F0E8] border border-[#CFC8B8] space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="text-[10.5px] uppercase tracking-wider font-bold text-[#47524E]">
-                Sponsor Quote &amp; Funnel Assumptions
-              </div>
-              <span className="text-[10.5px] font-mono text-[#6B7571]">
-                Max Rev Cap: {marginLimits.max_safe_rev_share_pct}%
-              </span>
-            </div>
+        <div className="space-y-3 text-xs pt-2 border-t border-[#E6E4DF]">
+          <div>
+            <label className="block text-[11px] font-medium text-[#5E625D] mb-1">Partner Channel</label>
+            <input
+              value={negPartner}
+              onChange={(e) => setNegPartner(e.target.value)}
+              className="input-clean w-full h-8.5 px-3 text-xs outline-none"
+            />
+          </div>
 
-            <div className="grid grid-cols-2 gap-2.5">
-              <div className="col-span-2">
-                <label className="block text-[10.5px] uppercase font-bold text-[#47524E] mb-1">
-                  Partner Channel
-                </label>
-                <input
-                  value={negPartner}
-                  onChange={(e) => setNegPartner(e.target.value)}
-                  className="w-full h-9 px-3 rounded-[2px] bg-white border border-[#BFB7A6] text-xs text-[#111816] outline-none focus:border-[#C83214]"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[10.5px] uppercase font-bold text-[#47524E] mb-1">
-                  Flat Fee Ask (€)
-                </label>
-                <input
-                  type="number"
-                  min={0}
-                  value={negFee}
-                  onChange={(e) => setNegFee(Math.max(0, Number(e.target.value) || 0))}
-                  className="w-full h-9 px-3 rounded-[2px] bg-white border border-[#BFB7A6] text-xs font-mono text-[#111816] outline-none focus:border-[#C83214]"
-                />
-                <input
-                  type="range"
-                  min={0}
-                  max={2500}
-                  step={50}
-                  value={Math.min(2500, Math.max(0, negFee))}
-                  onChange={(e) => setNegFee(Number(e.target.value))}
-                  className="w-full mt-1.5 accent-[#C83214] cursor-pointer"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[10.5px] uppercase font-bold text-[#47524E] mb-1">
-                  Rev-Share (%)
-                </label>
-                <input
-                  type="number"
-                  min={0}
-                  max={100}
-                  step={0.5}
-                  value={negRev}
-                  onChange={(e) => setNegRev(Math.max(0, Number(e.target.value) || 0))}
-                  className="w-full h-9 px-3 rounded-[2px] bg-white border border-[#BFB7A6] text-xs font-mono text-[#111816] outline-none focus:border-[#C83214]"
-                />
-                <input
-                  type="range"
-                  min={0}
-                  max={50}
-                  step={1}
-                  value={Math.min(50, Math.max(0, negRev))}
-                  onChange={(e) => setNegRev(Number(e.target.value))}
-                  className="w-full mt-1.5 accent-[#C83214] cursor-pointer"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[10.5px] uppercase font-bold text-[#47524E] mb-1">
-                  Reach (blank = unknown)
-                </label>
-                <input
-                  type="number"
-                  min={0}
-                  step={500}
-                  placeholder="unknown"
-                  value={negReach}
-                  onChange={(e) => handleReachChange(e.target.value)}
-                  className="w-full h-9 px-3 rounded-[2px] bg-white border border-[#BFB7A6] text-xs font-mono text-[#111816] outline-none focus:border-[#C83214]"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[10.5px] uppercase font-bold text-[#47524E] mb-1">
-                  Assumed CTR ({negCtr}%)
-                </label>
-                <input
-                  type="number"
-                  min={0}
-                  step={0.2}
-                  value={negCtr}
-                  onChange={(e) => setNegCtr(Math.max(0, Number(e.target.value) || 0))}
-                  className="w-full h-9 px-3 rounded-[2px] bg-white border border-[#BFB7A6] text-xs font-mono text-[#111816] outline-none focus:border-[#C83214]"
-                />
-              </div>
-
-              <div className="col-span-2">
-                <div className="flex items-center justify-between mb-1">
-                  <label className="text-[10.5px] uppercase font-bold text-[#47524E]">
-                    Assumed Click-to-Paid Conversion (%)
-                  </label>
-                  <span className="text-[11px] font-mono font-bold text-[#111816]">{negConv}%</span>
-                </div>
-                <div className="flex items-center gap-2.5">
-                  <input
-                    type="range"
-                    min={0.5}
-                    max={8}
-                    step={0.25}
-                    value={Math.min(8, Math.max(0.5, negConv))}
-                    onChange={(e) => setNegConv(Number(e.target.value))}
-                    className="flex-1 accent-[#111816] cursor-pointer"
-                  />
-                  <input
-                    type="number"
-                    min={0}
-                    step={0.2}
-                    value={negConv}
-                    onChange={(e) => setNegConv(Math.max(0, Number(e.target.value) || 0))}
-                    className="w-20 h-9 px-2.5 rounded-[2px] bg-white border border-[#BFB7A6] text-xs font-mono text-[#111816] outline-none focus:border-[#C83214]"
-                  />
-                </div>
-              </div>
+          <div className="grid grid-cols-2 gap-2.5">
+            <div>
+              <label className="block text-[11px] font-medium text-[#5E625D] mb-1">Flat Fee Ask (€)</label>
+              <input
+                type="number"
+                min={0}
+                value={negFee}
+                onChange={(e) => setNegFee(Math.max(0, Number(e.target.value) || 0))}
+                className="input-clean w-full h-8.5 px-2.5 text-xs font-mono outline-none"
+              />
+              <input
+                type="range"
+                min={0}
+                max={2500}
+                step={50}
+                value={Math.min(2500, Math.max(0, negFee))}
+                onChange={(e) => setNegFee(Number(e.target.value))}
+                className="w-full mt-1.5 accent-[#14453D] cursor-pointer"
+              />
             </div>
 
             <div>
-              <label className="block text-[10.5px] uppercase font-bold text-[#47524E] mb-1">
-                Partner Reply Quote
-              </label>
-              <textarea
-                rows={3}
-                value={negReply}
-                onChange={(e) => setNegReply(e.target.value)}
-                className="w-full px-3 py-2 rounded-[2px] bg-white border border-[#BFB7A6] text-xs text-[#111816] outline-none focus:border-[#C83214]"
+              <label className="block text-[11px] font-medium text-[#5E625D] mb-1">Rev-Share (%)</label>
+              <input
+                type="number"
+                min={0}
+                max={100}
+                step={0.5}
+                value={negRev}
+                onChange={(e) => setNegRev(Math.max(0, Number(e.target.value) || 0))}
+                className="input-clean w-full h-8.5 px-2.5 text-xs font-mono outline-none"
+              />
+              <input
+                type="range"
+                min={0}
+                max={50}
+                step={1}
+                value={Math.min(50, Math.max(0, negRev))}
+                onChange={(e) => setNegRev(Number(e.target.value))}
+                className="w-full mt-1.5 accent-[#14453D] cursor-pointer"
               />
             </div>
           </div>
 
+          <div className="grid grid-cols-2 gap-2.5">
+            <div>
+              <label className="block text-[11px] font-medium text-[#5E625D] mb-1">
+                Reach (blank = unknown)
+              </label>
+              <input
+                type="number"
+                min={0}
+                step={500}
+                placeholder="unknown"
+                value={negReach}
+                onChange={(e) => handleReachChange(e.target.value)}
+                className="input-clean w-full h-8.5 px-2.5 text-xs font-mono outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-medium text-[#5E625D] mb-1">CTR ({negCtr}%)</label>
+              <input
+                type="number"
+                min={0}
+                step={0.2}
+                value={negCtr}
+                onChange={(e) => setNegCtr(Math.max(0, Number(e.target.value) || 0))}
+                className="input-clean w-full h-8.5 px-2.5 text-xs font-mono outline-none"
+              />
+            </div>
+          </div>
+
+          <div>
+            <div className="flex justify-between text-[11px] text-[#5E625D] mb-1">
+              <span>Click-to-Paid Conv (%)</span>
+              <span className="font-mono font-semibold text-[#161816]">{negConv}%</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <input
+                type="range"
+                min={0.5}
+                max={8}
+                step={0.25}
+                value={Math.min(8, Math.max(0.5, negConv))}
+                onChange={(e) => setNegConv(Number(e.target.value))}
+                className="flex-1 accent-[#14453D] cursor-pointer"
+              />
+              <input
+                type="number"
+                min={0}
+                step={0.2}
+                value={negConv}
+                onChange={(e) => setNegConv(Math.max(0, Number(e.target.value) || 0))}
+                className="input-clean w-18 h-8 px-2 text-xs font-mono outline-none"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-[11px] font-medium text-[#5E625D] mb-1">Partner Quote Note</label>
+            <textarea
+              rows={2}
+              value={negReply}
+              onChange={(e) => setNegReply(e.target.value)}
+              className="input-clean w-full px-3 py-2 text-xs outline-none"
+            />
+          </div>
+
           {negError && (
-            <div className="p-2.5 rounded-[2px] bg-[#FCF0F2] border border-[#E2A3AF] text-xs text-[#9E1B32]">
+            <div className="p-2 rounded bg-[#FFF1F2] border border-[#FECDD3] text-xs text-[#9F1239]">
               {negError}
             </div>
           )}
 
           <button
+            type="button"
             onClick={onNegotiate}
             disabled={computing}
-            className="cta-vermilion w-full h-10 rounded-[2px] text-xs font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+            className="btn-primary w-full h-9 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
           >
-            {computing ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-            ) : (
-              <Calculator className="w-3.5 h-3.5" />
-            )}
-            Verify &amp; Draft Counter (/api/negotiate)
+            {computing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Calculator className="w-3.5 h-3.5" />}
+            Verify &amp; Draft Counter-Offer
           </button>
         </div>
+      </section>
 
-        {/* Visual Output Column */}
-        <div className="xl:col-span-7 space-y-4">
-          {/* Unknown-Reach Unit-Economics Floor Card */}
-          {!activeResult.reach_known && (
-            <div className="rounded-[2px] border border-[#DEC07D] bg-[#FCF5E6] p-4 space-y-3">
-              <div className="flex items-center justify-between gap-2 flex-wrap">
-                <div className="flex items-center gap-2">
-                  <AlertTriangle className="w-4 h-4 text-[#8F5105] shrink-0" />
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#7C4706]">
-                    Unknown-Reach Unit-Economics Floor
-                  </span>
-                </div>
-                <span className="px-2 py-0.5 rounded-[2px] text-[10px] font-bold bg-white border border-[#DEC07D] text-[#7C4706]">
-                  Zero Synthetic Reach Policy
-                </span>
+      {/* RIGHT COLUMN (64%): Profit Curves, Sensitivity Grid & Counter-Offer */}
+      <section className="lg:col-span-8 bg-white flex flex-col min-h-0 lg:h-full lg:overflow-y-auto p-5 sm:p-6">
+        <div className="max-w-3xl space-y-5">
+          {/* 3-Metric Verdict Strip */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div className="p-3.5 rounded-lg bg-[#FAF9F7] border border-[#E6E4DF]">
+              <div className="text-[11px] text-[#5E625D]">Break-Even Signups</div>
+              <div className="font-mono text-lg font-bold text-[#161816] mt-0.5 tnum">
+                {activeResult.required_break_even_signups.toFixed(2)}
               </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
-                <div className="p-2.5 rounded-[2px] bg-white border border-[#DEC07D]">
-                  <div className="text-[10px] uppercase font-bold text-[#6B7571]">GP / Signup</div>
-                  <div className="font-mono font-bold text-base text-[#111816] mt-0.5 tnum">
-                    €{activeResult.gp_per_signup_eur.toFixed(2)}
-                  </div>
-                </div>
-                <div className="p-2.5 rounded-[2px] bg-white border border-[#9BCBB7]">
-                  <div className="text-[10px] uppercase font-bold text-[#0E5A3E]">Max Safe CPA</div>
-                  <div className="font-mono font-bold text-base text-[#0E5A3E] mt-0.5 tnum">
-                    €{activeResult.max_safe_bounty_per_signup_eur.toFixed(2)}
-                  </div>
-                </div>
-                <div className="p-2.5 rounded-[2px] bg-white border border-[#DEC07D]">
-                  <div className="text-[10px] uppercase font-bold text-[#7C4706]">Break-Even Signups</div>
-                  <div className="font-mono font-bold text-base text-[#7C4706] mt-0.5 tnum">
-                    {activeResult.required_break_even_signups.toFixed(2)}
-                  </div>
-                </div>
-                <div className="p-2.5 rounded-[2px] bg-white border border-[#CFC8B8]">
-                  <div className="text-[10px] uppercase font-bold text-[#47524E]">Safe Rev-Share Cap</div>
-                  <div className="font-mono font-bold text-base text-[#111816] mt-0.5 tnum">
-                    ≤{marginLimits.max_safe_rev_share_pct.toFixed(1)}%
-                  </div>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-                <div className="p-3 rounded-[2px] bg-[#FCF0F2] border border-[#E2A3AF] text-[#9E1B32]">
-                  <div className="text-[10px] uppercase font-bold">Flat Fee Exposure</div>
-                  <div className="font-semibold mt-0.5">
-                    €{activeResult.asked_flat_fee_eur.toFixed(0)} upfront risk requires{" "}
-                    <span className="font-mono font-bold">
-                      {activeResult.required_break_even_signups.toFixed(2)}
-                    </span>{" "}
-                    paid signups just to reach €0 margin.
-                  </div>
-                </div>
-                <div className="p-3 rounded-[2px] bg-[#EEF6F2] border border-[#9BCBB7] text-[#0E5A3E]">
-                  <div className="text-[10px] uppercase font-bold">Safe Bounty Alternative</div>
-                  <div className="font-semibold mt-0.5">
-                    €0 upfront +{" "}
-                    <span className="font-mono font-bold">
-                      €{activeResult.max_safe_bounty_per_signup_eur.toFixed(2)}
-                    </span>
-                    /paid signup preserves {Math.round((1 - runParams.risk_buffer) * 100)}% safety buffer on every conversion.
-                  </div>
-                </div>
+              <div className="font-mono text-[10.5px] text-[#8A8E88]">
+                GP €{activeResult.gp_per_signup_eur.toFixed(2)} / signup
               </div>
             </div>
-          )}
 
-          {/* ProfitChart: Handles both Known-Reach Curves and Unknown-Reach Frontier SVG */}
+            <div className="p-3.5 rounded-lg bg-[#FAF9F7] border border-[#E6E4DF]">
+              <div className="text-[11px] text-[#5E625D]">Required Conv %</div>
+              <div className="font-mono text-lg font-bold text-[#161816] mt-0.5 tnum">
+                {activeResult.required_break_even_conv_pct !== null &&
+                activeResult.required_break_even_conv_pct !== undefined
+                  ? `${activeResult.required_break_even_conv_pct}%`
+                  : "unknown"}
+              </div>
+              <div className="font-mono text-[10.5px] text-[#8A8E88]">
+                {activeResult.required_safe_conv_pct
+                  ? `Safe w/ buffer: ${activeResult.required_safe_conv_pct}%`
+                  : `Rev cap <= ${marginLimits.max_safe_rev_share_pct}%`}
+              </div>
+            </div>
+
+            <div className="p-3.5 rounded-lg bg-[#ECFDF5]/60 border border-[#A7F3D0]">
+              <div className="text-[11px] text-[#065F46]">Max Safe Flat Fee</div>
+              <div className="font-mono text-lg font-bold text-[#065F46] mt-0.5 tnum">
+                {activeResult.max_safe_flat_fee_eur !== null &&
+                activeResult.max_safe_flat_fee_eur !== undefined
+                  ? `€${activeResult.max_safe_flat_fee_eur}`
+                  : "unknown"}
+              </div>
+              <div className="font-mono text-[10.5px] text-[#065F46]">
+                Max Bounty: €{activeResult.max_safe_bounty_per_signup_eur.toFixed(2)}/signup
+              </div>
+            </div>
+          </div>
+
+          <div
+            className={`p-3.5 rounded-lg border text-xs leading-relaxed ${
+              activeResult.is_profitable_at_ask
+                ? "bg-[#ECFDF5] border-[#A7F3D0] text-[#065F46]"
+                : "bg-[#FFF1F2] border-[#FECDD3] text-[#9F1239]"
+            }`}
+          >
+            {activeResult.recommendation}
+          </div>
+
           <ProfitChart
             reach={parsedNegReach ?? 0}
             ctrPct={negCtr}
@@ -583,259 +471,127 @@ export const BreakevenWorkspace: React.FC<BreakevenWorkspaceProps> = ({
             reachKnown={activeResult.reach_known}
           />
 
-          {/* Live Summary Cards */}
-          <div className="space-y-3.5">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-              <div className="p-3.5 rounded-[2px] bg-[#F4F0E8] border border-[#CFC8B8]">
-                <div className="text-[10.5px] text-[#47524E] uppercase font-bold">
-                  Break-Even Signups
+          {activeResult.sensitivity_table && activeResult.sensitivity_table.length > 0 && (
+            <div className="rounded-lg border border-[#E6E4DF] bg-white p-4 space-y-3">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <div className="text-xs font-semibold text-[#161816]">
+                  CTR x Conversion Sensitivity
                 </div>
-                <div className="font-bold font-mono text-lg text-[#111816] mt-1 tnum">
-                  {activeResult.required_break_even_signups.toFixed(2)}
-                </div>
-                <div className="text-[10.5px] font-mono text-[#6B7571] mt-0.5">
-                  GP €{activeResult.gp_per_signup_eur.toFixed(2)} / signup
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowAllRows((v) => !v)}
+                  className="px-2.5 py-1 rounded bg-[#FAF9F7] border border-[#E6E4DF] text-[11px] font-medium text-[#161816] cursor-pointer"
+                >
+                  {showAllRows ? "Hide Table" : "16-Row Table"}
+                </button>
               </div>
 
-              <div className="p-3.5 rounded-[2px] bg-[#FDF2EE] border border-[#F5C7BA]">
-                <div className="text-[10.5px] text-[#8E200B] uppercase font-bold">
-                  Required Conv %
-                </div>
-                <div className="font-bold font-mono text-lg text-[#9C230C] mt-1 tnum">
-                  {activeResult.required_break_even_conv_pct !== null &&
-                  activeResult.required_break_even_conv_pct !== undefined
-                    ? `${activeResult.required_break_even_conv_pct}%`
-                    : "unknown"}
-                </div>
-                {activeResult.required_safe_conv_pct !== null &&
-                  activeResult.required_safe_conv_pct !== undefined && (
-                    <div className="text-[10.5px] font-mono text-[#8E200B] mt-0.5">
-                      Safe w/ buffer: {activeResult.required_safe_conv_pct}%
-                    </div>
-                  )}
-              </div>
-
-              <div className="p-3.5 rounded-[2px] bg-[#EEF6F2] border border-[#9BCBB7]">
-                <div className="text-[10.5px] text-[#0E5A3E] uppercase font-bold">
-                  Max Safe Flat Fee
-                </div>
-                <div className="font-bold font-mono text-lg text-[#0E5A3E] mt-1 tnum">
-                  {activeResult.max_safe_flat_fee_eur !== null &&
-                  activeResult.max_safe_flat_fee_eur !== undefined
-                    ? `€${activeResult.max_safe_flat_fee_eur}`
-                    : "unknown"}
-                </div>
-                <div className="text-[10.5px] font-mono text-[#0E5A3E] mt-0.5">
-                  Max Bounty: €{activeResult.max_safe_bounty_per_signup_eur.toFixed(2)}/signup
-                </div>
-              </div>
-            </div>
-
-            {/* Profitability Verdict Banner */}
-            <div
-              className={`p-3.5 rounded-[2px] border text-xs font-medium flex items-start gap-2.5 ${
-                activeResult.is_profitable_at_ask
-                  ? "bg-[#EEF6F2] border-[#9BCBB7] text-[#0E5A3E]"
-                  : "bg-[#FCF0F2] border-[#E2A3AF] text-[#9E1B32]"
-              }`}
-            >
-              {activeResult.is_profitable_at_ask ? (
-                <CheckCircle2 className="w-4 h-4 text-[#0E5A3E] shrink-0 mt-0.5" />
-              ) : (
-                <ShieldCheck className="w-4 h-4 text-[#9E1B32] shrink-0 mt-0.5" />
-              )}
-              <span className="leading-relaxed">{activeResult.recommendation}</span>
-            </div>
-
-            {/* Color-Coded 4x4 Sensitivity Matrix */}
-            {activeResult.sensitivity_table && activeResult.sensitivity_table.length > 0 && (
-              <div className="rounded-[2px] border border-[#CFC8B8] bg-white p-4 space-y-3">
-                <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <div>
-                    <div className="text-xs font-bold text-[#111816]">
-                      4×4 Sensitivity Matrix (CTR x Click-to-Paid Conversion)
-                    </div>
-                    <div className="text-[11px] text-[#6B7571]">
-                      Emerald = Within {Math.round((1 - runParams.risk_buffer) * 100)}% safe buffer · Ochre = Profitable inside risk buffer · Crimson = Net negative
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setShowAllRows((v) => !v)}
-                    className="px-2.5 py-1 rounded-[2px] bg-[#F4F0E8] border border-[#BFB7A6] text-[11px] font-semibold text-[#111816] hover:border-[#C83214] cursor-pointer"
-                  >
-                    {showAllRows ? "Hide 16-Row Ledger" : "View 16-Row Ledger"}
-                  </button>
-                </div>
-
-                <div className="overflow-x-auto">
-                  <table className="w-full border-separate border-spacing-1.5 text-[11px]">
-                    <thead>
-                      <tr>
-                        <th className="text-left px-2 py-1 text-[10px] uppercase tracking-wider font-bold text-[#47524E]">
-                          CTR \ Conv
+              <div className="overflow-x-auto">
+                <table className="w-full border-separate border-spacing-1 text-[11px]">
+                  <thead>
+                    <tr className="text-[#5E625D] font-mono">
+                      <th className="text-left px-2 py-1">CTR \ Conv</th>
+                      {CONV_AXES.map((conv) => (
+                        <th key={conv} className="text-center px-2 py-1">
+                          {conv}%
                         </th>
-                        {CONV_AXES.map((conv) => (
-                          <th
-                            key={`col-${conv}`}
-                            className="text-center px-2 py-1 text-[10.5px] font-mono font-bold text-[#111816]"
-                          >
-                            {conv}% Conv
-                          </th>
-                        ))}
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {CTR_AXES.map((ctr) => (
+                      <tr key={ctr}>
+                        <td className="px-2 py-1 font-mono font-semibold text-[#161816] whitespace-nowrap">
+                          {ctr}% CTR
+                        </td>
+                        {CONV_AXES.map((conv) => {
+                          const cell = matrixLookup.get(`${ctr}-${conv}`);
+                          if (!cell) return <td key={conv} />;
+                          const cls = cell.within_safe_buffer
+                            ? "heatmap-cell-safe"
+                            : cell.net_profit_eur >= 0
+                            ? "heatmap-cell-warn"
+                            : "heatmap-cell-danger";
+                          const isNear = Math.abs(ctr - negCtr) <= 0.3 && Math.abs(conv - negConv) <= 0.55;
+                          return (
+                            <td
+                              key={conv}
+                              className={`rounded border px-2 py-1.5 text-center font-mono tnum ${cls} ${
+                                isNear ? "ring-2 ring-[#161816]" : ""
+                              }`}
+                            >
+                              <div className="font-semibold">
+                                {cell.net_profit_eur >= 0 ? "+" : "-"}€{Math.abs(cell.net_profit_eur).toFixed(0)}
+                              </div>
+                              <div className="text-[10px] opacity-80">{cell.expected_paid_signups} signups</div>
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {showAllRows && (
+                <div className="rounded border border-[#E6E4DF] overflow-x-auto">
+                  <table className="w-full text-[11px] text-left font-mono">
+                    <thead className="bg-[#FAF9F7] border-b border-[#E6E4DF] text-[#5E625D]">
+                      <tr>
+                        <th className="px-2.5 py-1.5">CTR</th>
+                        <th className="px-2.5 py-1.5">Conv</th>
+                        <th className="px-2.5 py-1.5">Clicks</th>
+                        <th className="px-2.5 py-1.5">Signups</th>
+                        <th className="px-2.5 py-1.5">GP</th>
+                        <th className="px-2.5 py-1.5">Net</th>
                       </tr>
                     </thead>
-                    <tbody>
-                      {CTR_AXES.map((ctr) => (
-                        <tr key={`row-${ctr}`}>
-                          <td className="px-2 py-1.5 font-mono font-bold text-[#111816] whitespace-nowrap">
-                            {ctr}% CTR
+                    <tbody className="divide-y divide-[#E6E4DF]">
+                      {activeResult.sensitivity_table.map((r, i) => (
+                        <tr key={i}>
+                          <td className="px-2.5 py-1">{r.ctr_pct}%</td>
+                          <td className="px-2.5 py-1">{r.conv_pct}%</td>
+                          <td className="px-2.5 py-1">{r.expected_clicks}</td>
+                          <td className="px-2.5 py-1">{r.expected_paid_signups}</td>
+                          <td className="px-2.5 py-1">€{r.expected_gross_profit_eur}</td>
+                          <td className={`px-2.5 py-1 font-semibold ${r.net_profit_eur >= 0 ? "text-[#065F46]" : "text-[#9F1239]"}`}>
+                            €{r.net_profit_eur}
                           </td>
-                          {CONV_AXES.map((conv) => {
-                            const cell = matrixLookup.get(`${ctr}-${conv}`);
-                            if (!cell) return <td key={`empty-${ctr}-${conv}`} />;
-                            const cellClass = cell.within_safe_buffer
-                              ? "heatmap-cell-safe"
-                              : cell.net_profit_eur >= 0
-                              ? "heatmap-cell-warn"
-                              : "heatmap-cell-danger";
-                            const isNearestAssumed =
-                              Math.abs(ctr - negCtr) <= 0.3 && Math.abs(conv - negConv) <= 0.55;
-                            return (
-                              <td
-                                key={`cell-${ctr}-${conv}`}
-                    className={`rounded-[2px] border px-2.5 py-2 text-center font-mono transition ${cellClass} ${
-                      isNearestAssumed ? "outline-2 outline-[#111816] outline-offset-[-2px]" : ""
-                    }`}
-                              >
-                                <div className="font-bold text-xs tnum">
-                                  {cell.net_profit_eur >= 0 ? "+" : "-"}€
-                                  {Math.abs(cell.net_profit_eur).toFixed(0)}
-                                </div>
-                                <div className="text-[10px] opacity-85 tnum">
-                                  {cell.expected_paid_signups} signups
-                                </div>
-                                <div className="text-[9.5px] font-sans font-bold uppercase tracking-wide mt-0.5">
-                                  {cell.within_safe_buffer
-                                    ? "SAFE"
-                                    : cell.net_profit_eur >= 0
-                                    ? "BUFFER"
-                                    : "LOSS"}
-                                </div>
-                              </td>
-                            );
-                          })}
                         </tr>
                       ))}
                     </tbody>
                   </table>
                 </div>
+              )}
+            </div>
+          )}
 
-                {showAllRows && (
-                  <div className="rounded-[2px] border border-[#CFC8B8] overflow-x-auto">
-                    <table className="w-full text-[11px] text-left">
-                      <thead className="bg-[#111816] text-[#F4F0E8] uppercase text-[10px] tracking-wider">
-                        <tr>
-                          <th className="px-3 py-2">CTR</th>
-                          <th className="px-3 py-2">Conv</th>
-                          <th className="px-3 py-2">Clicks</th>
-                          <th className="px-3 py-2">Signups</th>
-                          <th className="px-3 py-2">Gross Profit</th>
-                          <th className="px-3 py-2">Net vs Ask</th>
-                          <th className="px-3 py-2">Verdict</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-[#CFC8B8] text-[#111816] font-mono">
-                        {activeResult.sensitivity_table.map((row, idx) => (
-                          <tr
-                            key={idx}
-                            className={
-                              row.within_safe_buffer
-                                ? "bg-[#EEF6F2]/60"
-                                : row.net_profit_eur >= 0
-                                ? "bg-[#FCF5E6]/60"
-                                : "bg-[#FCF0F2]/40"
-                            }
-                          >
-                            <td className="px-3 py-1.5">{row.ctr_pct}%</td>
-                            <td className="px-3 py-1.5">{row.conv_pct}%</td>
-                            <td className="px-3 py-1.5">{row.expected_clicks}</td>
-                            <td className="px-3 py-1.5">{row.expected_paid_signups}</td>
-                            <td className="px-3 py-1.5">€{row.expected_gross_profit_eur}</td>
-                            <td
-                              className={`px-3 py-1.5 font-bold ${
-                                row.net_profit_eur >= 0 ? "text-[#0E5A3E]" : "text-[#9E1B32]"
-                              }`}
-                            >
-                              €{row.net_profit_eur}
-                            </td>
-                            <td className="px-3 py-1.5 font-sans font-bold">
-                              <span
-                                className={`px-1.5 py-0.5 rounded text-[10px] border ${
-                                  row.within_safe_buffer
-                                    ? "bg-[#EEF6F2] text-[#0E5A3E] border-[#9BCBB7]"
-                                    : row.net_profit_eur >= 0
-                                    ? "bg-[#FCF5E6] text-[#7C4706] border-[#DEC07D]"
-                                    : "bg-[#FCF0F2] text-[#9E1B32] border-[#E2A3AF]"
-                                }`}
-                              >
-                                {row.within_safe_buffer
-                                  ? "SAFE"
-                                  : row.net_profit_eur >= 0
-                                  ? "THIN"
-                                  : "LOSS"}
-                              </span>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
+          {displayedCounter && (
+            <div className="p-4 rounded-lg bg-[#161816] text-white space-y-2.5 text-xs">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <span className="font-mono text-[11px] text-[#6EE7B7] font-semibold">
+                  {displayedCounter.counter_offer_summary}
+                </span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onCopy(
+                      "counter-draft",
+                      `Subject: ${displayedCounter.reply_subject}\n\n${displayedCounter.reply_body}`
+                    )
+                  }
+                  className="px-2.5 py-1 rounded bg-[#2B2F2B] hover:bg-[#3A3F3A] text-white text-[11px] font-medium inline-flex items-center gap-1 cursor-pointer"
+                >
+                  {copiedId === "counter-draft" ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                  {copiedId === "counter-draft" ? "Copied" : "Copy Counter"}
+                </button>
               </div>
-            )}
-
-            {/* Deep Forest Spruce Counter-Offer Draft Card */}
-            {displayedCounter && (
-              <div className="p-4 rounded-[2px] bg-[#111816] text-[#F4F0E8] border border-[#1C2623] text-xs space-y-2.5 ">
-                <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="px-2 py-0.5 bg-[#1C2623] border border-[#34443F] text-[#E09B32] font-mono text-[10.5px] font-bold">
-                      {displayedCounter.counter_offer_summary}
-                    </span>
-                    <span className="font-mono text-[10px] uppercase tracking-wider text-[#9BA6A2] font-semibold">
-                      {displayedCounter.isDeterministicPreview
-                        ? "Deterministic Zero-Key Counter"
-                        : "Verified Server Counter Draft"}
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onCopy(
-                        "counter-draft",
-                        `Subject: ${displayedCounter.reply_subject}\n\n${displayedCounter.reply_body}`
-                      )
-                    }
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[2px] bg-[#C83214] hover:bg-[#9C230C] text-white text-[11px] font-semibold cursor-pointer"
-                  >
-                    {copiedId === "counter-draft" ? (
-                      <Check className="w-3 h-3" />
-                    ) : (
-                      <Copy className="w-3 h-3" />
-                    )}
-                    {copiedId === "counter-draft" ? "Copied" : "Copy Counter"}
-                  </button>
-                </div>
-
-                <div className="font-bold text-white">{displayedCounter.reply_subject}</div>
-                <p className="text-[#D4E2DF] leading-relaxed">{displayedCounter.reply_body}</p>
-              </div>
-            )}
-          </div>
+              <div className="font-semibold">{displayedCounter.reply_subject}</div>
+              <p className="text-[#D5D7D2] leading-relaxed">{displayedCounter.reply_body}</p>
+            </div>
+          )}
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
   );
 };

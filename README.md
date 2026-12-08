@@ -16,9 +16,11 @@ cd reachbridge
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env   # Add at least one free API key (Groq, Gemini, or Mistral) or run Ollama locally
-streamlit run app.py
+cp .env.example .env   # Add free GROQ_API_KEY / GEMINI_API_KEY / MISTRAL_API_KEY or run Ollama locally
+uvicorn server:app --host 0.0.0.0 --port 8000
 ```
+
+Then open `http://localhost:8000` in your browser.
 
 ## Run Automated Verification Suite
 

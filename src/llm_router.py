@@ -34,14 +34,25 @@ def _strip_json_fences(raw: str) -> str:
     return cleaned
 
 
-def check_ollama_available(ollama_url: str) -> bool:
+def list_ollama_models(ollama_url: str) -> List[str]:
     if not ollama_url:
-        return False
+        return []
     try:
-        resp = httpx.get(f"{ollama_url.rstrip('/')}/api/tags", timeout=0.8)
-        return resp.status_code == 200
-    except httpx.HTTPError:
-        return False
+        resp = httpx.get(f"{ollama_url.rstrip('/')}/api/tags", timeout=1.0)
+        if resp.status_code != 200:
+            return []
+        models = [
+            str(m.get("name", "")).strip()
+            for m in resp.json().get("models", [])
+            if m.get("name") and "embed" not in str(m.get("name", "")).lower()
+        ]
+        return models
+    except Exception:
+        return []
+
+
+def check_ollama_available(ollama_url: str) -> bool:
+    return len(list_ollama_models(ollama_url)) > 0
 
 
 class FreeLLMRouter:
@@ -59,8 +70,10 @@ class FreeLLMRouter:
         self.groq_key = (keys.get("groq") or os.getenv("GROQ_API_KEY") or "").strip()
         self.gemini_key = (keys.get("gemini") or os.getenv("GEMINI_API_KEY") or "").strip()
         self.mistral_key = (keys.get("mistral") or os.getenv("MISTRAL_API_KEY") or "").strip()
-        self.ollama_url = (ollama_url or os.getenv("OLLAMA_URL") or "http://localhost:11434").strip()
-        self._ollama_ok: Optional[bool] = None if check_local_ollama else False
+        self.ollama_url = (
+            ollama_url if ollama_url is not None else (os.getenv("OLLAMA_URL") or "http://localhost:11434")
+        ).strip()
+        self._ollama_models: Optional[List[str]] = None if check_local_ollama else []
 
     def available_providers(self) -> List[str]:
         avail: List[str] = []
@@ -70,11 +83,20 @@ class FreeLLMRouter:
             avail.append("gemini")
         if self.mistral_key:
             avail.append("mistral")
-        if self._ollama_ok is None:
-            self._ollama_ok = check_ollama_available(self.ollama_url)
-        if self._ollama_ok:
+        if self._ollama_models is None:
+            self._ollama_models = list_ollama_models(self.ollama_url)
+        if self._ollama_models:
             avail.append("ollama")
         return avail
+
+    def resolve_model(self, provider: str, role: str) -> str:
+        if provider == "ollama":
+            override = os.getenv("REACHBRIDGE_OLLAMA_MODEL", "").strip()
+            if override:
+                return override
+            if self._ollama_models:
+                return self._ollama_models[0]
+        return PROVIDER_SPECS[provider].default_models.get(role, "default")
 
     def _call_provider(
         self,
@@ -155,13 +177,14 @@ class FreeLLMRouter:
                     {"role": "user", "content": user_prompt},
                 ],
                 "format": "json",
+                "think": False,
                 "stream": False,
-                "options": {"temperature": 0.2},
+                "options": {"temperature": 0.2, "num_ctx": 4096},
             }
             resp = httpx.post(
                 f"{self.ollama_url.rstrip('/')}/api/chat",
                 json=payload,
-                timeout=45.0,
+                timeout=180.0,
             )
             resp.raise_for_status()
             data = resp.json()
@@ -204,7 +227,7 @@ class FreeLLMRouter:
         failed_prev = ""
 
         for provider in priority:
-            model = PROVIDER_SPECS[provider].default_models.get(role, "default")
+            model = self.resolve_model(provider, role)
             cache_key = f"{provider}|{model}|{schema_cls.__name__}|{system_prompt}|{user_prompt}"
 
             if use_cache:

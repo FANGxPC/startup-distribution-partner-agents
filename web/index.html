@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ReachBridge — Distribution-Partner War-Room</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-badge">RB</div>
+        <div>
+          <h1>ReachBridge</h1>
+          <span>Distribution-Partner Agent</span>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-btn active" data-view="mission"><span class="nav-step">1</span>Mission &amp; Live Scan</button>
+        <button class="nav-btn" data-view="graph"><span class="nav-step">2</span>Overlap Graph &amp; Proof</button>
+        <button class="nav-btn" data-view="checkpoint"><span class="nav-step">3</span>Debate &amp; Human Gate</button>
+        <button class="nav-btn" data-view="kits"><span class="nav-step">4</span>Partner Kits &amp; Negotiate</button>
+        <button class="nav-btn" data-view="memory"><span class="nav-step">5</span>Memory, Testers &amp; AI Log</button>
+      </nav>
+
+      <div class="side-section">
+        <div class="side-title">Free AI Providers ($0.00)</div>
+        <div id="providerPills" class="provider-pills"></div>
+        <details>
+          <summary style="cursor:pointer; font-size:12px; color:var(--accent); margin-bottom:8px;">Configure Free Keys / Ollama</summary>
+          <div class="field"><label>Groq Key</label><input id="keyGroq" type="password" placeholder="Enter Groq API key" /></div>
+          <div class="field"><label>Gemini Key</label><input id="keyGemini" type="password" placeholder="Enter Gemini API key" /></div>
+          <div class="field"><label>Mistral Key</label><input id="keyMistral" type="password" placeholder="..." /></div>
+          <div class="field"><label>Ollama URL</label><input id="ollamaUrl" type="text" value="http://localhost:11434" /></div>
+          <button id="checkProvidersBtn" class="btn btn-sm" style="width:100%;">Verify Providers</button>
+        </details>
+      </div>
+
+      <div class="side-section">
+        <div class="side-title">Saved Mission Threads</div>
+        <select id="savedRunsSelect"></select>
+        <button id="loadRunBtn" class="btn btn-sm" style="width:100%; margin-top:8px;">Load Saved Thread</button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main">
+      <header class="topbar">
+        <div class="kpi"><div class="kpi-label">Runtime AI Cost</div><div class="kpi-val green" id="kpiCost">$0.00</div></div>
+        <div class="kpi"><div class="kpi-label">Live LLM Tokens</div><div class="kpi-val" id="kpiTokens">0</div></div>
+        <div class="kpi"><div class="kpi-label">Cache Hits</div><div class="kpi-val cyan" id="kpiCache">0 / 0</div></div>
+        <div class="kpi"><div class="kpi-label">Agent Runtime</div><div class="kpi-val" id="kpiRuntime">—</div></div>
+        <div class="kpi"><div class="kpi-label">Manual Baseline</div><div class="kpi-val">~6.5 hrs/wk</div></div>
+      </header>
+
+      <div class="content">
+        <!-- VIEW 1: MISSION & LIVE SCAN -->
+        <section id="view-mission" class="view active">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Weekly Distribution Mission (100% Live Feeds — Zero Mock Data)</h2>
+                <p class="subtitle">Reverse-engineer where competitors won distribution, kill dead channels deterministically, and lock margin-safe partnerships.</p>
+              </div>
+            </div>
+
+            <div class="side-title">Quick-Fill Real Startup Input Templates (Triggers Full Live Scan)</div>
+            <div id="presetChips" class="preset-row"></div>
+
+            <div class="grid-2">
+              <div>
+                <div class="field"><label>Startup Name</label><input id="sName" type="text" placeholder="SyncPulse" /></div>
+                <div class="field"><label>Startup URL</label><input id="sUrl" type="text" placeholder="https://..." /></div>
+                <div class="field"><label>One-Liner Value Proposition</label><textarea id="sOneLiner" rows="3"></textarea></div>
+                <div class="field"><label>Target ICP</label><input id="sIcp" type="text" /></div>
+              </div>
+              <div>
+                <div class="field"><label>Niche Keywords (comma-separated)</label><input id="sKeywords" type="text" /></div>
+                <div class="field"><label>Competitors to Reverse-Engineer (comma-separated)</label><input id="sCompetitors" type="text" /></div>
+                <div class="field"><label>Verified Capabilities ONLY (one per line — anti-overpromise truth base)</label><textarea id="sCaps" rows="3"></textarea></div>
+                <div class="grid-3">
+                  <div class="field"><label>LTV (€)</label><input id="sLtv" type="number" value="240" /></div>
+                  <div class="field"><label>Gross Margin (%)</label><input id="sMargin" type="number" value="80" /></div>
+                  <div class="field"><label>Weekly Cap (hrs)</label><input id="sHours" type="number" step="0.5" value="2.5" /></div>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex; gap:12px; align-items:center; margin-top:6px;">
+              <button id="startScanBtn" class="btn btn-primary">Launch Multi-Agent Live Scan</button>
+              <span id="missionMsg" class="subtitle"></span>
+            </div>
+          </div>
+
+          <div id="liveProgressCard" class="card" style="display:none;">
+            <div class="card-header">
+              <h3 class="card-title">Live Multi-Agent Execution Trace</h3>
+              <span id="liveStatusPill" class="pill info">RUNNING</span>
+            </div>
+            <div class="stepper">
+              <div class="step-node" data-step="scout"><strong>1. Scout</strong><br/>iTunes, RSS, YT, GH, HN</div>
+              <div class="step-node" data-step="filter"><strong>2. Firewall (0 tok)</strong><br/>&gt;45d &amp; Margin Math</div>
+              <div class="step-node" data-step="analyst"><strong>3. Analyst</strong><br/>Quotes &amp; Topic Gaps</div>
+              <div class="step-node" data-step="strategist"><strong>4. Strategist ↔ Critic</strong><br/>Cyclic Debate Loop</div>
+              <div class="step-node" data-step="checkpoint"><strong>5. Human Gate</strong><br/>Durable Interrupt</div>
+            </div>
+            <div id="liveLogs" class="log-box"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: OVERLAP GRAPH & EVIDENCE -->
+        <section id="view-graph" class="view">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Interactive Competitor-to-Partner Overlap Graph</h2>
+                <p class="subtitle">Click any node on the canvas to inspect real fetched episodes, HTTP status, quotes, and public submission links.</p>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-sm graph-filter active" data-filter="all">All</button>
+                <button class="btn btn-sm graph-filter" data-filter="green">Green (Overlap/Approved)</button>
+                <button class="btn btn-sm graph-filter" data-filter="amber">Amber (Adjacent)</button>
+                <button class="btn btn-sm graph-filter" data-filter="red">Red (Killed)</button>
+              </div>
+            </div>
+
+            <div class="graph-layout">
+              <div class="graph-canvas-wrap">
+                <svg id="overlapSvg" class="graph-svg" viewBox="-420 -290 840 580"></svg>
+              </div>
+              <div id="evidenceDrawer" class="evidence-drawer">
+                <p class="subtitle">Click a partner node on the graph to inspect its verified live evidence.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: DEBATE & 3-GATE HUMAN CHECKPOINT -->
+        <section id="view-checkpoint" class="view">
+          <div class="grid-2" style="grid-template-columns: 0.9fr 1.3fr;">
+            <div class="card">
+              <h2 class="card-title">Strategist vs. Red-Team Critic Debate</h2>
+              <p class="subtitle" style="margin-bottom:12px;">Every draft passes deterministic anti-slop &amp; margin checks plus cross-model adversarial critique.</p>
+              <div id="debateList"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Mandatory 3-Gate Founder Judgment Room</h2>
+                  <p id="marginCapBanner" class="subtitle"></p>
+                </div>
+              </div>
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:12px;">
+                  <span>Gate 3 Weekly Time Allocation</span>
+                  <span id="budgetText" class="mono">0 / 120 mins</span>
+                </div>
+                <div class="budget-bar-bg"><div id="budgetBarFill" class="budget-bar-fill" style="width:0%"></div></div>
+              </div>
+              <div id="checkpointCards" style="margin-top:14px;"></div>
+              <div id="checkpointError" class="alert alert-err" style="display:none;"></div>
+              <button id="resumeGraphBtn" class="btn btn-primary" style="width:100%; display:none;">Lock Decisions &amp; Resume LangGraph</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: PARTNER KITS & BREAK-EVEN NEGOTIATION -->
+        <section id="view-kits" class="view">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Approved Plug-and-Play Partner Kits</h2>
+                <p class="subtitle">Copy-ready outreach, 50-word audience blurbs, talking points, and UTM attribution links.</p>
+              </div>
+              <div id="exportBtns" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+            </div>
+            <div id="kitsContainer"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Break-Even Sponsorship &amp; Counter-Offer Calculator</h2>
+                <p class="subtitle">Deterministic LTV break-even guardrails when a newsletter or creator quotes a flat fee or rev-share.</p>
+              </div>
+            </div>
+            <div class="grid-3">
+              <div class="field"><label>Partner Name</label><input id="negPartner" type="text" value="Tech Founders Weekly" /></div>
+              <div class="field"><label>Asked Flat Fee (€)</label><input id="negFee" type="number" value="400" /></div>
+              <div class="field"><label>Asked Rev-Share (%)</label><input id="negRev" type="number" value="0" /></div>
+              <div class="field"><label>Estimated Reach</label><input id="negReach" type="number" value="4000" step="500" /></div>
+              <div class="field"><label>Assumed CTR (%)</label><input id="negCtr" type="number" value="2.0" step="0.2" /></div>
+              <div class="field"><label>Assumed Paid Conv (%)</label><input id="negConv" type="number" value="2.5" step="0.2" /></div>
+            </div>
+            <div class="field"><label>Partner Reply Message (optional)</label><textarea id="negReply" rows="2">We charge €400 for a featured newsletter sponsorship.</textarea></div>
+            <button id="negBtn" class="btn btn-primary">Analyze Break-Even &amp; Draft Counter-Offer</button>
+            <div id="negResult" style="margin-top:14px;"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: MEMORY, OUTSIDE TESTERS & AI DISCLOSURE -->
+        <section id="view-memory" class="view">
+          <div class="card">
+            <h2 class="card-title">1. Weekly Outcome Memory (Closed-Loop Calibration)</h2>
+            <p class="subtitle" style="margin-bottom:12px;">Track replies and signups so next week's Leverage Scorer boosts formats that actually convert.</p>
+            <div id="outcomesWrap"></div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">2. Outside-Founder Timing &amp; Usability Log (Devpost Time-Saved Proof)</h2>
+            <div class="grid-4" style="margin-top:10px;">
+              <div class="field"><label>Tester Name / Role</label><input id="tLabel" placeholder="Founder #1" /></div>
+              <div class="field"><label>Startup Tested</label><input id="tStartup" placeholder="SyncPulse" /></div>
+              <div class="field"><label>Manual Baseline (mins)</label><input id="tManual" type="number" value="360" /></div>
+              <div class="field"><label>ReachBridge Time (mins)</label><input id="tAgent" type="number" value="10" /></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Feedback</label><input id="tFeedback" placeholder="Unassisted run notes..." /></div>
+              <div class="field" style="display:flex; align-items:end; gap:10px;">
+                <label style="display:flex; align-items:center; gap:6px; margin-bottom:10px;"><input id="tUnassisted" type="checkbox" checked style="width:auto;" /> Completed unassisted</label>
+                <button id="tSaveBtn" class="btn btn-primary" style="margin-bottom:4px;">Log Tester Run</button>
+              </div>
+            </div>
+            <div id="testersWrap"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">3. Auto-Generated AI Disclosure Statement</h2>
+                <p class="subtitle">Live token, provider, and cache telemetry ready for Devpost submission.</p>
+              </div>
+              <button id="dlDisclosureBtn" class="btn btn-sm">Download AI_Disclosure_Statement.md</button>
+            </div>
+            <pre id="disclosurePre" class="log-box" style="max-height:280px; white-space:pre-wrap;"></pre>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
+

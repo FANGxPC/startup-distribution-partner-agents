@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import time
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional
 from typing_extensions import TypedDict
 
 import httpx
@@ -48,19 +48,30 @@ class ReachBridgeState(TypedDict):
     status: str
 
 
-def build_reachbridge_graph(db: ReachBridgeDB, router: FreeLLMRouter):
+def build_reachbridge_graph(
+    db: ReachBridgeDB,
+    router: FreeLLMRouter,
+    progress_cb: Optional[Callable[[str, str], None]] = None,
+):
     """Compile the LangGraph workflow with SqliteSaver checkpointing."""
 
+    def emit(stage: str, msg: str) -> None:
+        if progress_cb:
+            progress_cb(stage, msg)
+
     def scout_node(state: ReachBridgeState) -> Dict[str, Any]:
+        emit("scout", "Generating reverse-competitor queries & scanning live iTunes, RSS, YouTube, GitHub, HN feeds...")
         profile = StartupProfile.model_validate(state["startup_profile"])
         run_id = state["run_id"]
         raw = run_scout(profile, router, db, run_id)
+        emit("scout", f"Discovered {len(raw)} raw live channels.")
         return {
             "raw_candidates": [c.model_dump() for c in raw],
             "status": "scouted",
         }
 
     def filter_node(state: ReachBridgeState) -> Dict[str, Any]:
+        emit("filter", "Running 0-token deterministic firewall (>45d inactivity kill, HTTP checks, competitor overlap, margin math)...")
         profile = StartupProfile.model_validate(state["startup_profile"])
         raw = [PartnerCandidate.model_validate(c) for c in state["raw_candidates"]]
         pitched_keys = db.get_previously_pitched_keys()
@@ -77,6 +88,8 @@ def build_reachbridge_graph(db: ReachBridgeDB, router: FreeLLMRouter):
             )
 
         db.save_candidates(state["run_id"], filtered)
+        active_n = sum(1 for c in filtered if c.status == "active")
+        emit("filter", f"Kept {active_n} active verified channels; eliminated {len(filtered) - active_n} stale/unreachable.")
         return {
             "candidates": [c.model_dump() for c in filtered],
             "status": "filtered",
@@ -85,18 +98,21 @@ def build_reachbridge_graph(db: ReachBridgeDB, router: FreeLLMRouter):
     def analyst_node(state: ReachBridgeState) -> Dict[str, Any]:
         profile = StartupProfile.model_validate(state["startup_profile"])
         candidates = [PartnerCandidate.model_validate(c) for c in state["candidates"]]
-        active_top = [c for c in candidates if c.status == "active"][:8]
+        active_top = [c for c in candidates if c.status == "active"][:6]
         active_ids = {c.id for c in active_top}
+        emit("analyst", f"Extracting verified quotes & topic gaps across Top {len(active_top)} active channels...")
 
         total_stripped = 0
         updated_map: Dict[str, PartnerCandidate] = {}
-        for cand in active_top:
+        for idx, cand in enumerate(active_top, 1):
+            emit("analyst", f"Analyzing ({idx}/{len(active_top)}): {cand.name}")
             updated_c, stripped = run_analyst_for_candidate(cand, profile, router, state["run_id"])
             updated_map[updated_c.id] = updated_c
             total_stripped += stripped
 
         merged = [updated_map.get(c.id, c) for c in candidates]
         db.save_candidates(state["run_id"], merged)
+        emit("analyst", f"Analysis complete (stripped {total_stripped} ungrounded quotes).")
 
         return {
             "candidates": [c.model_dump() for c in merged],
@@ -106,6 +122,8 @@ def build_reachbridge_graph(db: ReachBridgeDB, router: FreeLLMRouter):
         }
 
     def strategist_node(state: ReachBridgeState) -> Dict[str, Any]:
+        rev = int(state.get("revision_count", 0))
+        emit("strategist", f"Drafting margin-safe offers & Partner Kits (round {rev + 1})...")
         profile = StartupProfile.model_validate(state["startup_profile"])
         limits = MarginLimits.model_validate(state["margin_limits"])
         candidates = [PartnerCandidate.model_validate(c) for c in state["candidates"]]
@@ -152,6 +170,8 @@ def build_reachbridge_graph(db: ReachBridgeDB, router: FreeLLMRouter):
         }
 
     def critic_node(state: ReachBridgeState) -> Dict[str, Any]:
+        iteration = int(state.get("revision_count", 0)) + 1
+        emit("critic", f"Red-Team Critic & Anti-Slop Firewall auditing pitches (round {iteration})...")
         profile = StartupProfile.model_validate(state["startup_profile"])
         limits = MarginLimits.model_validate(state["margin_limits"])
         candidates = [PartnerCandidate.model_validate(c) for c in state["candidates"]]
@@ -161,7 +181,6 @@ def build_reachbridge_graph(db: ReachBridgeDB, router: FreeLLMRouter):
         strat_meta = state.get("strategist_meta", {})
         critiques = dict(state.get("critiques", {}))
         debate_history = list(state.get("debate_history", []))
-        iteration = int(state.get("revision_count", 0)) + 1
 
         for cid, prop_dict in proposals.items():
             prev_crit = critiques.get(cid)
@@ -219,6 +238,7 @@ def build_reachbridge_graph(db: ReachBridgeDB, router: FreeLLMRouter):
         return "human_checkpoint"
 
     def human_checkpoint_node(state: ReachBridgeState) -> Dict[str, Any]:
+        emit("checkpoint", "Paused at Durable Human Judgment Gate — awaiting founder trade-offs & approval.")
         elapsed_so_far = max(1.0, time.perf_counter() - float(state.get("started_perf", time.perf_counter())))
         db.update_run_status(state["run_id"], "awaiting_human", agent_duration_secs=round(elapsed_so_far, 1), manual_baseline_mins=390.0)
 

@@ -3,22 +3,23 @@
 
 @layer base {
   :root {
-    color-scheme: dark;
+    color-scheme: light;
   }
 
   body {
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    background-color: #070908;
-    color: #ece9e2;
+    background-color: #faf7f2;
+    color: #14201e;
     background-image:
-      radial-gradient(1100px 520px at 78% -10%, rgba(217, 119, 87, 0.10), transparent 60%),
-      radial-gradient(900px 560px at 15% 25%, rgba(45, 95, 68, 0.11), transparent 62%),
-      radial-gradient(circle at 1px 1px, rgba(236, 233, 226, 0.035) 1px, transparent 0);
-    background-size: 100% 100%, 100% 100%, 28px 28px;
+      radial-gradient(960px 480px at 88% -6%, rgba(224, 79, 51, 0.085), transparent 62%),
+      radial-gradient(820px 520px at 26% 18%, rgba(15, 118, 110, 0.07), transparent 60%),
+      radial-gradient(720px 440px at 72% 88%, rgba(217, 155, 38, 0.075), transparent 60%),
+      radial-gradient(circle at 1px 1px, rgba(11, 37, 36, 0.05) 1px, transparent 0);
+    background-size: 100% 100%, 100% 100%, 100% 100%, 26px 26px;
     background-attachment: fixed;
   }
 
-  h1, h2.font-display, .font-display {
+  h1, h2.font-display, h3.font-display, .font-display {
     font-family: 'Fraunces', Georgia, serif;
   }
 
@@ -27,26 +28,91 @@
   }
 }
 
-.surface-card {
-  background: linear-gradient(180deg, rgba(20, 25, 22, 0.96) 0%, rgba(14, 17, 15, 0.98) 100%);
-  border: 1px solid #242c27;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 20px 44px -24px rgba(0, 0, 0, 0.85);
+@keyframes slideUpFade {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-.surface-subtle {
-  background: rgba(11, 14, 12, 0.78);
-  border: 1px solid #202723;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+@keyframes shimmerSweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
 }
 
-.cta-bronze {
-  background: linear-gradient(180deg, #e28968 0%, #c96441 100%);
-  color: #160b07;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 8px 22px -6px rgba(217, 119, 87, 0.45);
+@keyframes auroraBreath {
+  0% {
+    opacity: 0.65;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
 }
 
-.cta-bronze:hover:not(:disabled) {
-  background: linear-gradient(180deg, #ea9778 0%, #d4714e 100%);
+.animate-enter {
+  animation: slideUpFade 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-enter-delay-1 {
+  animation: slideUpFade 0.45s cubic-bezier(0.16, 1, 0.3, 1) 60ms both;
+}
+
+.animate-enter-delay-2 {
+  animation: slideUpFade 0.45s cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
+}
+
+.animate-enter-delay-3 {
+  animation: slideUpFade 0.45s cubic-bezier(0.16, 1, 0.3, 1) 180ms both;
+}
+
+.scan-beam {
+  position: relative;
+  overflow: hidden;
+}
+
+.scan-beam::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 45%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #e04f33, #f4a261, transparent);
+  animation: shimmerSweep 1.8s ease-in-out infinite;
+}
+
+.editorial-card {
+  background: #ffffff;
+  border: 1px solid #e5ded2;
+  box-shadow: 0 1px 2px rgba(20, 32, 30, 0.04), 0 12px 32px -18px rgba(11, 37, 36, 0.14);
+}
+
+.editorial-hero {
+  background: linear-gradient(135deg, #ffffff 0%, #fffaf4 65%, #f5f9f8 100%);
+  border: 1px solid #e2d9ca;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 22px 48px -24px rgba(11, 37, 36, 0.18);
+}
+
+.cta-vermilion {
+  background: linear-gradient(135deg, #e04f33 0%, #c83e25 100%);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 10px 24px -8px rgba(200, 62, 37, 0.55);
+}
+
+.cta-vermilion:hover:not(:disabled) {
+  background: linear-gradient(135deg, #eb5c40 0%, #d4472d 100%);
+  transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 14px 28px -8px rgba(200, 62, 37, 0.65);
 }
 
 .react-flow__node {
@@ -54,14 +120,14 @@
 }
 
 .react-flow__controls button {
-  background: #141916 !important;
-  border-color: #28312c !important;
-  color: #c5cac3 !important;
+  background: #ffffff !important;
+  border-color: #dfd7c8 !important;
+  color: #1c312e !important;
+  box-shadow: 0 2px 6px rgba(11, 37, 36, 0.08) !important;
 }
 
 .react-flow__controls button:hover {
-  background: #1d2420 !important;
-  color: #ece9e2 !important;
+  background: #f5efe4 !important;
 }
 
 ::-webkit-scrollbar {
@@ -70,14 +136,14 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #0a0c0b;
+  background: #f3ede2;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #28312c;
+  background: #c8bfb0;
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #3b4640;
+  background: #a59b8a;
 }

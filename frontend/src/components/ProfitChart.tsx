@@ -39,15 +39,15 @@ export const ProfitChart: React.FC<ProfitChartProps> = ({
   const yScale = (val: number) => padT + ((maxY - val) / Math.max(1, maxY - minY)) * (h - padT - padB);
   const zeroY = yScale(0);
 
-  const colors = ["#d97706", "#2563eb", "#059669"];
+  const colors = ["#D49B38", "#D97757", "#63C184"];
 
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-3">
-      <div className="flex items-center justify-between text-[11px] text-slate-500 mb-2 flex-wrap gap-2">
-        <span className="font-semibold text-slate-800">Break-Even Sensitivity (Flat Fee vs. Net Profit EUR)</span>
+    <div className="rounded-lg border border-[#242B27] bg-[#0D100E] p-3">
+      <div className="flex items-center justify-between text-[11px] text-[#8E968F] mb-2 flex-wrap gap-2">
+        <span className="font-semibold text-[#ECE9E2]">Break-Even Sensitivity (Flat Fee vs. Net Profit EUR)</span>
         <div className="flex items-center gap-3">
           {convRates.map((c, i) => (
-            <span key={c} className="flex items-center gap-1 font-medium text-slate-600">
+            <span key={c} className="flex items-center gap-1 font-medium text-[#C5CAC3]">
               <span className="w-2.5 h-2.5 rounded-full inline-block" style={{ background: colors[i] }} />
               {c}% Conv
             </span>
@@ -56,27 +56,27 @@ export const ProfitChart: React.FC<ProfitChartProps> = ({
       </div>
 
       <svg viewBox={`0 0 ${w} ${h}`} className="w-full h-44">
-        <rect x={padL} y={zeroY} width={w - padL - padR} height={Math.max(0, h - padB - zeroY)} fill="rgba(225, 29, 72, 0.05)" />
-        <line x1={padL} y1={zeroY} x2={w - padR} y2={zeroY} stroke="#cbd5e1" strokeDasharray="4 4" />
-        <text x={padL - 6} y={zeroY + 3} textAnchor="end" fill="#64748b" fontSize="9">€0</text>
-        <text x={padL - 6} y={padT + 8} textAnchor="end" fill="#64748b" fontSize="9">€{Math.round(maxY)}</text>
-        <text x={padL - 6} y={h - padB} textAnchor="end" fill="#64748b" fontSize="9">€{Math.round(minY)}</text>
+        <rect x={padL} y={zeroY} width={w - padL - padR} height={Math.max(0, h - padB - zeroY)} fill="rgba(220, 88, 92, 0.08)" />
+        <line x1={padL} y1={zeroY} x2={w - padR} y2={zeroY} stroke="rgba(236, 233, 226, 0.22)" strokeDasharray="4 4" />
+        <text x={padL - 6} y={zeroY + 3} textAnchor="end" fill="#8E968F" fontSize="9">€0</text>
+        <text x={padL - 6} y={padT + 8} textAnchor="end" fill="#8E968F" fontSize="9">€{Math.round(maxY)}</text>
+        <text x={padL - 6} y={h - padB} textAnchor="end" fill="#8E968F" fontSize="9">€{Math.round(minY)}</text>
 
         {fees.map((f) => (
-          <text key={f} x={xScale(f)} y={h - 8} textAnchor="middle" fill="#64748b" fontSize="9">
+          <text key={f} x={xScale(f)} y={h - 8} textAnchor="middle" fill="#6D756E" fontSize="9">
             €{f}
           </text>
         ))}
 
         {convRates.map((conv, i) => {
           const pts = fees.map((f) => `${xScale(f)},${yScale(calcProfit(conv, f))}`).join(" ");
-          return <polyline key={conv} fill="none" stroke={colors[i]} strokeWidth="2" points={pts} />;
+          return <polyline key={conv} fill="none" stroke={colors[i]} strokeWidth="2.1" points={pts} />;
         })}
 
         {maxSafeFee <= 600 && (
           <>
-            <line x1={xScale(maxSafeFee)} y1={padT} x2={xScale(maxSafeFee)} y2={h - padB} stroke="#059669" strokeWidth="1.5" strokeDasharray="3 3" />
-            <text x={xScale(maxSafeFee) + 4} y={padT + 10} fill="#059669" fontSize="9.5" fontWeight="600">
+            <line x1={xScale(maxSafeFee)} y1={padT} x2={xScale(maxSafeFee)} y2={h - padB} stroke="#63C184" strokeWidth="1.5" strokeDasharray="3 3" />
+            <text x={xScale(maxSafeFee) + 4} y={padT + 10} fill="#84D8A0" fontSize="9.5" fontWeight="600">
               Safe Cap €{Math.round(maxSafeFee)}
             </text>
           </>
@@ -84,8 +84,8 @@ export const ProfitChart: React.FC<ProfitChartProps> = ({
 
         {askedFee <= 600 && (
           <>
-            <line x1={xScale(askedFee)} y1={padT} x2={xScale(askedFee)} y2={h - padB} stroke="#e11d48" strokeWidth="1.5" />
-            <text x={xScale(askedFee) - 4} y={padT + 22} textAnchor="end" fill="#e11d48" fontSize="9.5" fontWeight="600">
+            <line x1={xScale(askedFee)} y1={padT} x2={xScale(askedFee)} y2={h - padB} stroke="#E26D70" strokeWidth="1.5" />
+            <text x={xScale(askedFee) - 4} y={padT + 22} textAnchor="end" fill="#F09496" fontSize="9.5" fontWeight="600">
               Ask €{Math.round(askedFee)}
             </text>
           </>

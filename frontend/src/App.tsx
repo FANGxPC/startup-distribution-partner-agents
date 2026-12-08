@@ -459,74 +459,74 @@ export default function App() {
   }, [runData]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-slate-900">
-      {/* Clean Product Top Bar */}
-      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-sm px-6 py-3 flex items-center justify-between gap-4 flex-wrap">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-slate-900 text-white font-bold text-xs flex items-center justify-center tracking-tight">
+    <div className="min-h-screen flex flex-col text-[#ECE9E2]">
+      {/* Top Workbench Header */}
+      <header className="sticky top-0 z-40 border-b border-[#242B27] bg-[#0B0D0C]/90 backdrop-blur-md px-6 py-3 flex items-center justify-between gap-4 flex-wrap">
+        <div className="flex items-center gap-3.5">
+          <div className="w-9 h-9 rounded-lg bg-[#221611] border border-[#D97757]/60 text-[#F4D0C3] font-display font-bold text-sm flex items-center justify-center shadow-xs">
             RB
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-sm font-bold tracking-tight text-slate-900">ReachBridge</h1>
-              <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">
+            <div className="flex items-center gap-2.5">
+              <h1 className="text-base font-bold tracking-tight text-[#ECE9E2]">ReachBridge</h1>
+              <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-[#141A16] text-[#9CA39B] border border-[#28312B]">
                 Podcast &amp; Newsletter Verification
               </span>
             </div>
-            <p className="text-[11.5px] text-slate-500">Grounded distribution discovery, unit-economics checks &amp; human checkpoint</p>
+            <p className="text-[11.5px] text-[#8E968F]">Grounded distribution scouting, unit-economics verification &amp; human checkpoint</p>
           </div>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          <div className="px-2.5 py-1 rounded-md bg-slate-50 border border-slate-200 text-xs text-slate-600">
-            Spend: <strong className="font-mono text-emerald-700">${(activeUsage?.estimated_cost_usd || 0).toFixed(2)}</strong>
+          <div className="px-2.5 py-1 rounded-md bg-[#121614] border border-[#242B27] text-xs text-[#9CA39B]">
+            Spend: <strong className="font-mono text-[#7AD69B]">${(activeUsage?.estimated_cost_usd || 0).toFixed(2)}</strong>
           </div>
-          <div className="px-2.5 py-1 rounded-md bg-slate-50 border border-slate-200 text-xs text-slate-600">
-            Tokens: <strong className="font-mono text-slate-900">{(activeUsage?.total_tokens || 0).toLocaleString()}</strong>
+          <div className="px-2.5 py-1 rounded-md bg-[#121614] border border-[#242B27] text-xs text-[#9CA39B]">
+            Tokens: <strong className="font-mono text-[#ECE9E2]">{(activeUsage?.total_tokens || 0).toLocaleString()}</strong>
           </div>
-          <div className="px-2.5 py-1 rounded-md bg-slate-50 border border-slate-200 text-xs text-slate-600">
-            LLM Cache: <strong className="font-mono text-slate-900">{activeUsage?.cache_hits || 0}/{activeUsage?.total_calls || 0}</strong>
+          <div className="px-2.5 py-1 rounded-md bg-[#121614] border border-[#242B27] text-xs text-[#9CA39B]">
+            Cache: <strong className="font-mono text-[#ECE9E2]">{activeUsage?.cache_hits || 0}/{activeUsage?.total_calls || 0}</strong>
           </div>
-          <div className="px-2.5 py-1 rounded-md bg-slate-50 border border-slate-200 text-xs text-slate-600">
-            Runtime: <strong className="font-mono text-slate-900">{runData?.run_meta?.agent_duration_secs ? `${runData.run_meta.agent_duration_secs.toFixed(1)}s` : "—"}</strong>
+          <div className="px-2.5 py-1 rounded-md bg-[#121614] border border-[#242B27] text-xs text-[#9CA39B]">
+            Runtime: <strong className="font-mono text-[#ECE9E2]">{runData?.run_meta?.agent_duration_secs ? `${runData.run_meta.agent_duration_secs.toFixed(1)}s` : "—"}</strong>
           </div>
           {availableProviders.length > 0 ? (
             availableProviders.map((p) => (
-              <span key={p} className="px-2 py-1 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-semibold">
+              <span key={p} className="px-2.5 py-1 rounded-md bg-[#112017] border border-[#346A49] text-[#86DFAA] text-[11px] font-semibold">
                 {p === "ollama" && ollamaModels[0] ? `OLLAMA:${ollamaModels[0]}` : p.toUpperCase()}
               </span>
             ))
           ) : (
-            <span className="px-2 py-1 rounded-md bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold">
+            <span className="px-2.5 py-1 rounded-md bg-[#1F1A10] border border-[#6E5120] text-[#ECC26C] text-[11px] font-semibold">
               EXTRACTIVE NLP MODE
             </span>
           )}
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1.5 bg-white border border-slate-200 rounded-md px-2.5 py-1">
-            <History className="w-3.5 h-3.5 text-slate-400" />
+          <div className="flex items-center gap-1.5 bg-[#121614] border border-[#262E29] rounded-md px-2.5 py-1">
+            <History className="w-3.5 h-3.5 text-[#8E968F]" />
             <select
               value={selectedRunThread}
               onChange={(e) => setSelectedRunThread(e.target.value)}
-              className="bg-transparent text-xs text-slate-700 outline-none max-w-[165px]"
+              className="bg-transparent text-xs text-[#ECE9E2] outline-none max-w-[165px]"
             >
-              <option value="">Saved runs ({pastRuns.length})</option>
+              <option value="" className="bg-[#121614]">Saved runs ({pastRuns.length})</option>
               {pastRuns.map((r) => (
-                <option key={String(r.thread_id)} value={String(r.thread_id)}>
+                <option key={String(r.thread_id)} value={String(r.thread_id)} className="bg-[#121614]">
                   {String(r.startup_name)} ({String(r.status)})
                 </option>
               ))}
             </select>
-            <button onClick={handleLoadThread} className="text-xs px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-800 font-medium">
+            <button onClick={handleLoadThread} className="text-xs px-2 py-0.5 rounded bg-[#1E2420] hover:bg-[#2A332D] text-[#ECE9E2] font-medium">
               Load
             </button>
           </div>
           <button
             onClick={() => setDrawer({ title: "Free Provider Configuration ($0.00)", kind: "settings" })}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#121614] hover:bg-[#191E1B] border border-[#262E29] text-xs font-semibold text-[#ECE9E2]"
           >
-            <KeyRound className="w-3.5 h-3.5 text-slate-500" />
+            <KeyRound className="w-3.5 h-3.5 text-[#D97757]" />
             Providers
           </button>
         </div>
@@ -535,19 +535,19 @@ export default function App() {
       <main className="max-w-[1520px] w-full mx-auto px-6 py-5 space-y-4">
         {/* Live Failure & Cache Fallback Notices */}
         {runError && (
-          <div className="rounded-lg border border-rose-300 bg-rose-50 px-4 py-3 text-xs text-rose-900 flex items-center justify-between gap-2">
+          <div className="rounded-lg border border-[#7D363A] bg-[#211314] px-4 py-3 text-xs text-[#F5D6D8] flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+              <AlertTriangle className="w-4 h-4 text-[#E26D70] shrink-0" />
               <span><strong>Live Source / Pipeline Failure:</strong> {runError}</span>
             </div>
-            <button onClick={() => setRunError("")} className="text-rose-700 hover:text-rose-950">
+            <button onClick={() => setRunError("")} className="text-[#F5D6D8] hover:text-white">
               <X className="w-4 h-4" />
             </button>
           </div>
         )}
 
         {(cachedCandidatesCount > 0 || failedCandidatesCount > 0) && (
-          <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-900 flex items-center justify-between flex-wrap gap-2">
+          <div className="rounded-lg border border-[#5B441C] bg-[#1A160E] px-4 py-2 text-xs text-[#EBD08D] flex items-center justify-between flex-wrap gap-2">
             <span>
               <strong>HTTP Source Telemetry:</strong>{" "}
               {cachedCandidatesCount > 0 && `${cachedCandidatesCount} channel(s) served from verified SQLite HTTP cache (timestamps shown per claim). `}
@@ -557,18 +557,18 @@ export default function App() {
         )}
 
         {/* Mission Setup Card */}
-        <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-          <div className="flex items-center justify-between gap-3 flex-wrap mb-3">
+        <section className="rounded-xl border border-[#242B27] bg-[#121614] p-4 shadow-sm">
+          <div className="flex items-center justify-between gap-3 flex-wrap mb-3.5">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-500">Presets:</span>
+              <span className="text-[11px] uppercase tracking-wider font-semibold text-[#8E968F]">Presets:</span>
               {Object.keys(presets).map((key) => (
                 <button
                   key={key}
                   onClick={() => applyPreset(key, presets[key])}
                   className={`px-3 py-1 rounded-md text-xs font-medium border transition-colors ${
                     activePreset === key
-                      ? "bg-slate-900 border-slate-900 text-white"
-                      : "bg-slate-50 border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                      ? "bg-[#D97757] border-[#D97757] text-[#140B08] font-semibold"
+                      : "bg-[#181D1A] border-[#29312C] text-[#AEB4AD] hover:text-[#ECE9E2] hover:border-[#39453E]"
                   }`}
                 >
                   {key.split("—")[0].trim()}
@@ -577,7 +577,7 @@ export default function App() {
             </div>
             <button
               onClick={() => setShowTruthBase(!showTruthBase)}
-              className="flex items-center gap-1.5 text-xs text-slate-600 hover:text-slate-900 font-medium"
+              className="flex items-center gap-1.5 text-xs text-[#AEB4AD] hover:text-[#ECE9E2] font-medium"
             >
               Truth-Base, Unit Economics &amp; Guardrail Parameters (LTV €{profile.ltv_eur} · {profile.gross_margin_pct}%)
               {showTruthBase ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
@@ -586,22 +586,22 @@ export default function App() {
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
             <div className="lg:col-span-4">
-              <label className="block text-[11px] uppercase tracking-wider font-semibold text-slate-500 mb-1">
+              <label className="block text-[11px] uppercase tracking-wider font-semibold text-[#8E968F] mb-1">
                 Startup URL (Live Scrape)
               </label>
               <div className="flex gap-2">
                 <div className="relative flex-1">
-                  <Globe className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
+                  <Globe className="w-3.5 h-3.5 text-[#6D756E] absolute left-3 top-2.5" />
                   <input
                     value={profile.url}
                     onChange={(e) => setProfile({ ...profile, url: e.target.value })}
                     placeholder="https://cal.com"
-                    className="w-full pl-8 pr-3 py-2 rounded-md bg-white border border-slate-300 text-xs text-slate-900 focus:border-blue-600 outline-none"
+                    className="w-full pl-8 pr-3 py-2 rounded-md bg-[#0B0D0C] border border-[#2A322D] text-xs text-[#ECE9E2] focus:border-[#D97757] outline-none"
                   />
                 </div>
                 <button
                   onClick={handleAutoExtract}
-                  className="px-3 py-2 rounded-md bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs font-semibold text-slate-800 shrink-0"
+                  className="px-3 py-2 rounded-md bg-[#1B201D] hover:bg-[#252D28] border border-[#2E3832] text-xs font-semibold text-[#ECE9E2] shrink-0"
                 >
                   Auto-Extract
                 </button>
@@ -609,14 +609,14 @@ export default function App() {
             </div>
 
             <div className="lg:col-span-5">
-              <label className="block text-[11px] uppercase tracking-wider font-semibold text-slate-500 mb-1">
+              <label className="block text-[11px] uppercase tracking-wider font-semibold text-[#8E968F] mb-1">
                 Competitors to Reverse-Engineer
               </label>
               <input
                 value={competitorsText}
                 onChange={(e) => setCompetitorsText(e.target.value)}
                 placeholder="Calendly, SavvyCal"
-                className="w-full px-3 py-2 rounded-md bg-white border border-slate-300 text-xs text-slate-900 focus:border-blue-600 outline-none"
+                className="w-full px-3 py-2 rounded-md bg-[#0B0D0C] border border-[#2A322D] text-xs text-[#ECE9E2] focus:border-[#D97757] outline-none"
               />
             </div>
 
@@ -624,7 +624,7 @@ export default function App() {
               <button
                 onClick={handleLaunchScan}
                 disabled={status === "running"}
-                className="flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-md bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-xs font-semibold text-white shadow-xs transition-colors"
+                className="flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-md bg-[#D97757] hover:bg-[#E2886B] disabled:opacity-50 text-xs font-bold text-[#140B08] transition-colors shadow-xs"
               >
                 <Play className="w-3.5 h-3.5 fill-current" />
                 {status === "running" ? "Scanning Live..." : "Run Verification Scan"}
@@ -632,7 +632,7 @@ export default function App() {
               {status === "running" && (
                 <button
                   onClick={handleStopStream}
-                  className="px-3 py-2 rounded-md bg-rose-50 border border-rose-300 text-rose-700 hover:bg-rose-100"
+                  className="px-3 py-2 rounded-md bg-[#271516] border border-[#6E3438] text-[#F09496] hover:bg-[#321B1D]"
                   title="Stop live stream"
                 >
                   <Square className="w-3.5 h-3.5 fill-current" />
@@ -642,56 +642,56 @@ export default function App() {
           </div>
 
           {missionMsg && (
-            <div className="mt-2.5 text-xs text-blue-700 flex items-center gap-1.5 font-medium">
+            <div className="mt-2.5 text-xs text-[#E28A6C] flex items-center gap-1.5 font-medium">
               <Activity className="w-3.5 h-3.5 shrink-0" />
               <span>{missionMsg}</span>
             </div>
           )}
 
           {showTruthBase && (
-            <div className="mt-4 pt-4 border-t border-slate-200 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="mt-4 pt-4 border-t border-[#242B27] grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2.5">
                 <div>
-                  <label className="block text-[11px] uppercase text-slate-500 font-semibold mb-1">Startup Name</label>
-                  <input value={profile.name} onChange={(e) => setProfile({ ...profile, name: e.target.value })} className="w-full px-3 py-1.5 rounded-md bg-slate-50 border border-slate-300 text-xs" />
+                  <label className="block text-[11px] uppercase text-[#8E968F] font-semibold mb-1">Startup Name</label>
+                  <input value={profile.name} onChange={(e) => setProfile({ ...profile, name: e.target.value })} className="w-full px-3 py-1.5 rounded-md bg-[#0B0D0C] border border-[#2A322D] text-xs" />
                 </div>
                 <div>
-                  <label className="block text-[11px] uppercase text-slate-500 font-semibold mb-1">One-Liner Value Proposition</label>
-                  <textarea rows={2} value={profile.one_liner} onChange={(e) => setProfile({ ...profile, one_liner: e.target.value })} className="w-full px-3 py-1.5 rounded-md bg-slate-50 border border-slate-300 text-xs" />
+                  <label className="block text-[11px] uppercase text-[#8E968F] font-semibold mb-1">One-Liner Value Proposition</label>
+                  <textarea rows={2} value={profile.one_liner} onChange={(e) => setProfile({ ...profile, one_liner: e.target.value })} className="w-full px-3 py-1.5 rounded-md bg-[#0B0D0C] border border-[#2A322D] text-xs" />
                 </div>
                 <div>
-                  <label className="block text-[11px] uppercase text-slate-500 font-semibold mb-1">Target ICP</label>
-                  <input value={profile.target_icp} onChange={(e) => setProfile({ ...profile, target_icp: e.target.value })} className="w-full px-3 py-1.5 rounded-md bg-slate-50 border border-slate-300 text-xs" />
+                  <label className="block text-[11px] uppercase text-[#8E968F] font-semibold mb-1">Target ICP</label>
+                  <input value={profile.target_icp} onChange={(e) => setProfile({ ...profile, target_icp: e.target.value })} className="w-full px-3 py-1.5 rounded-md bg-[#0B0D0C] border border-[#2A322D] text-xs" />
                 </div>
               </div>
 
               <div className="space-y-2.5">
                 <div>
-                  <label className="block text-[11px] uppercase text-slate-500 font-semibold mb-1">Niche Keywords</label>
-                  <input value={keywordsText} onChange={(e) => setKeywordsText(e.target.value)} className="w-full px-3 py-1.5 rounded-md bg-slate-50 border border-slate-300 text-xs" />
+                  <label className="block text-[11px] uppercase text-[#8E968F] font-semibold mb-1">Niche Keywords</label>
+                  <input value={keywordsText} onChange={(e) => setKeywordsText(e.target.value)} className="w-full px-3 py-1.5 rounded-md bg-[#0B0D0C] border border-[#2A322D] text-xs" />
                 </div>
                 <div>
-                  <label className="block text-[11px] uppercase text-slate-500 font-semibold mb-1">Verified Capabilities ONLY (Truth-Base)</label>
-                  <textarea rows={2} value={capsText} onChange={(e) => setCapsText(e.target.value)} className="w-full px-3 py-1.5 rounded-md bg-slate-50 border border-slate-300 text-xs" />
+                  <label className="block text-[11px] uppercase text-[#8E968F] font-semibold mb-1">Verified Capabilities ONLY (Truth-Base)</label>
+                  <textarea rows={2} value={capsText} onChange={(e) => setCapsText(e.target.value)} className="w-full px-3 py-1.5 rounded-md bg-[#0B0D0C] border border-[#2A322D] text-xs" />
                 </div>
                 <div className="grid grid-cols-3 gap-2">
                   <div>
-                    <label className="block text-[11px] uppercase text-slate-500 font-semibold mb-1">LTV (€)</label>
-                    <input type="number" value={profile.ltv_eur} onChange={(e) => setProfile({ ...profile, ltv_eur: Number(e.target.value) })} className="w-full px-2.5 py-1.5 rounded-md bg-slate-50 border border-slate-300 text-xs" />
+                    <label className="block text-[11px] uppercase text-[#8E968F] font-semibold mb-1">LTV (€)</label>
+                    <input type="number" value={profile.ltv_eur} onChange={(e) => setProfile({ ...profile, ltv_eur: Number(e.target.value) })} className="w-full px-2.5 py-1.5 rounded-md bg-[#0B0D0C] border border-[#2A322D] text-xs font-mono" />
                   </div>
                   <div>
-                    <label className="block text-[11px] uppercase text-slate-500 font-semibold mb-1">Margin (%)</label>
-                    <input type="number" value={profile.gross_margin_pct} onChange={(e) => setProfile({ ...profile, gross_margin_pct: Number(e.target.value) })} className="w-full px-2.5 py-1.5 rounded-md bg-slate-50 border border-slate-300 text-xs" />
+                    <label className="block text-[11px] uppercase text-[#8E968F] font-semibold mb-1">Margin (%)</label>
+                    <input type="number" value={profile.gross_margin_pct} onChange={(e) => setProfile({ ...profile, gross_margin_pct: Number(e.target.value) })} className="w-full px-2.5 py-1.5 rounded-md bg-[#0B0D0C] border border-[#2A322D] text-xs font-mono" />
                   </div>
                   <div>
-                    <label className="block text-[11px] uppercase text-slate-500 font-semibold mb-1">Weekly Hrs</label>
-                    <input type="number" step="0.5" value={profile.weekly_hours} onChange={(e) => setProfile({ ...profile, weekly_hours: Number(e.target.value) })} className="w-full px-2.5 py-1.5 rounded-md bg-slate-50 border border-slate-300 text-xs" />
+                    <label className="block text-[11px] uppercase text-[#8E968F] font-semibold mb-1">Weekly Hrs</label>
+                    <input type="number" step="0.5" value={profile.weekly_hours} onChange={(e) => setProfile({ ...profile, weekly_hours: Number(e.target.value) })} className="w-full px-2.5 py-1.5 rounded-md bg-[#0B0D0C] border border-[#2A322D] text-xs font-mono" />
                   </div>
                 </div>
               </div>
 
-              <div className="md:col-span-2 pt-3 border-t border-slate-200">
-                <div className="text-[11px] uppercase text-slate-500 font-semibold mb-2">
+              <div className="md:col-span-2 pt-3 border-t border-[#242B27]">
+                <div className="text-[11px] uppercase text-[#8E968F] font-semibold mb-2">
                   Editable Guardrail &amp; Model Constants (Documented Defaults)
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -707,17 +707,17 @@ export default function App() {
                       ["manual_baseline_mins", "Manual Baseline (mins)", 15],
                     ] as const
                   ).map(([key, label, step]) => (
-                    <div key={key} className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-                      <label className="block text-[10.5px] uppercase text-slate-600 font-semibold">{label}</label>
+                    <div key={key} className="p-2.5 rounded-lg bg-[#0D100E] border border-[#242B27]">
+                      <label className="block text-[10.5px] uppercase text-[#AEB4AD] font-semibold">{label}</label>
                       <input
                         type="number"
                         step={step}
                         value={Number(runParams[key] ?? 0)}
                         onChange={(e) => setRunParams({ ...runParams, [key]: Number(e.target.value) })}
-                        className="w-full mt-1 px-2 py-1 rounded bg-white border border-slate-300 text-xs text-slate-900 font-mono"
+                        className="w-full mt-1 px-2 py-1 rounded bg-[#141816] border border-[#2C3530] text-xs text-[#ECE9E2] font-mono"
                       />
                       {paramDocs[key] && (
-                        <div className="text-[10px] text-slate-500 mt-1 leading-snug">
+                        <div className="text-[10px] text-[#7D857E] mt-1 leading-snug">
                           Default: {paramDocs[key].default} {paramDocs[key].unit}. {paramDocs[key].description}
                         </div>
                       )}
@@ -730,27 +730,27 @@ export default function App() {
         </section>
 
         {/* Workflow Pipeline DAG */}
-        <section className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs">
+        <section className="rounded-xl border border-[#242B27] bg-[#121614] p-3.5 shadow-sm">
           <div className="flex items-center justify-between mb-2 px-1 flex-wrap gap-2">
             <div className="flex items-center gap-2.5">
-              <span className="text-xs font-bold text-slate-800 uppercase tracking-wider">LangGraph Pipeline Execution</span>
+              <span className="text-xs font-bold text-[#D9D6CE] uppercase tracking-wider">LangGraph Pipeline Execution</span>
               <span
-                className={`text-[10.5px] font-bold px-2 py-0.5 rounded-md border ${
+                className={`text-[10.5px] font-bold px-2 py-0.5 rounded border ${
                   status === "running"
-                    ? "bg-blue-50 border-blue-200 text-blue-700"
+                    ? "bg-[#221611] border-[#D97757]/60 text-[#F0A48A]"
                     : status === "awaiting_human"
-                    ? "bg-amber-50 border-amber-200 text-amber-800"
+                    ? "bg-[#1F1A10] border-[#9C7329] text-[#ECC26C]"
                     : status === "completed"
-                    ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+                    ? "bg-[#112017] border-[#346A49] text-[#86DFAA]"
                     : status === "failed"
-                    ? "bg-rose-50 border-rose-200 text-rose-800"
-                    : "bg-slate-100 border-slate-200 text-slate-600"
+                    ? "bg-[#211314] border-[#7D363A] text-[#F09496]"
+                    : "bg-[#181D1A] border-[#2A322D] text-[#8E968F]"
                 }`}
               >
                 {status.toUpperCase()}
               </span>
             </div>
-            <span className="text-[11.5px] text-slate-500">Click any workflow node to inspect state payload</span>
+            <span className="text-[11.5px] text-[#8E968F]">Click any workflow node to inspect state payload</span>
           </div>
           <LangGraphFlow
             stage={stage}
@@ -762,16 +762,16 @@ export default function App() {
 
         {/* Competitor Distribution Matrix (Podcasts + Newsletters only) */}
         {runData?.competitor_matrix && Object.keys(runData.competitor_matrix).length > 0 && (
-          <section className="rounded-lg border border-slate-200 bg-white px-4 py-2.5 flex items-center justify-between gap-4 flex-wrap shadow-xs">
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-800">
-              <BarChart3 className="w-4 h-4 text-indigo-600" />
+          <section className="rounded-lg border border-[#242B27] bg-[#121614] px-4 py-2.5 flex items-center justify-between gap-4 flex-wrap">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#84CFC5]">
+              <BarChart3 className="w-4 h-4 text-[#58A69C]" />
               <span>Verified Competitor Mentions Across Live Feeds:</span>
             </div>
             <div className="flex items-center gap-2.5 flex-wrap">
               {Object.entries(runData.competitor_matrix).map(([comp, counts]) => (
-                <div key={comp} className="px-3 py-1 rounded-md bg-slate-50 border border-slate-200 text-xs">
-                  <strong className="text-slate-900">{comp}:</strong>{" "}
-                  <span className="text-slate-600 font-mono">
+                <div key={comp} className="px-3 py-1 rounded-md bg-[#0D100E] border border-[#2B3D3A] text-xs">
+                  <strong className="text-[#DCF2EE]">{comp}:</strong>{" "}
+                  <span className="text-[#9CB3AF] font-mono">
                     {counts.podcast || 0} Podcasts · {counts.newsletter || 0} Newsletters
                   </span>
                 </div>
@@ -783,8 +783,8 @@ export default function App() {
         {/* Dual-Pane Product Workbench */}
         <section className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
           {/* LEFT PANE */}
-          <div className="xl:col-span-6 rounded-xl border border-slate-200 bg-white overflow-hidden flex flex-col min-h-[660px] shadow-xs">
-            <div className="px-4 py-2.5 border-b border-slate-200 bg-slate-50/70 flex items-center justify-between gap-2 flex-wrap">
+          <div className="xl:col-span-6 rounded-xl border border-[#242B27] bg-[#121614] overflow-hidden flex flex-col min-h-[660px] shadow-sm">
+            <div className="px-4 py-2.5 border-b border-[#242B27] bg-[#0F1311] flex items-center justify-between gap-2 flex-wrap">
               <div className="flex gap-1">
                 {(
                   [
@@ -798,8 +798,8 @@ export default function App() {
                     onClick={() => setLeftTab(id)}
                     className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
                       leftTab === id
-                        ? "bg-white text-slate-900 border border-slate-200 shadow-xs"
-                        : "text-slate-600 hover:text-slate-900"
+                        ? "bg-[#1C221E] text-[#ECE9E2] border border-[#323C36]"
+                        : "text-[#8E968F] hover:text-[#ECE9E2]"
                     }`}
                   >
                     {label}
@@ -814,8 +814,8 @@ export default function App() {
                       onClick={() => setGraphFilter(f)}
                       className={`px-2 py-1 rounded text-[11px] font-medium border ${
                         graphFilter === f
-                          ? "bg-slate-900 border-slate-900 text-white"
-                          : "border-slate-200 bg-white text-slate-600 hover:text-slate-900"
+                          ? "bg-[#D97757] border-[#D97757] text-[#140B08] font-semibold"
+                          : "border-[#28312B] bg-[#151A17] text-[#8E968F] hover:text-[#ECE9E2]"
                       }`}
                     >
                       {f === "green" ? "Overlap" : f === "amber" ? "Adjacent" : f === "red" ? "Eliminated" : "All"}
@@ -841,26 +841,26 @@ export default function App() {
                   />
 
                   {selectedCand && (
-                    <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+                    <div className="rounded-xl border border-[#2A332E] bg-[#0E110F] p-4 space-y-3">
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <h3 className="text-sm font-bold text-slate-900">{selectedCand.name}</h3>
-                          <p className="text-xs text-slate-600 mt-0.5">
+                          <h3 className="text-sm font-bold text-[#ECE9E2]">{selectedCand.name}</h3>
+                          <p className="text-xs text-[#9CA39B] mt-0.5">
                             {selectedCand.channel_type.toUpperCase()} · Last post{" "}
-                            <strong>{selectedCand.days_inactive ?? "?"}d ago</strong> · {selectedCand.posts_per_month}/mo · HTTP{" "}
+                            <strong className="text-[#ECE9E2]">{selectedCand.days_inactive ?? "?"}d ago</strong> · {selectedCand.posts_per_month}/mo · HTTP{" "}
                             {selectedCand.http_status || "?"} · Reach:{" "}
-                            <strong className="text-slate-900">
+                            <strong className="text-[#ECE9E2]">
                               {selectedCand.estimated_reach ? selectedCand.estimated_reach.toLocaleString() : "unknown"}
                             </strong>
                           </p>
                         </div>
                         <span
-                          className={`text-[10.5px] font-bold px-2 py-0.5 rounded-md border ${
+                          className={`text-[10.5px] font-bold px-2 py-0.5 rounded border ${
                             classifyTier(selectedCand) === "green"
-                              ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+                              ? "bg-[#112017] border-[#346A49] text-[#86DFAA]"
                               : classifyTier(selectedCand) === "amber"
-                              ? "bg-amber-50 border-amber-200 text-amber-800"
-                              : "bg-rose-50 border-rose-200 text-rose-800"
+                              ? "bg-[#1F1A10] border-[#6E5120] text-[#ECC26C]"
+                              : "bg-[#211314] border-[#7D363A] text-[#F09496]"
                           }`}
                         >
                           {selectedCand.status}
@@ -868,27 +868,27 @@ export default function App() {
                       </div>
 
                       {selectedCand.kill_reason && (
-                        <div className="p-2.5 rounded-md bg-rose-50 border border-rose-200 text-xs text-rose-800">
+                        <div className="p-2.5 rounded-md bg-[#211314] border border-[#6E3438] text-xs text-[#F5D6D8]">
                           {selectedCand.kill_reason}
                         </div>
                       )}
 
                       {/* Verifiable Signal Breakdown */}
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
-                        <div className="p-2 rounded-md bg-white border border-slate-200">
-                          <span className="text-slate-500 block text-[10.5px] uppercase">Competitor Overlap</span>
-                          <strong className="text-slate-900">
+                        <div className="p-2 rounded-md bg-[#141816] border border-[#242B27]">
+                          <span className="text-[#8E968F] block text-[10.5px] uppercase">Competitor Overlap</span>
+                          <strong className="text-[#86DFAA]">
                             {selectedCand.competitor_overlap.length > 0 ? selectedCand.competitor_overlap.join(", ") : "None verified"}
                           </strong>
                         </div>
-                        <div className="p-2 rounded-md bg-white border border-slate-200">
-                          <span className="text-slate-500 block text-[10.5px] uppercase">Cadence &amp; Recency</span>
-                          <strong className="text-slate-900 font-mono">
+                        <div className="p-2 rounded-md bg-[#141816] border border-[#242B27]">
+                          <span className="text-[#8E968F] block text-[10.5px] uppercase">Cadence &amp; Recency</span>
+                          <strong className="text-[#ECE9E2] font-mono">
                             {selectedCand.posts_per_month}/mo ({selectedCand.days_inactive ?? "?"}d)
                           </strong>
                         </div>
-                        <div className="p-2 rounded-md bg-white border border-slate-200">
-                          <label className="text-slate-500 block text-[10.5px] uppercase mb-0.5">Verified Reach (Optional)</label>
+                        <div className="p-2 rounded-md bg-[#141816] border border-[#242B27]">
+                          <label className="text-[#8E968F] block text-[10.5px] uppercase mb-0.5">Verified Reach (Optional)</label>
                           <input
                             type="number"
                             placeholder="unknown"
@@ -898,51 +898,51 @@ export default function App() {
                               setSelectedCand({ ...selectedCand, estimated_reach: val });
                               if (val && val > 0) setNegReach(String(val));
                             }}
-                            className="w-full px-2 py-0.5 rounded bg-slate-50 border border-slate-300 text-xs text-slate-900 font-mono"
+                            className="w-full px-2 py-0.5 rounded bg-[#0B0D0C] border border-[#2E3832] text-xs text-[#ECE9E2] font-mono"
                           />
                         </div>
                       </div>
 
                       {selectedCand.submission_url && (
-                        <div className="p-2.5 rounded-md bg-blue-50/70 border border-blue-200 text-xs">
+                        <div className="p-2.5 rounded-md bg-[#121C1B] border border-[#2C4B47] text-xs">
                           <div className="flex items-center justify-between">
-                            <span className="font-semibold text-blue-900">Submission / Partner Page Verified:</span>
-                            <a href={selectedCand.submission_url} target="_blank" rel="noreferrer" className="text-blue-700 font-medium hover:underline flex items-center gap-1">
+                            <span className="font-semibold text-[#84CFC5]">Submission / Partner Page Verified:</span>
+                            <a href={selectedCand.submission_url} target="_blank" rel="noreferrer" className="text-[#58A69C] font-medium hover:underline flex items-center gap-1">
                               Open URL <ExternalLink className="w-3 h-3" />
                             </a>
                           </div>
                           {selectedCand.submission_guidelines && (
-                            <p className="text-[11px] text-slate-700 mt-1 line-clamp-2">{selectedCand.submission_guidelines}</p>
+                            <p className="text-[11px] text-[#AEB4AD] mt-1 line-clamp-2">{selectedCand.submission_guidelines}</p>
                           )}
                         </div>
                       )}
 
                       {selectedCand.audience_summary && (
-                        <p className="text-xs text-slate-700">
-                          <strong className="text-slate-900">Audience Summary:</strong> {selectedCand.audience_summary}
+                        <p className="text-xs text-[#C8CBC4]">
+                          <strong className="text-[#ECE9E2]">Audience Summary:</strong> {selectedCand.audience_summary}
                         </p>
                       )}
 
                       {/* Claim Verification Telemetry & Stripped Count */}
-                      <div className="p-2.5 rounded-md bg-white border border-slate-200 text-xs flex items-center justify-between gap-2 flex-wrap">
-                        <span className="text-slate-700">
+                      <div className="p-2.5 rounded-md bg-[#141816] border border-[#242B27] text-xs flex items-center justify-between gap-2 flex-wrap">
+                        <span className="text-[#AEB4AD]">
                           Verified:{" "}
-                          <strong className="text-emerald-700">
+                          <strong className="text-[#86DFAA]">
                             {selectedCand.claims?.filter((cl) => cl.verified).length ??
                               selectedCand.evidence_items.filter((e) => e.http_status >= 200 && e.http_status < 400).length}
                           </strong>{" "}
                           · Unverified:{" "}
-                          <strong className="text-amber-700">
+                          <strong className="text-[#ECC26C]">
                             {selectedCand.claims?.filter((cl) => !cl.verified).length ?? 0}
                           </strong>{" "}
                           · Stripped Ungrounded:{" "}
-                          <strong className="text-rose-700">{selectedCand.stripped_claims_count ?? 0}</strong>
+                          <strong className="text-[#F09496]">{selectedCand.stripped_claims_count ?? 0}</strong>
                           {typeof runData?.state?.stripped_quotes_count === "number" && (
-                            <span className="text-slate-500"> (Run total: {runData.state.stripped_quotes_count})</span>
+                            <span className="text-[#8E968F]"> (Run total: {runData.state.stripped_quotes_count})</span>
                           )}
                         </span>
-                        <span className="text-[11px] font-mono text-slate-600">
-                          Source: <strong>{selectedCand.fetch_status || "live"}</strong>
+                        <span className="text-[11px] font-mono text-[#9CA39B]">
+                          Source: <strong className="text-[#ECE9E2]">{selectedCand.fetch_status || "live"}</strong>
                         </span>
                       </div>
 
@@ -963,41 +963,41 @@ export default function App() {
                         ).map((cl, i) => (
                           <div
                             key={i}
-                            className={`p-3 rounded-lg bg-white border text-xs ${
-                              cl.verified ? "border-slate-200" : "border-rose-300 bg-rose-50/40"
+                            className={`p-3 rounded-lg border text-xs ${
+                              cl.verified ? "bg-[#131715] border-[#252E29]" : "bg-[#201314] border-[#6E3438]"
                             }`}
                           >
                             <div className="flex items-center justify-between gap-2 mb-1.5">
                               <span
                                 className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase border ${
                                   cl.verified
-                                    ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-                                    : "bg-rose-50 text-rose-800 border-rose-200"
+                                    ? "bg-[#112017] text-[#86DFAA] border-[#346A49]"
+                                    : "bg-[#271516] text-[#F09496] border-[#7D363A]"
                                 }`}
                               >
                                 {cl.verified ? "VERIFIED" : "UNVERIFIED"}
                               </span>
-                              <span className="text-[11px] font-mono text-slate-500">
+                              <span className="text-[11px] font-mono text-[#8E968F]">
                                 {cl.fetch_source === "cached_live" ? "cached_live" : cl.fetch_source}
                               </span>
                             </div>
-                            <p className="text-slate-800 leading-relaxed">“{cl.quote}”</p>
-                            <div className="text-[11px] text-slate-500 mt-2 flex items-center gap-3 flex-wrap font-mono">
+                            <p className="text-[#ECE9E2] leading-relaxed">“{cl.quote}”</p>
+                            <div className="text-[11px] text-[#8E968F] mt-2 flex items-center gap-3 flex-wrap font-mono">
                               <span>pubDate: {cl.published_at ? cl.published_at.slice(0, 19) : "Unavailable"}</span>
                               <span>fetched: {cl.fetched_at ? cl.fetched_at.slice(0, 19) : "Unavailable"}</span>
                               {cl.competitor_mentioned && (
-                                <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-sans font-semibold">
+                                <span className="px-1.5 py-0.5 rounded bg-[#112017] text-[#86DFAA] border border-[#346A49] font-sans font-semibold">
                                   Mentions {cl.competitor_mentioned}
                                 </span>
                               )}
                               {cl.source_url && (
-                                <a href={cl.source_url} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline truncate max-w-[240px]">
+                                <a href={cl.source_url} target="_blank" rel="noreferrer" className="text-[#E28A6C] hover:underline truncate max-w-[240px]">
                                   {cl.source_url} ↗
                                 </a>
                               )}
                             </div>
                             {cl.verification_note && (
-                              <div className="text-[10.5px] text-slate-500 mt-1">{cl.verification_note}</div>
+                              <div className="text-[10.5px] text-[#6D756E] mt-1">{cl.verification_note}</div>
                             )}
                           </div>
                         ))}
@@ -1010,11 +1010,11 @@ export default function App() {
               {leftTab === "stream" && (
                 <div className="space-y-2">
                   {logs.map((l, idx) => (
-                    <div key={idx} className="flex items-start gap-2.5 p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-                      <Bot className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                    <div key={idx} className="flex items-start gap-2.5 p-2.5 rounded-lg bg-[#0E110F] border border-[#242B27]">
+                      <Bot className="w-4 h-4 text-[#D97757] shrink-0 mt-0.5" />
                       <div>
-                        <span className="text-[10.5px] font-mono font-bold uppercase text-blue-700">{l.stage}</span>
-                        <p className="text-xs text-slate-700 mt-0.5">{l.message}</p>
+                        <span className="text-[10.5px] font-mono font-bold uppercase text-[#E28A6C]">{l.stage}</span>
+                        <p className="text-xs text-[#C8CBC4] mt-0.5">{l.message}</p>
                       </div>
                     </div>
                   ))}
@@ -1024,11 +1024,11 @@ export default function App() {
               {leftTab === "memory" && (
                 <div className="space-y-5">
                   <div>
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-[#C8CBC4] mb-2">
                       Partner Outcome Logging &amp; Prediction Calibration
                     </h3>
                     {outcomes.length === 0 ? (
-                      <p className="text-xs text-slate-500">Approved partners appear here to log actual replies, published features &amp; signups against founder predictions.</p>
+                      <p className="text-xs text-[#8E968F]">Approved partners appear here to log actual replies, published features &amp; signups against founder predictions.</p>
                     ) : (
                       <div className="space-y-2">
                         {outcomes.map((o) => {
@@ -1039,18 +1039,18 @@ export default function App() {
                             notes: String(o.notes || ""),
                           };
                           return (
-                            <div key={pid} className="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs space-y-2">
+                            <div key={pid} className="p-3 rounded-lg bg-[#0E110F] border border-[#242B27] text-xs space-y-2">
                               <div className="flex items-center justify-between gap-2">
-                                <span className="font-semibold text-slate-900 truncate">{String(o.partner_name)}</span>
-                                <span className="text-[11px] text-slate-600 font-mono">
-                                  Predicted: <strong>{String(o.predicted_outcome || "—")}</strong> ({String(o.predicted_signups ?? 0)} signups)
+                                <span className="font-semibold text-[#ECE9E2] truncate">{String(o.partner_name)}</span>
+                                <span className="text-[11px] text-[#9CA39B] font-mono">
+                                  Predicted: <strong className="text-[#84CFC5]">{String(o.predicted_outcome || "—")}</strong> ({String(o.predicted_signups ?? 0)} signups)
                                 </span>
                               </div>
                               <div className="grid grid-cols-12 gap-1.5 items-center">
                                 <select
                                   value={draft.status}
                                   onChange={(e) => setOutcomeDrafts({ ...outcomeDrafts, [pid]: { ...draft, status: e.target.value } })}
-                                  className="col-span-3 px-2 py-1.5 rounded bg-white border border-slate-300 text-xs"
+                                  className="col-span-3 px-2 py-1.5 rounded bg-[#141816] border border-[#2C3530] text-xs text-[#ECE9E2]"
                                 >
                                   <option value="pitched">pitched</option>
                                   <option value="replied">replied</option>
@@ -1062,14 +1062,14 @@ export default function App() {
                                   min={0}
                                   value={draft.signups_driven}
                                   onChange={(e) => setOutcomeDrafts({ ...outcomeDrafts, [pid]: { ...draft, signups_driven: Number(e.target.value) } })}
-                                  className="col-span-2 px-2 py-1.5 rounded bg-white border border-slate-300 text-xs font-mono"
+                                  className="col-span-2 px-2 py-1.5 rounded bg-[#141816] border border-[#2C3530] text-xs font-mono text-[#ECE9E2]"
                                   title="Actual signups driven"
                                 />
                                 <input
                                   value={draft.notes}
                                   onChange={(e) => setOutcomeDrafts({ ...outcomeDrafts, [pid]: { ...draft, notes: e.target.value } })}
                                   placeholder="Outcome notes..."
-                                  className="col-span-5 px-2 py-1.5 rounded bg-white border border-slate-300 text-xs"
+                                  className="col-span-5 px-2 py-1.5 rounded bg-[#141816] border border-[#2C3530] text-xs text-[#ECE9E2]"
                                 />
                                 <button
                                   onClick={async () => {
@@ -1093,7 +1093,7 @@ export default function App() {
                                       setOutcomes(res.outcomes || []);
                                     }
                                   }}
-                                  className="col-span-2 px-2 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs"
+                                  className="col-span-2 px-2 py-1.5 rounded bg-[#D97757] hover:bg-[#E2886B] text-[#140B08] font-bold text-xs"
                                 >
                                   Save
                                 </button>
@@ -1106,22 +1106,22 @@ export default function App() {
                   </div>
 
                   <div>
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-[#C8CBC4] mb-2">
                       Human Override Audit Log ({overrideLogs.length})
                     </h3>
                     {overrideLogs.length === 0 ? (
-                      <p className="text-xs text-slate-500">Every founder override of a Critic flag or veto of a passed recommendation is logged here.</p>
+                      <p className="text-xs text-[#8E968F]">Every founder override of a Critic flag or veto of a passed recommendation is logged here.</p>
                     ) : (
                       <div className="space-y-1.5">
                         {overrideLogs.map((ol, idx) => (
-                          <div key={idx} className="p-2.5 rounded-lg bg-amber-50/70 border border-amber-200 text-xs">
+                          <div key={idx} className="p-2.5 rounded-lg bg-[#1A160E] border border-[#5B441C] text-xs">
                             <div className="flex items-center justify-between gap-2">
-                              <strong className="text-slate-900">{String(ol.partner_name)}</strong>
-                              <span className="px-2 py-0.5 rounded bg-white border border-amber-300 text-amber-900 text-[11px] font-semibold">
+                              <strong className="text-[#ECE9E2]">{String(ol.partner_name)}</strong>
+                              <span className="px-2 py-0.5 rounded bg-[#0E110F] border border-[#6E5120] text-[#ECC26C] text-[11px] font-semibold">
                                 AI: {String(ol.ai_verdict)} → Human: {String(ol.founder_action)}
                               </span>
                             </div>
-                            <div className="text-slate-700 mt-1">Rationale: {String(ol.rationale)}</div>
+                            <div className="text-[#C8CBC4] mt-1">Rationale: {String(ol.rationale)}</div>
                           </div>
                         ))}
                       </div>
@@ -1129,15 +1129,15 @@ export default function App() {
                   </div>
 
                   <div>
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">Outside-Tester Timing Log</h3>
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-[#C8CBC4] mb-2">Outside-Tester Timing Log</h3>
                     <div className="grid grid-cols-4 gap-2 mb-2">
-                      <input value={tLabel} onChange={(e) => setTLabel(e.target.value)} placeholder="Tester #1" className="px-2.5 py-1.5 rounded bg-white border border-slate-300 text-xs" />
-                      <input value={tStartup} onChange={(e) => setTStartup(e.target.value)} placeholder="Startup" className="px-2.5 py-1.5 rounded bg-white border border-slate-300 text-xs" />
-                      <input type="number" value={tManual} onChange={(e) => setTManual(Number(e.target.value))} className="px-2.5 py-1.5 rounded bg-white border border-slate-300 text-xs" title="Manual mins" />
-                      <input type="number" value={tAgent} onChange={(e) => setTAgent(Number(e.target.value))} className="px-2.5 py-1.5 rounded bg-white border border-slate-300 text-xs" title="ReachBridge mins" />
+                      <input value={tLabel} onChange={(e) => setTLabel(e.target.value)} placeholder="Tester #1" className="px-2.5 py-1.5 rounded bg-[#0E110F] border border-[#2C3530] text-xs" />
+                      <input value={tStartup} onChange={(e) => setTStartup(e.target.value)} placeholder="Startup" className="px-2.5 py-1.5 rounded bg-[#0E110F] border border-[#2C3530] text-xs" />
+                      <input type="number" value={tManual} onChange={(e) => setTManual(Number(e.target.value))} className="px-2.5 py-1.5 rounded bg-[#0E110F] border border-[#2C3530] text-xs font-mono" title="Manual mins" />
+                      <input type="number" value={tAgent} onChange={(e) => setTAgent(Number(e.target.value))} className="px-2.5 py-1.5 rounded bg-[#0E110F] border border-[#2C3530] text-xs font-mono" title="ReachBridge mins" />
                     </div>
                     <div className="flex gap-2 mb-2">
-                      <input value={tFeedback} onChange={(e) => setTFeedback(e.target.value)} placeholder="Unassisted feedback..." className="flex-1 px-2.5 py-1.5 rounded bg-white border border-slate-300 text-xs" />
+                      <input value={tFeedback} onChange={(e) => setTFeedback(e.target.value)} placeholder="Unassisted feedback..." className="flex-1 px-2.5 py-1.5 rounded bg-[#0E110F] border border-[#2C3530] text-xs" />
                       <button
                         onClick={async () => {
                           const resp = await fetch("/api/testers", {
@@ -1155,13 +1155,13 @@ export default function App() {
                           const d = await resp.json();
                           setTesters(d.tester_logs || []);
                         }}
-                        className="px-3 py-1.5 rounded bg-slate-900 text-xs font-semibold text-white"
+                        className="px-3 py-1.5 rounded bg-[#D97757] text-xs font-bold text-[#140B08]"
                       >
                         Log
                       </button>
                     </div>
                     {testers.map((t, i) => (
-                      <div key={i} className="text-xs text-slate-700 py-1 border-b border-slate-200">
+                      <div key={i} className="text-xs text-[#C8CBC4] py-1 border-b border-[#222824]">
                         <strong>{String(t.tester_label)}</strong> ({String(t.startup_tested)}): {String(t.manual_mins)}m manual → {String(t.agent_mins)}m ReachBridge
                       </div>
                     ))}
@@ -1169,14 +1169,14 @@ export default function App() {
 
                   <div>
                     <div className="flex items-center justify-between mb-2">
-                      <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">AI Telemetry Disclosure</h3>
+                      <h3 className="text-xs font-bold uppercase tracking-wider text-[#C8CBC4]">AI Telemetry Disclosure</h3>
                       {threadId && (
-                        <a href={`/api/threads/${threadId}/export/disclosure`} className="text-xs text-blue-600 hover:underline flex items-center gap-1 font-medium">
+                        <a href={`/api/threads/${threadId}/export/disclosure`} className="text-xs text-[#E28A6C] hover:underline flex items-center gap-1 font-medium">
                           <Download className="w-3 h-3" /> Export .md
                         </a>
                       )}
                     </div>
-                    <pre className="p-3 rounded-lg bg-slate-50 border border-slate-200 text-[11px] font-mono text-slate-700 whitespace-pre-wrap max-h-52 overflow-auto">
+                    <pre className="p-3 rounded-lg bg-[#0B0D0C] border border-[#242B27] text-[11px] font-mono text-[#AEB4AD] whitespace-pre-wrap max-h-52 overflow-auto">
                       {disclosureMd || "Run or load a scan to generate exact model & token telemetry."}
                     </pre>
                   </div>
@@ -1186,8 +1186,8 @@ export default function App() {
           </div>
 
           {/* RIGHT PANE */}
-          <div className="xl:col-span-6 rounded-xl border border-slate-200 bg-white overflow-hidden flex flex-col min-h-[660px] shadow-xs">
-            <div className="px-4 py-2.5 border-b border-slate-200 bg-slate-50/70 flex items-center justify-between gap-2 flex-wrap">
+          <div className="xl:col-span-6 rounded-xl border border-[#242B27] bg-[#121614] overflow-hidden flex flex-col min-h-[660px] shadow-sm">
+            <div className="px-4 py-2.5 border-b border-[#242B27] bg-[#0F1311] flex items-center justify-between gap-2 flex-wrap">
               <div className="flex gap-1">
                 {(
                   [
@@ -1201,8 +1201,8 @@ export default function App() {
                     onClick={() => setRightTab(id)}
                     className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
                       rightTab === id
-                        ? "bg-white text-slate-900 border border-slate-200 shadow-xs"
-                        : "text-slate-600 hover:text-slate-900"
+                        ? "bg-[#1C221E] text-[#ECE9E2] border border-[#323C36]"
+                        : "text-[#8E968F] hover:text-[#ECE9E2]"
                     }`}
                   >
                     {label}
@@ -1211,10 +1211,10 @@ export default function App() {
               </div>
               {approvedPairs.length > 0 && threadId && (
                 <div className="flex gap-1.5">
-                  <a href={`/api/threads/${threadId}/export/md`} className="px-2.5 py-1 rounded bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-700">
+                  <a href={`/api/threads/${threadId}/export/md`} className="px-2.5 py-1 rounded bg-[#181D1A] hover:bg-[#222925] border border-[#2C3530] text-[11px] font-semibold text-[#ECE9E2]">
                     Export .md
                   </a>
-                  <a href={`/api/threads/${threadId}/export/csv`} className="px-2.5 py-1 rounded bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-700">
+                  <a href={`/api/threads/${threadId}/export/csv`} className="px-2.5 py-1 rounded bg-[#181D1A] hover:bg-[#222925] border border-[#2C3530] text-[11px] font-semibold text-[#ECE9E2]">
                     Export .csv
                   </a>
                 </div>
@@ -1225,22 +1225,22 @@ export default function App() {
               {rightTab === "gate" && (
                 <>
                   {runData?.state?.margin_limits && (
-                    <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700 flex items-center justify-between flex-wrap gap-2">
+                    <div className="p-2.5 rounded-lg bg-[#1A160E] border border-[#5B441C] text-xs text-[#EBD08D] flex items-center justify-between flex-wrap gap-2">
                       <span>
                         <strong>Margin Guardrails:</strong> Max CPA <strong>€{runData.state.margin_limits.max_safe_cpa_eur}</strong> · Max Rev-Share{" "}
                         <strong>{runData.state.margin_limits.max_safe_rev_share_pct}%</strong> · Stripped Claims:{" "}
-                        <strong className="text-rose-700">{runData.state.stripped_quotes_count ?? 0}</strong>
+                        <strong className="text-[#F09496]">{runData.state.stripped_quotes_count ?? 0}</strong>
                       </span>
-                      <span className="font-mono text-[11px] text-slate-800 font-semibold">
+                      <span className="font-mono text-[11px] text-[#FBF2DF] font-semibold">
                         Focus Budget: {totalAllocatedMins}/{budgetMins} mins
                       </span>
                     </div>
                   )}
 
                   {Object.keys(draftDecisions).length > 0 && (
-                    <div className="w-full h-2 rounded-full bg-slate-100 border border-slate-200 overflow-hidden">
+                    <div className="w-full h-2 rounded-full bg-[#0B0D0C] border border-[#242B27] overflow-hidden">
                       <div
-                        className={`h-full transition-all ${totalAllocatedMins > budgetMins ? "bg-rose-600" : "bg-blue-600"}`}
+                        className={`h-full transition-all ${totalAllocatedMins > budgetMins ? "bg-[#E26D70]" : "bg-[#D97757]"}`}
                         style={{ width: `${Math.min(100, Math.round((totalAllocatedMins / Math.max(1, budgetMins)) * 100))}%` }}
                       />
                     </div>
@@ -1248,36 +1248,36 @@ export default function App() {
 
                   {activeDebates.length > 0 && (
                     <div className="space-y-2">
-                      <div className="text-[11px] font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
-                        <Flame className="w-3.5 h-3.5 text-amber-600" />
+                      <div className="text-[11px] font-bold uppercase tracking-wider text-[#AEB4AD] flex items-center gap-1.5">
+                        <Flame className="w-3.5 h-3.5 text-[#D97757]" />
                         Strategist ↔ Critic Firewall Audit ({activeDebates.length})
                       </div>
                       {activeDebates.map((d, idx) => {
                         const c = activeCandidates.find((x) => x.id === d.partner_id);
                         const issues = [...(d.deterministic_violations || []), ...(d.critic_issues || [])];
                         return (
-                          <div key={idx} className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs">
+                          <div key={idx} className="p-2.5 rounded-lg bg-[#0E110F] border border-[#242B27] text-xs">
                             <div className="flex items-center justify-between">
-                              <span className="font-semibold text-slate-900">
+                              <span className="font-semibold text-[#ECE9E2]">
                                 Round {d.iteration} · {c?.name || d.partner_id}
                               </span>
                               <span
                                 className={`text-[10.5px] font-bold px-2 py-0.5 rounded border ${
-                                  d.passed ? "bg-emerald-50 border-emerald-200 text-emerald-800" : "bg-amber-50 border-amber-200 text-amber-800"
+                                  d.passed ? "bg-[#112017] border-[#346A49] text-[#86DFAA]" : "bg-[#1F1A10] border-[#6E5120] text-[#ECC26C]"
                                 }`}
                               >
                                 {d.passed ? "PASSED" : "FLAGGED"}
                               </span>
                             </div>
-                            <div className="text-[11px] font-mono text-slate-500 mt-0.5">
+                            <div className="text-[11px] font-mono text-[#7D857E] mt-0.5">
                               {d.strategist_model} ↔ {d.critic_model}
                             </div>
                             {issues.length > 0 && (
                               <div className="grid grid-cols-2 gap-2 mt-2">
-                                <div className="p-2 rounded bg-rose-50 border border-rose-200 text-rose-900 text-[11px]">
+                                <div className="p-2 rounded bg-[#211314] border border-[#6E3438] text-[#F5D6D8] text-[11px]">
                                   <strong>Issues:</strong> {issues.join(" · ")}
                                 </div>
-                                <div className="p-2 rounded bg-emerald-50 border border-emerald-200 text-emerald-900 text-[11px]">
+                                <div className="p-2 rounded bg-[#112017] border border-[#346A49] text-[#DCF2E4] text-[11px]">
                                   <strong>Fix:</strong> {d.revision_instructions || "Enforced citation & margin cap."}
                                 </div>
                               </div>
@@ -1289,19 +1289,19 @@ export default function App() {
                   )}
 
                   {status === "completed" ? (
-                    <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex items-center justify-between">
+                    <div className="p-3 rounded-lg bg-[#112017] border border-[#346A49] text-xs text-[#DCF2E4] flex items-center justify-between">
                       <span className="flex items-center gap-2 font-medium">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-600" /> Human decisions committed in SQLite.
+                        <CheckCircle2 className="w-4 h-4 text-[#63C184]" /> Human decisions committed in SQLite.
                       </span>
-                      <button onClick={() => setRightTab("studio")} className="font-semibold text-emerald-800 hover:underline flex items-center gap-1">
+                      <button onClick={() => setRightTab("studio")} className="font-semibold text-[#86DFAA] hover:underline flex items-center gap-1">
                         View Outreach Kits <ArrowRight className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   ) : Object.keys(draftDecisions).length === 0 ? (
-                    <div className="h-[320px] rounded-lg border border-dashed border-slate-300 bg-slate-50/70 flex flex-col items-center justify-center text-center p-6">
-                      <UserCheck className="w-7 h-7 text-slate-400 mb-2" />
-                      <p className="text-sm font-semibold text-slate-800">Human Decision Checkpoint</p>
-                      <p className="text-xs text-slate-500 max-w-sm mt-1">
+                    <div className="h-[320px] rounded-lg border border-dashed border-[#2C342F] bg-[#0D100E] flex flex-col items-center justify-center text-center p-6">
+                      <UserCheck className="w-7 h-7 text-[#D49B38]/80 mb-2" />
+                      <p className="text-sm font-semibold text-[#ECE9E2]">Human Decision Checkpoint</p>
+                      <p className="text-xs text-[#8D948D] max-w-sm mt-1">
                         When verification finishes, review each partner’s Case For / Against / Unverified brief, lock offer terms, log your expected outcome prediction, and approve outreach.
                       </p>
                     </div>
@@ -1316,12 +1316,12 @@ export default function App() {
                         const brief = runData?.state?.decision_briefs?.[cid];
 
                         return (
-                          <div key={cid} className={`p-4 rounded-xl bg-slate-50/60 border ${flagged ? "border-rose-300" : "border-slate-200"} space-y-3`}>
+                          <div key={cid} className={`p-4 rounded-xl bg-[#0E110F] border ${flagged ? "border-[#7D363A]" : "border-[#262E29]"} space-y-3`}>
                             <div className="flex items-center justify-between gap-2">
                               <div>
-                                <h4 className="text-sm font-bold text-slate-900">
+                                <h4 className="text-sm font-bold text-[#ECE9E2]">
                                   {cand?.name || cid}{" "}
-                                  <span className="text-slate-500 font-normal text-xs">
+                                  <span className="text-[#8E968F] font-normal text-xs">
                                     ({cand?.channel_type}) · {cand?.competitor_overlap?.length || 0} overlap · {cand?.days_inactive ?? "?"}d ago · Reach:{" "}
                                     {cand?.estimated_reach ? cand.estimated_reach.toLocaleString() : "unknown"}
                                   </span>
@@ -1329,7 +1329,7 @@ export default function App() {
                               </div>
                               <span
                                 className={`text-[10.5px] font-bold px-2 py-0.5 rounded border ${
-                                  flagged ? "bg-rose-50 border-rose-200 text-rose-800" : "bg-emerald-50 border-emerald-200 text-emerald-800"
+                                  flagged ? "bg-[#211314] border-[#7D363A] text-[#F09496]" : "bg-[#112017] border-[#346A49] text-[#86DFAA]"
                                 }`}
                               >
                                 {flagged ? "CRITIC FLAGGED" : "PASS"}
@@ -1337,30 +1337,30 @@ export default function App() {
                             </div>
 
                             {flagged && cand?.kill_reason && (
-                              <div className="p-2 rounded-md bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-center gap-1.5">
-                                <ShieldAlert className="w-4 h-4 shrink-0 text-rose-600" /> {cand.kill_reason}
+                              <div className="p-2 rounded-md bg-[#211314] border border-[#6E3438] text-xs text-[#F5D6D8] flex items-center gap-1.5">
+                                <ShieldAlert className="w-4 h-4 shrink-0 text-[#E26D70]" /> {cand.kill_reason}
                               </div>
                             )}
 
                             {brief && (
                               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
-                                <div className="p-2.5 rounded-lg bg-emerald-50/70 border border-emerald-200">
-                                  <div className="font-bold uppercase text-[10px] text-emerald-800 mb-1">Case For</div>
-                                  <ul className="list-disc pl-3.5 space-y-0.5 text-emerald-950">
+                                <div className="p-2.5 rounded-lg bg-[#112017] border border-[#2A543A]">
+                                  <div className="font-bold uppercase text-[10px] text-[#86DFAA] mb-1">Case For</div>
+                                  <ul className="list-disc pl-3.5 space-y-0.5 text-[#D8EBDF]">
                                     {(brief.case_for || []).map((item, idx) => <li key={idx}>{item}</li>)}
                                   </ul>
                                 </div>
-                                <div className="p-2.5 rounded-lg bg-rose-50/70 border border-rose-200">
-                                  <div className="font-bold uppercase text-[10px] text-rose-800 mb-1">Case Against</div>
-                                  <ul className="list-disc pl-3.5 space-y-0.5 text-rose-950">
+                                <div className="p-2.5 rounded-lg bg-[#211314] border border-[#5B2B2E]">
+                                  <div className="font-bold uppercase text-[10px] text-[#F09496] mb-1">Case Against</div>
+                                  <ul className="list-disc pl-3.5 space-y-0.5 text-[#F4DCDE]">
                                     {(brief.case_against || []).length > 0
                                       ? brief.case_against.map((item, idx) => <li key={idx}>{item}</li>)
                                       : <li>No deterministic/Critic flags.</li>}
                                   </ul>
                                 </div>
-                                <div className="p-2.5 rounded-lg bg-amber-50/70 border border-amber-200">
-                                  <div className="font-bold uppercase text-[10px] text-amber-800 mb-1">Unverified / Unknown</div>
-                                  <ul className="list-disc pl-3.5 space-y-0.5 text-amber-950">
+                                <div className="p-2.5 rounded-lg bg-[#1A160E] border border-[#5B441C]">
+                                  <div className="font-bold uppercase text-[10px] text-[#ECC26C] mb-1">Unverified / Unknown</div>
+                                  <ul className="list-disc pl-3.5 space-y-0.5 text-[#F1E2BF]">
                                     {(brief.unverified_claims || []).length > 0
                                       ? brief.unverified_claims.map((item, idx) => <li key={idx}>{item}</li>)
                                       : <li>All claims verified from live HTTP 200 sources.</li>}
@@ -1370,21 +1370,21 @@ export default function App() {
                             )}
 
                             {cand?.claims && cand.claims.length > 0 && (
-                              <div className="p-2.5 rounded-lg bg-white border border-slate-200 text-xs space-y-1">
+                              <div className="p-2.5 rounded-lg bg-[#141816] border border-[#242B27] text-xs space-y-1">
                                 <div className="flex items-center justify-between">
-                                  <span className="font-semibold text-slate-700 text-[11px]">
+                                  <span className="font-semibold text-[#C8CBC4] text-[11px]">
                                     Primary Claim ({cand.claims.filter((x) => x.verified).length} verified · {cand.stripped_claims_count ?? 0} stripped)
                                   </span>
-                                  <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase border ${cand.claims[0].verified ? "bg-emerald-50 border-emerald-200 text-emerald-800" : "bg-rose-50 border-rose-200 text-rose-800"}`}>
+                                  <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase border ${cand.claims[0].verified ? "bg-[#112017] border-[#346A49] text-[#86DFAA]" : "bg-[#211314] border-[#7D363A] text-[#F09496]"}`}>
                                     {cand.claims[0].verified ? "VERIFIED" : "UNVERIFIED"}
                                   </span>
                                 </div>
-                                <div className="text-slate-800">“{cand.claims[0].quote}”</div>
-                                <div className="text-[10.5px] font-mono text-slate-500 flex flex-wrap gap-2.5">
+                                <div className="text-[#ECE9E2]">“{cand.claims[0].quote}”</div>
+                                <div className="text-[10.5px] font-mono text-[#8E968F] flex flex-wrap gap-2.5">
                                   <span>pubDate: {cand.claims[0].published_at ? cand.claims[0].published_at.slice(0, 19) : "Unavailable"}</span>
                                   <span>fetched: {cand.claims[0].fetched_at ? cand.claims[0].fetched_at.slice(0, 19) : "Unavailable"}</span>
                                   {cand.claims[0].source_url && (
-                                    <a href={cand.claims[0].source_url} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">
+                                    <a href={cand.claims[0].source_url} target="_blank" rel="noreferrer" className="text-[#E28A6C] hover:underline">
                                       Source ↗
                                     </a>
                                   )}
@@ -1394,11 +1394,11 @@ export default function App() {
 
                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                               <div>
-                                <label className="block text-[10px] uppercase font-semibold text-slate-500 mb-1">Action</label>
+                                <label className="block text-[10px] uppercase font-semibold text-[#8E968F] mb-1">Action</label>
                                 <select
                                   value={dec.decision}
                                   onChange={(e) => setDraftDecisions({ ...draftDecisions, [cid]: { ...dec, decision: e.target.value as HumanDecision["decision"] } })}
-                                  className="w-full px-2 py-1.5 rounded bg-white border border-slate-300 text-xs"
+                                  className="w-full px-2 py-1.5 rounded bg-[#141816] border border-[#2C3530] text-xs text-[#ECE9E2]"
                                 >
                                   <option value="approve">Approve</option>
                                   {flagged && <option value="override_approve">Override &amp; Approve</option>}
@@ -1406,11 +1406,11 @@ export default function App() {
                                 </select>
                               </div>
                               <div>
-                                <label className="block text-[10px] uppercase font-semibold text-slate-500 mb-1">Offer Structure</label>
+                                <label className="block text-[10px] uppercase font-semibold text-[#8E968F] mb-1">Offer Structure</label>
                                 <select
                                   value={dec.offer_type}
                                   onChange={(e) => setDraftDecisions({ ...draftDecisions, [cid]: { ...dec, offer_type: e.target.value } })}
-                                  className="w-full px-2 py-1.5 rounded bg-white border border-slate-300 text-xs"
+                                  className="w-full px-2 py-1.5 rounded bg-[#141816] border border-[#2C3530] text-xs text-[#ECE9E2]"
                                 >
                                   <option>Zero-Cash Swap</option>
                                   <option>Capped Rev-Share</option>
@@ -1419,34 +1419,34 @@ export default function App() {
                                 </select>
                               </div>
                               <div>
-                                <label className="block text-[10px] uppercase font-semibold text-slate-500 mb-1">Terms</label>
+                                <label className="block text-[10px] uppercase font-semibold text-[#8E968F] mb-1">Terms</label>
                                 <input
                                   value={dec.offer_value}
                                   onChange={(e) => setDraftDecisions({ ...draftDecisions, [cid]: { ...dec, offer_value: e.target.value } })}
-                                  className="w-full px-2 py-1.5 rounded bg-white border border-slate-300 text-xs"
+                                  className="w-full px-2 py-1.5 rounded bg-[#141816] border border-[#2C3530] text-xs text-[#ECE9E2]"
                                 />
                               </div>
                               <div>
-                                <label className="block text-[10px] uppercase font-semibold text-slate-500 mb-1">Mins Budget</label>
+                                <label className="block text-[10px] uppercase font-semibold text-[#8E968F] mb-1">Mins Budget</label>
                                 <input
                                   type="number"
                                   min={5}
                                   max={180}
                                   value={dec.allocated_minutes}
                                   onChange={(e) => setDraftDecisions({ ...draftDecisions, [cid]: { ...dec, allocated_minutes: Number(e.target.value) } })}
-                                  className="w-full px-2 py-1.5 rounded bg-white border border-slate-300 text-xs font-mono"
+                                  className="w-full px-2 py-1.5 rounded bg-[#141816] border border-[#2C3530] text-xs font-mono text-[#ECE9E2]"
                                 />
                               </div>
                             </div>
 
                             <div>
-                              <div className="flex items-center justify-between text-[11px] text-slate-500 mb-1">
+                              <div className="flex items-center justify-between text-[11px] text-[#8E968F] mb-1">
                                 <span>
-                                  Outreach Email (<strong className={wc > runParams.max_pitch_words ? "text-rose-700" : "text-slate-800"}>{wc}/{runParams.max_pitch_words} words</strong> · Cites <em>{prop.cited_episode_title.slice(0, 42)}</em>)
+                                  Outreach Email (<strong className={wc > runParams.max_pitch_words ? "text-[#F09496]" : "text-[#ECE9E2]"}>{wc}/{runParams.max_pitch_words} words</strong> · Cites <em>{prop.cited_episode_title.slice(0, 42)}</em>)
                                 </span>
                                 <button
                                   onClick={() => setDraftDecisions({ ...draftDecisions, [cid]: { ...dec, edited_pitch: prop.pitch_body } })}
-                                  className="flex items-center gap-1 text-slate-500 hover:text-slate-900"
+                                  className="flex items-center gap-1 text-[#8E968F] hover:text-[#ECE9E2]"
                                 >
                                   <RotateCcw className="w-3 h-3" /> Reset
                                 </button>
@@ -1455,17 +1455,17 @@ export default function App() {
                                 rows={3}
                                 value={dec.edited_pitch}
                                 onChange={(e) => setDraftDecisions({ ...draftDecisions, [cid]: { ...dec, edited_pitch: e.target.value } })}
-                                className="w-full px-2.5 py-2 rounded-md bg-white border border-slate-300 text-xs text-slate-800"
+                                className="w-full px-2.5 py-2 rounded-md bg-[#141816] border border-[#2C3530] text-xs text-[#ECE9E2]"
                               />
                             </div>
 
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                               <div>
-                                <label className="block text-[10px] uppercase font-semibold text-slate-500 mb-1">Outcome Prediction</label>
+                                <label className="block text-[10px] uppercase font-semibold text-[#8E968F] mb-1">Outcome Prediction</label>
                                 <select
                                   value={dec.predicted_outcome}
                                   onChange={(e) => setDraftDecisions({ ...draftDecisions, [cid]: { ...dec, predicted_outcome: e.target.value as HumanDecision["predicted_outcome"] } })}
-                                  className="w-full px-2 py-1.5 rounded bg-white border border-slate-300 text-xs"
+                                  className="w-full px-2 py-1.5 rounded bg-[#141816] border border-[#2C3530] text-xs text-[#ECE9E2]"
                                 >
                                   <option value="replied">Expect Reply</option>
                                   <option value="published">Expect Publish / Feature</option>
@@ -1474,22 +1474,22 @@ export default function App() {
                                 </select>
                               </div>
                               <div>
-                                <label className="block text-[10px] uppercase font-semibold text-slate-500 mb-1">Predicted Paid Signups</label>
+                                <label className="block text-[10px] uppercase font-semibold text-[#8E968F] mb-1">Predicted Paid Signups</label>
                                 <input
                                   type="number"
                                   min={0}
                                   max={1000}
                                   value={dec.predicted_signups}
                                   onChange={(e) => setDraftDecisions({ ...draftDecisions, [cid]: { ...dec, predicted_signups: Number(e.target.value) } })}
-                                  className="w-full px-2 py-1.5 rounded bg-white border border-slate-300 text-xs font-mono"
+                                  className="w-full px-2 py-1.5 rounded bg-[#141816] border border-[#2C3530] text-xs font-mono text-[#ECE9E2]"
                                 />
                               </div>
                               <div>
-                                <label className="block text-[10px] uppercase font-semibold text-slate-500 mb-1">Decision Rationale</label>
+                                <label className="block text-[10px] uppercase font-semibold text-[#8E968F] mb-1">Decision Rationale</label>
                                 <input
                                   value={dec.rationale}
                                   onChange={(e) => setDraftDecisions({ ...draftDecisions, [cid]: { ...dec, rationale: e.target.value } })}
-                                  className="w-full px-2.5 py-1.5 rounded bg-white border border-slate-300 text-xs"
+                                  className="w-full px-2.5 py-1.5 rounded bg-[#141816] border border-[#2C3530] text-xs text-[#ECE9E2]"
                                 />
                               </div>
                             </div>
@@ -1498,7 +1498,7 @@ export default function App() {
                       })}
 
                       {checkpointError && (
-                        <div className="p-2.5 rounded-md bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-center gap-2">
+                        <div className="p-2.5 rounded-md bg-[#211314] border border-[#6E3438] text-xs text-[#F5D6D8] flex items-center gap-2">
                           <AlertTriangle className="w-4 h-4 shrink-0" /> {checkpointError}
                         </div>
                       )}
@@ -1506,7 +1506,7 @@ export default function App() {
                       <button
                         onClick={handleResumeGraph}
                         disabled={resuming}
-                        className="w-full py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-xs font-semibold text-white shadow-xs transition-colors"
+                        className="w-full py-2.5 rounded-lg bg-[#D97757] hover:bg-[#E2886B] text-xs font-bold text-[#140B08] transition-colors"
                       >
                         {resuming ? "Persisting Decisions & Generating Kits..." : "Lock Decisions & Resume LangGraph"}
                       </button>
@@ -1518,10 +1518,10 @@ export default function App() {
               {rightTab === "studio" && (
                 <>
                   {approvedPairs.length === 0 ? (
-                    <div className="h-[320px] rounded-lg border border-dashed border-slate-300 bg-slate-50/70 flex flex-col items-center justify-center text-center p-6">
-                      <Mail className="w-7 h-7 text-slate-400 mb-2" />
-                      <p className="text-sm font-semibold text-slate-800">Outreach &amp; Partner Kit Studio</p>
-                      <p className="text-xs text-slate-500 max-w-sm mt-1">
+                    <div className="h-[320px] rounded-lg border border-dashed border-[#2C342F] bg-[#0D100E] flex flex-col items-center justify-center text-center p-6">
+                      <Mail className="w-7 h-7 text-[#D97757]/80 mb-2" />
+                      <p className="text-sm font-semibold text-[#ECE9E2]">Outreach &amp; Partner Kit Studio</p>
+                      <p className="text-xs text-[#8D948D] max-w-sm mt-1">
                         Approve partners at the Human Checkpoint to generate verified outreach drafts, 50-word newsletter blurbs, talking points, UTM attribution URLs, and CSV/Markdown exports.
                       </p>
                     </div>
@@ -1530,47 +1530,47 @@ export default function App() {
                       const base = runData?.state?.startup_profile?.url || "https://example.com";
                       const utm = `${base}${base.includes("?") ? "&" : "?"}utm_source=reachbridge&utm_medium=partner&utm_campaign=${encodeURIComponent(prop.utm_campaign)}`;
                       return (
-                        <div key={cand.id} className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-xs">
-                          <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-                            <div className="flex items-center gap-2 text-xs font-bold text-slate-900">
-                              <Mail className="w-3.5 h-3.5 text-blue-600" />
+                        <div key={cand.id} className="rounded-xl border border-[#262E29] bg-[#0E110F] overflow-hidden">
+                          <div className="px-4 py-2.5 bg-[#151A17] border-b border-[#242B27] flex items-center justify-between">
+                            <div className="flex items-center gap-2 text-xs font-bold text-[#ECE9E2]">
+                              <Mail className="w-3.5 h-3.5 text-[#D97757]" />
                               <span>{cand.name}</span>
-                              <span className="px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10.5px]">
+                              <span className="px-2 py-0.5 rounded bg-[#112017] border border-[#346A49] text-[#86DFAA] text-[10.5px]">
                                 {dec.deal_format}
                               </span>
                             </div>
                             <button
                               onClick={() => handleCopy(cand.id, dec.edited_pitch)}
-                              className="flex items-center gap-1 px-2.5 py-1 rounded bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-700"
+                              className="flex items-center gap-1 px-2.5 py-1 rounded bg-[#1E2420] hover:bg-[#2A332D] border border-[#323C36] text-[11px] font-semibold text-[#ECE9E2]"
                             >
                               <Copy className="w-3 h-3" /> {copiedId === cand.id ? "Copied" : "Copy Pitch"}
                             </button>
                           </div>
-                          <div className="px-4 py-2.5 border-b border-slate-200 text-xs text-slate-600 space-y-1">
+                          <div className="px-4 py-2.5 border-b border-[#242B27] text-xs text-[#9CA39B] space-y-1">
                             <div>
-                              <strong className="text-slate-900">Submission / URL:</strong>{" "}
-                              <a href={cand.submission_url || cand.homepage_url} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">
+                              <strong className="text-[#ECE9E2]">Submission / URL:</strong>{" "}
+                              <a href={cand.submission_url || cand.homepage_url} target="_blank" rel="noreferrer" className="text-[#E28A6C] hover:underline">
                                 {cand.submission_url || cand.homepage_url}
                               </a>
                             </div>
-                            <div><strong className="text-slate-900">Subject:</strong> {prop.pitch_subject}</div>
-                            <div><strong className="text-slate-900">Attribution URL:</strong> <code className="text-slate-800 bg-slate-100 px-1 py-0.5 rounded">{utm}</code></div>
-                            <div><strong className="text-slate-900">Founder Prediction:</strong> {dec.predicted_outcome} ({dec.predicted_signups} paid signups)</div>
+                            <div><strong className="text-[#ECE9E2]">Subject:</strong> {prop.pitch_subject}</div>
+                            <div><strong className="text-[#ECE9E2]">Attribution URL:</strong> <code className="text-[#84CFC5] bg-[#141816] px-1.5 py-0.5 rounded">{utm}</code></div>
+                            <div><strong className="text-[#ECE9E2]">Founder Prediction:</strong> {dec.predicted_outcome} ({dec.predicted_signups} paid signups)</div>
                           </div>
-                          <div className="p-4 text-xs text-slate-800 whitespace-pre-wrap leading-relaxed">{dec.edited_pitch}</div>
-                          <div className="px-4 py-3 bg-slate-50 border-t border-slate-200 text-xs space-y-1.5">
-                            <div className="text-[10.5px] font-bold uppercase text-slate-600">
+                          <div className="p-4 text-xs text-[#ECE9E2] whitespace-pre-wrap leading-relaxed">{dec.edited_pitch}</div>
+                          <div className="px-4 py-3 bg-[#141816] border-t border-[#242B27] text-xs space-y-1.5">
+                            <div className="text-[10.5px] font-bold uppercase text-[#E28A6C]">
                               Partner Kit ({dec.offer_type}: {dec.offer_value})
                             </div>
-                            <p className="text-slate-700">{prop.newsletter_blurb}</p>
-                            <ul className="list-disc pl-4 text-slate-600 text-[11.5px] space-y-0.5">
+                            <p className="text-[#C8CBC4]">{prop.newsletter_blurb}</p>
+                            <ul className="list-disc pl-4 text-[#9CA39B] text-[11.5px] space-y-0.5">
                               {prop.talking_points.map((tp, i) => <li key={i}>{tp}</li>)}
                             </ul>
-                            <div className="text-[11px] text-slate-600 pt-1">
-                              <strong>Day-5 Follow-Up:</strong> {prop.day5_followup}
+                            <div className="text-[11px] text-[#9CA39B] pt-1">
+                              <strong className="text-[#ECE9E2]">Day-5 Follow-Up:</strong> {prop.day5_followup}
                             </div>
-                            <div className="text-[11px] text-slate-600">
-                              <strong>Day-12 Follow-Up:</strong> {prop.day12_followup}
+                            <div className="text-[11px] text-[#9CA39B]">
+                              <strong className="text-[#ECE9E2]">Day-12 Follow-Up:</strong> {prop.day12_followup}
                             </div>
                           </div>
                         </div>
@@ -1584,31 +1584,31 @@ export default function App() {
                 <div className="space-y-3">
                   <div className="grid grid-cols-3 gap-2.5">
                     <div>
-                      <label className="block text-[10.5px] uppercase font-semibold text-slate-500 mb-1">Partner</label>
-                      <input value={negPartner} onChange={(e) => setNegPartner(e.target.value)} className="w-full px-2.5 py-1.5 rounded bg-white border border-slate-300 text-xs" />
+                      <label className="block text-[10.5px] uppercase font-semibold text-[#8E968F] mb-1">Partner</label>
+                      <input value={negPartner} onChange={(e) => setNegPartner(e.target.value)} className="w-full px-2.5 py-1.5 rounded bg-[#0D100E] border border-[#2C3530] text-xs text-[#ECE9E2]" />
                     </div>
                     <div>
-                      <label className="block text-[10.5px] uppercase font-semibold text-slate-500 mb-1">Flat Fee Ask (€)</label>
-                      <input type="number" value={negFee} onChange={(e) => setNegFee(Number(e.target.value))} className="w-full px-2.5 py-1.5 rounded bg-white border border-slate-300 text-xs font-mono" />
+                      <label className="block text-[10.5px] uppercase font-semibold text-[#8E968F] mb-1">Flat Fee Ask (€)</label>
+                      <input type="number" value={negFee} onChange={(e) => setNegFee(Number(e.target.value))} className="w-full px-2.5 py-1.5 rounded bg-[#0D100E] border border-[#2C3530] text-xs font-mono text-[#ECE9E2]" />
                     </div>
                     <div>
-                      <label className="block text-[10.5px] uppercase font-semibold text-slate-500 mb-1">Rev-Share (%)</label>
-                      <input type="number" value={negRev} onChange={(e) => setNegRev(Number(e.target.value))} className="w-full px-2.5 py-1.5 rounded bg-white border border-slate-300 text-xs font-mono" />
+                      <label className="block text-[10.5px] uppercase font-semibold text-[#8E968F] mb-1">Rev-Share (%)</label>
+                      <input type="number" value={negRev} onChange={(e) => setNegRev(Number(e.target.value))} className="w-full px-2.5 py-1.5 rounded bg-[#0D100E] border border-[#2C3530] text-xs font-mono text-[#ECE9E2]" />
                     </div>
                     <div>
-                      <label className="block text-[10.5px] uppercase font-semibold text-slate-500 mb-1">Reach (unknown if blank)</label>
-                      <input type="number" step={500} placeholder="unknown" value={negReach} onChange={(e) => setNegReach(e.target.value)} className="w-full px-2.5 py-1.5 rounded bg-white border border-slate-300 text-xs font-mono" />
+                      <label className="block text-[10.5px] uppercase font-semibold text-[#8E968F] mb-1">Reach (unknown if blank)</label>
+                      <input type="number" step={500} placeholder="unknown" value={negReach} onChange={(e) => setNegReach(e.target.value)} className="w-full px-2.5 py-1.5 rounded bg-[#0D100E] border border-[#2C3530] text-xs font-mono text-[#ECE9E2]" />
                     </div>
                     <div>
-                      <label className="block text-[10.5px] uppercase font-semibold text-slate-500 mb-1">Assumed CTR (%)</label>
-                      <input type="number" step={0.2} value={negCtr} onChange={(e) => setNegCtr(Number(e.target.value))} className="w-full px-2.5 py-1.5 rounded bg-white border border-slate-300 text-xs font-mono" />
+                      <label className="block text-[10.5px] uppercase font-semibold text-[#8E968F] mb-1">Assumed CTR (%)</label>
+                      <input type="number" step={0.2} value={negCtr} onChange={(e) => setNegCtr(Number(e.target.value))} className="w-full px-2.5 py-1.5 rounded bg-[#0D100E] border border-[#2C3530] text-xs font-mono text-[#ECE9E2]" />
                     </div>
                     <div>
-                      <label className="block text-[10.5px] uppercase font-semibold text-slate-500 mb-1">Assumed Conv (%)</label>
-                      <input type="number" step={0.2} value={negConv} onChange={(e) => setNegConv(Number(e.target.value))} className="w-full px-2.5 py-1.5 rounded bg-white border border-slate-300 text-xs font-mono" />
+                      <label className="block text-[10.5px] uppercase font-semibold text-[#8E968F] mb-1">Assumed Conv (%)</label>
+                      <input type="number" step={0.2} value={negConv} onChange={(e) => setNegConv(Number(e.target.value))} className="w-full px-2.5 py-1.5 rounded bg-[#0D100E] border border-[#2C3530] text-xs font-mono text-[#ECE9E2]" />
                     </div>
                   </div>
-                  <textarea rows={2} value={negReply} onChange={(e) => setNegReply(e.target.value)} className="w-full px-2.5 py-1.5 rounded bg-white border border-slate-300 text-xs" />
+                  <textarea rows={2} value={negReply} onChange={(e) => setNegReply(e.target.value)} className="w-full px-2.5 py-1.5 rounded bg-[#0D100E] border border-[#2C3530] text-xs text-[#ECE9E2]" />
 
                   {parsedNegReach && parsedNegReach > 0 ? (
                     <ProfitChart
@@ -1620,37 +1620,37 @@ export default function App() {
                       maxSafeFee={negResult?.max_safe_flat_fee_eur ?? Math.round(parsedNegReach * (negCtr / 100) * (negConv / 100) * profile.ltv_eur * (profile.gross_margin_pct / 100) * (1 - runParams.risk_buffer))}
                     />
                   ) : (
-                    <div className="p-3 rounded-lg border border-dashed border-amber-300 bg-amber-50 text-xs text-amber-900">
+                    <div className="p-3 rounded-lg border border-dashed border-[#6E5120] bg-[#1A160E] text-xs text-[#EBD08D]">
                       <strong>Reach is “unknown”.</strong> ReachBridge does not invent audience numbers. Enter founder-verified reach above to generate expected ROI and the CTR × Conversion sensitivity table, or compute required break-even paid signups below.
                     </div>
                   )}
 
                   {negError && (
-                    <div className="p-2 rounded bg-rose-50 border border-rose-200 text-xs text-rose-800">{negError}</div>
+                    <div className="p-2 rounded bg-[#211314] border border-[#6E3438] text-xs text-[#F5D6D8]">{negError}</div>
                   )}
 
-                  <button onClick={handleNegotiate} className="w-full py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-xs font-semibold text-white flex items-center justify-center gap-1.5">
+                  <button onClick={handleNegotiate} className="w-full py-2 rounded-lg bg-[#D97757] hover:bg-[#E2886B] text-xs font-bold text-[#140B08] flex items-center justify-center gap-1.5">
                     <Calculator className="w-3.5 h-3.5" /> Compute Break-Even &amp; Sensitivity Table
                   </button>
 
                   {negResult && (
                     <div className="space-y-3">
                       <div className="grid grid-cols-3 gap-2 text-xs">
-                        <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-                          <div className="text-[10px] text-slate-500 uppercase font-semibold">Break-Even Signups</div>
-                          <div className="font-bold font-mono text-slate-900 mt-0.5">{negResult.required_break_even_signups}</div>
+                        <div className="p-2.5 rounded-lg bg-[#0E110F] border border-[#242B27]">
+                          <div className="text-[10px] text-[#8E968F] uppercase font-semibold">Break-Even Signups</div>
+                          <div className="font-bold font-mono text-[#ECE9E2] mt-0.5">{negResult.required_break_even_signups}</div>
                         </div>
-                        <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-                          <div className="text-[10px] text-slate-500 uppercase font-semibold">Break-Even Conv %</div>
-                          <div className="font-bold font-mono text-blue-700 mt-0.5">
+                        <div className="p-2.5 rounded-lg bg-[#0E110F] border border-[#242B27]">
+                          <div className="text-[10px] text-[#8E968F] uppercase font-semibold">Break-Even Conv %</div>
+                          <div className="font-bold font-mono text-[#E28A6C] mt-0.5">
                             {negResult.required_break_even_conv_pct !== null && negResult.required_break_even_conv_pct !== undefined
                               ? `${negResult.required_break_even_conv_pct}% (Safe: ${negResult.required_safe_conv_pct}%)`
                               : "Requires reach"}
                           </div>
                         </div>
-                        <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-                          <div className="text-[10px] text-slate-500 uppercase font-semibold">Max Safe Flat Fee</div>
-                          <div className="font-bold font-mono text-emerald-700 mt-0.5">
+                        <div className="p-2.5 rounded-lg bg-[#0E110F] border border-[#242B27]">
+                          <div className="text-[10px] text-[#8E968F] uppercase font-semibold">Max Safe Flat Fee</div>
+                          <div className="font-bold font-mono text-[#86DFAA] mt-0.5">
                             {negResult.max_safe_flat_fee_eur !== null && negResult.max_safe_flat_fee_eur !== undefined
                               ? `€${negResult.max_safe_flat_fee_eur}`
                               : "unknown reach"}
@@ -1658,14 +1658,14 @@ export default function App() {
                         </div>
                       </div>
 
-                      <div className={`p-3 rounded-lg border text-xs ${negResult.is_profitable_at_ask ? "bg-emerald-50 border-emerald-200 text-emerald-900" : "bg-rose-50 border-rose-200 text-rose-900"}`}>
+                      <div className={`p-3 rounded-lg border text-xs ${negResult.is_profitable_at_ask ? "bg-[#112017] border-[#346A49] text-[#DCF2E4]" : "bg-[#211314] border-[#6E3438] text-[#F5D6D8]"}`}>
                         {negResult.recommendation}
                       </div>
 
                       {negResult.sensitivity_table && negResult.sensitivity_table.length > 0 && (
-                        <div className="rounded-lg border border-slate-200 bg-white overflow-x-auto">
+                        <div className="rounded-lg border border-[#242B27] bg-[#0D100E] overflow-x-auto">
                           <table className="w-full text-[11px] text-left">
-                            <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase text-[10px]">
+                            <thead className="bg-[#151A17] border-b border-[#242B27] text-[#9CA39B] uppercase text-[10px]">
                               <tr>
                                 <th className="px-2.5 py-2">CTR</th>
                                 <th className="px-2.5 py-2">Conv</th>
@@ -1676,15 +1676,15 @@ export default function App() {
                                 <th className="px-2.5 py-2">Buffer ({Math.round((1 - runParams.risk_buffer) * 100)}%)</th>
                               </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-100 text-slate-700 font-mono">
+                            <tbody className="divide-y divide-[#1E2420] text-[#C8CBC4] font-mono">
                               {negResult.sensitivity_table.map((row, idx) => (
-                                <tr key={idx} className={row.within_safe_buffer ? "bg-emerald-50/40" : ""}>
+                                <tr key={idx} className={row.within_safe_buffer ? "bg-[#112017]/60" : ""}>
                                   <td className="px-2.5 py-1.5">{row.ctr_pct}%</td>
                                   <td className="px-2.5 py-1.5">{row.conv_pct}%</td>
                                   <td className="px-2.5 py-1.5">{row.expected_clicks}</td>
                                   <td className="px-2.5 py-1.5">{row.expected_paid_signups}</td>
                                   <td className="px-2.5 py-1.5">€{row.expected_gross_profit_eur}</td>
-                                  <td className={`px-2.5 py-1.5 font-semibold ${row.net_profit_eur >= 0 ? "text-emerald-700" : "text-rose-700"}`}>
+                                  <td className={`px-2.5 py-1.5 font-semibold ${row.net_profit_eur >= 0 ? "text-[#86DFAA]" : "text-[#F09496]"}`}>
                                     €{row.net_profit_eur}
                                   </td>
                                   <td className="px-2.5 py-1.5 font-sans font-semibold">{row.within_safe_buffer ? "PASS" : "NO"}</td>
@@ -1696,9 +1696,9 @@ export default function App() {
                       )}
 
                       {negResult.counter_draft && (
-                        <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs">
-                          <div className="font-bold text-slate-900 mb-1">{negResult.counter_draft.reply_subject}</div>
-                          <p className="text-slate-700">{negResult.counter_draft.reply_body}</p>
+                        <div className="p-3 rounded-lg bg-[#0E110F] border border-[#242B27] text-xs">
+                          <div className="font-bold text-[#ECE9E2] mb-1">{negResult.counter_draft.reply_subject}</div>
+                          <p className="text-[#C8CBC4]">{negResult.counter_draft.reply_body}</p>
                         </div>
                       )}
                     </div>
@@ -1712,18 +1712,18 @@ export default function App() {
 
       {/* Slide-Over Settings / Node Trace Drawer */}
       {drawer && (
-        <div className="fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-xs flex justify-end" onClick={() => setDrawer(null)}>
-          <div className="w-full max-w-md h-full bg-white border-l border-slate-200 p-5 overflow-y-auto shadow-xl" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-200">
-              <h2 className="text-sm font-bold text-slate-900">{drawer.title}</h2>
-              <button onClick={() => setDrawer(null)} className="p-1 rounded hover:bg-slate-100 text-slate-500">
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex justify-end" onClick={() => setDrawer(null)}>
+          <div className="w-full max-w-md h-full bg-[#121614] border-l border-[#28312B] p-5 overflow-y-auto shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-4 pb-3 border-b border-[#242B27]">
+              <h2 className="text-sm font-bold text-[#ECE9E2]">{drawer.title}</h2>
+              <button onClick={() => setDrawer(null)} className="p-1 rounded hover:bg-[#1E2420] text-[#8E968F]">
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {drawer.kind === "settings" ? (
               <div className="space-y-3 text-xs">
-                <p className="text-slate-600">
+                <p className="text-[#9CA39B]">
                   Configure <strong>any</strong> zero-cost provider: Groq, Google AI Studio, OpenRouter (:free), Hugging Face, local Ollama, or Zero-Key Extractive NLP fallback.
                 </p>
                 {(
@@ -1735,37 +1735,37 @@ export default function App() {
                   ] as const
                 ).map(([k, label]) => (
                   <div key={k}>
-                    <label className="block text-[10.5px] uppercase text-slate-500 font-semibold mb-1">{label}</label>
+                    <label className="block text-[10.5px] uppercase text-[#8E968F] font-semibold mb-1">{label}</label>
                     <input
                       type="password"
                       value={creds[k]}
                       onChange={(e) => setCreds({ ...creds, [k]: e.target.value })}
                       placeholder={`Optional ${k} key`}
-                      className="w-full px-3 py-1.5 rounded-md bg-slate-50 border border-slate-300 text-xs"
+                      className="w-full px-3 py-1.5 rounded-md bg-[#0B0D0C] border border-[#2C3530] text-xs text-[#ECE9E2]"
                     />
                   </div>
                 ))}
                 <div>
-                  <label className="block text-[10.5px] uppercase text-slate-500 font-semibold mb-1">Local Ollama URL</label>
-                  <input value={creds.ollama_url} onChange={(e) => setCreds({ ...creds, ollama_url: e.target.value })} className="w-full px-3 py-1.5 rounded-md bg-slate-50 border border-slate-300 text-xs font-mono" />
+                  <label className="block text-[10.5px] uppercase text-[#8E968F] font-semibold mb-1">Local Ollama URL</label>
+                  <input value={creds.ollama_url} onChange={(e) => setCreds({ ...creds, ollama_url: e.target.value })} className="w-full px-3 py-1.5 rounded-md bg-[#0B0D0C] border border-[#2C3530] text-xs font-mono text-[#ECE9E2]" />
                 </div>
-                <label className="flex items-center gap-2 text-slate-700">
+                <label className="flex items-center gap-2 text-[#C8CBC4]">
                   <input type="checkbox" checked={creds.use_local_ollama} onChange={(e) => setCreds({ ...creds, use_local_ollama: e.target.checked })} />
                   Enable local Ollama execution
                 </label>
-                <label className="flex items-center gap-2 text-slate-700">
+                <label className="flex items-center gap-2 text-[#C8CBC4]">
                   <input type="checkbox" checked={creds.allow_zero_key_fallback} onChange={(e) => setCreds({ ...creds, allow_zero_key_fallback: e.target.checked })} />
                   Enable Zero-Key Extractive NLP Fallback if no keys exist
                 </label>
                 <button
                   onClick={() => verifyProviders(creds)}
-                  className="w-full py-2 rounded-md bg-slate-900 hover:bg-slate-800 text-white font-semibold"
+                  className="w-full py-2 rounded-md bg-[#D97757] hover:bg-[#E2886B] text-[#140B08] font-bold"
                 >
                   Verify Providers
                 </button>
               </div>
             ) : (
-              <pre className="p-3 rounded-lg bg-slate-50 border border-slate-200 text-[11px] font-mono text-slate-700 whitespace-pre-wrap">
+              <pre className="p-3 rounded-lg bg-[#0B0D0C] border border-[#242B27] text-[11px] font-mono text-[#C8CBC4] whitespace-pre-wrap">
                 {JSON.stringify(
                   drawer.nodeId === "strategist" || drawer.nodeId === "critic"
                     ? activeDebates

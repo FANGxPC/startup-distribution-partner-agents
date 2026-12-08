@@ -30,18 +30,18 @@ function HubNode({ data }: { data: { label: string; kind: "startup" | "competito
   const isStartup = data.kind === "startup";
   return (
     <div
-      className={`px-3.5 py-2 rounded-lg border text-center shadow-xs ${
+      className={`px-3.5 py-2 rounded-lg border text-center shadow-sm ${
         isStartup
-          ? "bg-slate-900 border-slate-900 text-white"
-          : "bg-indigo-50 border-indigo-200 text-indigo-950"
+          ? "bg-[#221611] border-[#D97757] text-[#F8EAE3]"
+          : "bg-[#131C1B] border-[#3E7B73] text-[#DCF2EE]"
       }`}
     >
       <Handle type="target" position={Position.Top} className="!opacity-0" />
       <div className="flex items-center justify-center gap-1.5 text-xs font-semibold">
-        {isStartup ? <Sparkles className="w-3.5 h-3.5 text-blue-300" /> : <Swords className="w-3.5 h-3.5 text-indigo-600" />}
+        {isStartup ? <Sparkles className="w-3.5 h-3.5 text-[#E8987D]" /> : <Swords className="w-3.5 h-3.5 text-[#67C2B6]" />}
         <span>{data.label}</span>
       </div>
-      <div className={`text-[10px] ${isStartup ? "text-slate-300" : "text-indigo-700"}`}>
+      <div className={`text-[10px] ${isStartup ? "text-[#CBA99B]" : "text-[#8CB9B2]"}`}>
         {isStartup ? "Your Startup" : "Competitor"}
       </div>
       <Handle type="source" position={Position.Bottom} className="!opacity-0" />
@@ -54,15 +54,15 @@ function PartnerFlowNode({ data }: { data: { cand: PartnerCandidate; tier: "gree
   const Icon = cand.channel_type === "podcast" ? Mic : Mail;
 
   const palette = {
-    green: "bg-emerald-50 border-emerald-300 text-emerald-950",
-    amber: "bg-amber-50 border-amber-300 text-amber-950",
-    red: "bg-rose-50/90 border-rose-200 text-rose-900 opacity-85",
+    green: "bg-[#112017] border-[#3E8458] text-[#E4F2E8]",
+    amber: "bg-[#1F190F] border-[#9C7329] text-[#F7EBD2]",
+    red: "bg-[#211314] border-[#8D4145] text-[#F5D6D8] opacity-80",
   }[tier];
 
   return (
     <div
-      className={`px-3 py-2 rounded-lg border max-w-[184px] cursor-pointer transition-all shadow-xs ${palette} ${
-        selected ? "ring-2 ring-blue-600 shadow-md" : ""
+      className={`px-3 py-2 rounded-lg border max-w-[184px] cursor-pointer transition-all ${palette} ${
+        selected ? "ring-2 ring-[#D97757] shadow-lg scale-[1.02]" : ""
       }`}
     >
       <Handle type="target" position={Position.Top} className="!opacity-0" />
@@ -71,11 +71,11 @@ function PartnerFlowNode({ data }: { data: { cand: PartnerCandidate; tier: "gree
           <Icon className="w-3.5 h-3.5 shrink-0" />
           <span className="text-[11.5px] font-semibold truncate">{cand.name}</span>
         </div>
-        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/80 border border-black/10">
+        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-black/35 border border-white/10">
           {cand.competitor_overlap?.length ? `${cand.competitor_overlap.length} hit` : "adj"}
         </span>
       </div>
-      <div className="text-[10px] text-slate-600 mt-0.5 truncate">
+      <div className="text-[10px] text-[#AEB4AD] mt-0.5 truncate">
         {tier === "red" ? cand.kill_reason || cand.status : `${cand.days_inactive ?? "?"}d ago · ${cand.channel_type}`}
       </div>
       <Handle type="source" position={Position.Bottom} className="!opacity-0" />
@@ -124,7 +124,7 @@ export const OverlapNetwork: React.FC<OverlapProps> = ({
         id: `e-start-${cid}`,
         source: "START",
         target: cid,
-        style: { stroke: "#818cf8", strokeWidth: 1.5 },
+        style: { stroke: "#58A69C", strokeWidth: 1.5 },
       });
     });
 
@@ -144,7 +144,7 @@ export const OverlapNetwork: React.FC<OverlapProps> = ({
         source: "START",
         target: cand.id,
         style: {
-          stroke: tier === "red" ? "#fda4af" : "#cbd5e1",
+          stroke: tier === "red" ? "rgba(216,108,112,0.28)" : "rgba(156,163,155,0.25)",
           strokeWidth: 1.2,
         },
       });
@@ -157,7 +157,7 @@ export const OverlapNetwork: React.FC<OverlapProps> = ({
             source: compId,
             target: cand.id,
             animated: true,
-            style: { stroke: "#10b981", strokeWidth: 2 },
+            style: { stroke: "#52A472", strokeWidth: 2 },
           });
         }
       });
@@ -168,10 +168,10 @@ export const OverlapNetwork: React.FC<OverlapProps> = ({
 
   if (!candidates.length) {
     return (
-      <div className="h-[340px] rounded-lg border border-dashed border-slate-300 bg-slate-50/70 flex flex-col items-center justify-center text-center p-6">
-        <Sparkles className="w-7 h-7 text-slate-400 mb-2" />
-        <p className="text-sm font-semibold text-slate-800">No Channel Verification Graph Yet</p>
-        <p className="text-xs text-slate-500 max-w-sm mt-1">
+      <div className="h-[340px] rounded-lg border border-dashed border-[#2C342F] bg-[#0D100E] flex flex-col items-center justify-center text-center p-6">
+        <Sparkles className="w-7 h-7 text-[#D97757]/75 mb-2" />
+        <p className="text-sm font-semibold text-[#ECE9E2]">No Channel Verification Graph Yet</p>
+        <p className="text-xs text-[#8D948D] max-w-sm mt-1">
           Select a startup preset or enter a live URL above, then run a verification scan to map active podcasts and newsletters with competitor mentions.
         </p>
       </div>
@@ -179,7 +179,7 @@ export const OverlapNetwork: React.FC<OverlapProps> = ({
   }
 
   return (
-    <div className="h-[360px] w-full rounded-lg border border-slate-200 bg-slate-50/60 overflow-hidden">
+    <div className="h-[360px] w-full rounded-lg border border-[#242B27] bg-[#0D100E] overflow-hidden">
       <ReactFlow
         nodes={nodes}
         edges={edges}
@@ -192,7 +192,7 @@ export const OverlapNetwork: React.FC<OverlapProps> = ({
         }}
         proOptions={{ hideAttribution: true }}
       >
-        <Background color="#e2e8f0" gap={18} />
+        <Background color="rgba(160, 174, 162, 0.08)" gap={18} />
         <Controls showInteractive={false} />
       </ReactFlow>
     </div>

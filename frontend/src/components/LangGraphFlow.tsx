@@ -18,38 +18,65 @@ interface DagProps {
 }
 
 const NODE_META = [
-  { id: "scout", title: "1. Scout", sub: "iTunes · RSS · Blogs", Icon: Radar },
-  { id: "filter", title: "2. Firewall", sub: "0-Tok Recency & Paths", Icon: ShieldCheck },
-  { id: "analyst", title: "3. Analyst", sub: "Verbatim Claim Check", Icon: Microscope },
-  { id: "strategist", title: "4. Strategist", sub: "Offers & Outreach Kits", Icon: PenTool },
-  { id: "critic", title: "5. Critic", sub: "Anti-Slop & Margin Cap", Icon: Flame },
-  { id: "checkpoint", title: "6. Human Gate", sub: "Briefs & Sign-off", Icon: UserCheck },
+  { id: "scout", step: "01", title: "Scout", sub: "iTunes · RSS · Blogs", Icon: Radar },
+  { id: "filter", step: "02", title: "Firewall", sub: "0-Tok Recency Gate", Icon: ShieldCheck },
+  { id: "analyst", step: "03", title: "Analyst", sub: "Verbatim Claim Check", Icon: Microscope },
+  { id: "strategist", step: "04", title: "Strategist", sub: "Offers & Kits", Icon: PenTool },
+  { id: "critic", step: "05", title: "Critic", sub: "Anti-Slop & Margin", Icon: Flame },
+  { id: "checkpoint", step: "06", title: "Human Gate", sub: "Briefs & Sign-off", Icon: UserCheck },
 ];
 
-function DagStepNode({ data }: { data: { title: string; sub: string; state: string; Icon: React.ElementType } }) {
-  const { title, sub, state, Icon } = data;
+function DagStepNode({
+  data,
+}: {
+  data: { step: string; title: string; sub: string; state: string; isFirst: boolean; isLast: boolean; Icon: React.ElementType };
+}) {
+  const { step, title, sub, state, isFirst, isLast, Icon } = data;
   const styles: Record<string, string> = {
-    idle: "bg-white border-[#DFD7C8] text-[#283B38] shadow-xs hover:border-[#B9AF9D]",
-    running: "bg-[#FFF4F1] border-[#E04F33] text-[#7A2010] ring-3 ring-[#E04F33]/18 shadow-md",
-    done: "bg-[#EDF8F2] border-[#15803D] text-[#0D4A27] shadow-xs",
-    paused: "bg-[#FFF9E8] border-[#D97706] text-[#78350F] ring-3 ring-[#F59E0B]/20 shadow-sm",
+    idle: "bg-white border-[#DED5C5] text-[#112220] hover:border-[#B9AE9A] shadow-xs",
+    running: "bg-[#FDF2EE] border-[#D9482B] text-[#8F240F] ring-4 ring-[#D9482B]/14 shadow-md",
+    done: "bg-[#EEF8F2] border-[#157A52] text-[#0D4A31] shadow-xs",
+    paused: "bg-[#FCF6E8] border-[#C47D18] text-[#78490A] ring-4 ring-[#C47D18]/16 shadow-sm",
+  };
+  const stepBadge: Record<string, string> = {
+    idle: "bg-[#F2EDE3] text-[#455956]",
+    running: "bg-[#D9482B] text-white",
+    done: "bg-[#157A52] text-white",
+    paused: "bg-[#C47D18] text-white",
   };
   const iconCol: Record<string, string> = {
-    idle: "text-[#7A8A86]",
-    running: "text-[#E04F33] animate-pulse",
-    done: "text-[#15803D]",
-    paused: "text-[#D97706]",
+    idle: "text-[#6B7C78]",
+    running: "text-[#D9482B] animate-pulse",
+    done: "text-[#157A52]",
+    paused: "text-[#C47D18]",
   };
 
   return (
-    <div className={`px-4 py-2.5 rounded-xl border min-w-[172px] cursor-pointer transition-all duration-200 hover:-translate-y-0.5 ${styles[state] || styles.idle}`}>
-      <Handle type="target" position={Position.Left} className="!bg-[#9CA7A3] !w-2 !h-2 !border-0" />
-      <div className="flex items-center gap-2">
-        <Icon className={`w-4 h-4 shrink-0 ${iconCol[state] || iconCol.idle}`} />
-        <div className="text-xs font-bold tracking-tight">{title}</div>
+    <div
+      className={`px-3.5 py-2.5 rounded-xl border w-[172px] cursor-pointer transition-all duration-200 hover:-translate-y-0.5 ${
+        styles[state] || styles.idle
+      }`}
+    >
+      {!isFirst && (
+        <Handle type="target" position={Position.Left} id="left" className="!bg-[#A69C8B] !w-1.5 !h-1.5 !border-0" />
+      )}
+      <Handle type="target" position={Position.Bottom} id="bottom-in" className="!bg-transparent !w-2 !h-2 !border-0" />
+
+      <div className="flex items-center justify-between gap-1.5">
+        <div className="flex items-center gap-1.5 min-w-0">
+          <Icon className={`w-3.5 h-3.5 shrink-0 ${iconCol[state] || iconCol.idle}`} />
+          <span className="text-xs font-bold tracking-tight truncate">{title}</span>
+        </div>
+        <span className={`font-mono text-[9.5px] font-bold px-1.5 py-0.5 rounded ${stepBadge[state] || stepBadge.idle}`}>
+          {step}
+        </span>
       </div>
-      <div className="text-[11px] opacity-75 mt-1">{sub}</div>
-      <Handle type="source" position={Position.Right} className="!bg-[#9CA7A3] !w-2 !h-2 !border-0" />
+      <div className="text-[10.5px] opacity-80 mt-1 truncate">{sub}</div>
+
+      {!isLast && (
+        <Handle type="source" position={Position.Right} id="right" className="!bg-[#A69C8B] !w-1.5 !h-1.5 !border-0" />
+      )}
+      <Handle type="source" position={Position.Bottom} id="bottom-out" className="!bg-transparent !w-2 !h-2 !border-0" />
     </div>
   );
 }
@@ -71,8 +98,16 @@ export const LangGraphFlow: React.FC<DagProps> = ({ stage, status, revisionCount
       return {
         id: m.id,
         type: "dagStep",
-        position: { x: idx * 212, y: 18 },
-        data: { title: m.title, sub: m.sub, state: nodeState, Icon: m.Icon },
+        position: { x: idx * 204, y: 14 },
+        data: {
+          step: m.step,
+          title: m.title,
+          sub: m.sub,
+          state: nodeState,
+          isFirst: idx === 0,
+          isLast: idx === NODE_META.length - 1,
+          Icon: m.Icon,
+        },
         draggable: false,
       };
     });
@@ -86,49 +121,55 @@ export const LangGraphFlow: React.FC<DagProps> = ({ stage, status, revisionCount
       base.push({
         id: `e-${i}`,
         source: NODE_META[i].id,
+        sourceHandle: "right",
         target: NODE_META[i + 1].id,
+        targetHandle: "left",
         animated: active,
         style: {
-          stroke: active ? "#E04F33" : done ? "#15803D" : "#C5BEB0",
+          stroke: active ? "#D9482B" : done ? "#157A52" : "#C9C0B0",
           strokeWidth: active ? 2.2 : 1.6,
         },
-        markerEnd: { type: MarkerType.ArrowClosed, color: active ? "#E04F33" : done ? "#15803D" : "#9A9385" },
+        markerEnd: { type: MarkerType.ArrowClosed, color: active ? "#D9482B" : done ? "#157A52" : "#A69C8B" },
       });
     }
     const loopTriggered = revisionCount > 1 || (status === "running" && stage === "critic");
     base.push({
       id: "e-cyclic",
       source: "critic",
+      sourceHandle: "bottom-out",
       target: "strategist",
-      label: `Critic Loop (${revisionCount})`,
-      labelStyle: { fill: loopTriggered ? "#B45309" : "#6B7672", fontSize: 10, fontWeight: 700 },
-      labelBgStyle: { fill: "#FAF7F2", fillOpacity: 0.95 },
+      targetHandle: "bottom-in",
+      label: `Critic Feedback Loop · ${revisionCount}`,
+      labelStyle: { fill: loopTriggered ? "#8F4F06" : "#5B6C68", fontSize: 10, fontWeight: 700, fontFamily: "JetBrains Mono, monospace" },
+      labelBgStyle: { fill: "#F8F5EE", fillOpacity: 0.96, rx: 4, ry: 4 },
+      labelBgPadding: [6, 3],
       animated: loopTriggered,
       style: {
-        stroke: loopTriggered ? "#D97706" : "#C5BEB0",
+        stroke: loopTriggered ? "#C47D18" : "#BFB5A4",
         strokeWidth: 1.6,
         strokeDasharray: "5 4",
       },
+      markerEnd: { type: MarkerType.ArrowClosed, color: loopTriggered ? "#C47D18" : "#A69C8B" },
       type: "smoothstep",
     });
     return base;
   }, [status, curIdx, revisionCount, stage]);
 
   return (
-    <div className="h-[140px] w-full rounded-xl border border-[#E5DED2] bg-[#F4EFE6] overflow-hidden">
+    <div className="h-[156px] w-full rounded-xl border border-[#E5DDD0] bg-[#F8F5EE] overflow-hidden">
       <ReactFlow
         nodes={nodes}
         edges={edges}
         nodeTypes={nodeTypes}
         fitView
-        fitViewOptions={{ padding: 0.15 }}
+        fitViewOptions={{ padding: 0.22, minZoom: 0.5, maxZoom: 1.02 }}
         panOnDrag={false}
         zoomOnScroll={false}
         nodesConnectable={false}
         onNodeClick={(_, node) => onSelectNode(node.id)}
         proOptions={{ hideAttribution: true }}
       >
-        <Background color="rgba(11, 37, 36, 0.08)" gap={20} />
+        <Background color="rgba(12, 36, 34, 0.065)" gap={20} size={1} />
       </ReactFlow>
     </div>
   );

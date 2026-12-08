@@ -1,5 +1,7 @@
 export type ChannelType = "podcast" | "newsletter";
 
+export type WorkspaceId = "discovery" | "checkpoint" | "kits" | "breakeven" | "audit";
+
 export interface ProviderCredentials {
   groq: string;
   gemini: string;
@@ -198,3 +200,44 @@ export interface NegotiationResult {
   } | null;
 }
 
+export interface RunDataPayload {
+  run_id: string;
+  thread_id: string;
+  state: {
+    startup_profile?: StartupProfile;
+    margin_limits?: { max_safe_cpa_eur: number; max_safe_rev_share_pct: number };
+    candidates?: PartnerCandidate[];
+    proposals?: Record<string, DealProposal>;
+    debate_history?: CritiqueHistoryItem[];
+    revision_count?: number;
+    stripped_quotes_count?: number;
+    decision_briefs?: Record<string, DecisionBrief>;
+    human_decisions?: HumanDecision[];
+    status?: string;
+  };
+  usage?: UsageSummary;
+  run_meta?: { agent_duration_secs?: number; manual_baseline_mins?: number };
+  competitor_matrix?: Record<string, Record<string, number>>;
+  override_logs?: Array<Record<string, unknown>>;
+}
+
+export const DEFAULT_PARAMETERS: RunParameters = {
+  inactive_cutoff_days: 45,
+  risk_buffer: 0.35,
+  max_rev_share_cap_pct: 30.0,
+  margin_rev_share_fraction: 0.4,
+  max_pitch_words: 145,
+  max_critic_revisions: 2,
+  counter_base_fee_ratio: 0.7,
+  manual_baseline_mins: 390,
+};
+
+export const DEFAULT_CREDS: ProviderCredentials = {
+  groq: "",
+  gemini: "",
+  openrouter: "",
+  huggingface: "",
+  ollama_url: "http://localhost:11434",
+  use_local_ollama: true,
+  allow_zero_key_fallback: true,
+};

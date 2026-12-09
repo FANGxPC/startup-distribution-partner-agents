@@ -741,6 +741,7 @@ export default function App() {
                     resuming={resuming}
                     onResumeGraph={handleResumeGraph}
                     onGoToKits={() => navigateWorkspace("kits")}
+                    onGoToDiscovery={() => navigateWorkspace("discovery")}
                     reviewedMap={reviewedMap}
                     setReviewedMap={setReviewedMap}
                     reachOverrides={reachOverrides}

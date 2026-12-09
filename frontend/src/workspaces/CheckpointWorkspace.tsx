@@ -36,6 +36,7 @@ export interface CheckpointWorkspaceProps {
   resuming: boolean;
   onResumeGraph: () => void;
   onGoToKits: () => void;
+  onGoToDiscovery?: () => void;
   reviewedMap?: Record<string, boolean>;
   setReviewedMap?: React.Dispatch<React.SetStateAction<Record<string, boolean>>>;
   reachOverrides?: ReachOverrides;
@@ -69,6 +70,7 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
   resuming,
   onResumeGraph,
   onGoToKits,
+  onGoToDiscovery,
   reviewedMap,
   setReviewedMap,
   reachOverrides,
@@ -233,10 +235,26 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
   if (queueIds.length === 0) {
     return (
       <div className="flex-1 flex flex-col items-center justify-center p-8 text-center bg-[#F8FBFA]">
-        <p className="font-display text-[20px] font-bold text-[#102E33]">No Proposals Awaiting Approval</p>
-        <p className="text-xs text-[#56726B] max-w-sm mt-1.5 leading-relaxed">
-          Run a partner audit in Discovery to pause at the human Decision Gate with verified partner briefs and drafts.
+        <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#0E7C86]/10 border border-[#0E7C86]/25 text-[#0B6B78]">
+          <ShieldCheck className="w-7 h-7" aria-hidden="true" />
+        </span>
+        <p className="font-display text-[24px] font-bold tracking-tight text-[#102E33] mt-5">
+          Nothing to approve yet
         </p>
+        <p className="text-[13px] text-[#56726B] max-w-md mt-2 leading-relaxed">
+          Approvals is step 3 of the flow. First find verified partners in Discovery —
+          when a scan finishes, the desk pauses here with a brief for every partner
+          and nothing is sent until you decide.
+        </p>
+        {onGoToDiscovery && (
+          <button
+            type="button"
+            onClick={onGoToDiscovery}
+            className="btn-primary mt-6 h-10 px-5 text-[13px] font-semibold inline-flex items-center gap-2 cursor-pointer"
+          >
+            Go to Discovery <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          </button>
+        )}
       </div>
     );
   }

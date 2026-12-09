@@ -46,9 +46,13 @@
   body {
     font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
     font-variant-numeric: tabular-nums;
-    /* Solid mist canvas — no photo, no fixed attachment (both forced
-       full-viewport repaints). One cheap static gradient only. */
-    background-image: linear-gradient(178deg, #F8FBFA 0%, #E3EFEC 100%);
+    /* Mist canvas — static layered gradient, deep enough at the edges
+       that white panels read as raised surfaces. No photo, no fixed
+       attachment (both forced full-viewport repaints). */
+    background-image:
+      radial-gradient(ellipse 80% 52% at 50% -20%, rgba(255, 255, 255, 0.9), transparent 62%),
+      radial-gradient(ellipse 55% 40% at 92% -10%, rgba(20, 164, 178, 0.14), transparent 60%),
+      linear-gradient(178deg, #F4F8F7 0%, #E7F1EE 48%, #DFEAE6 100%);
     color: var(--ink);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
@@ -108,26 +112,28 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Solid shells — opaque surfaces, no backdrop blur (perf). */
+/* Solid zones — opaque surfaces, no backdrop blur (perf).
+   Rail sits deepest, list panes one step lighter, dossier is the
+   white reading sheet: three zones read at a glance. */
 .paper-shell {
-  background: var(--bg-rail);
+  background: #EAF2F0;
 }
 
 .paper-pane {
-  background: #EFF5F3;
+  background: #F1F6F4;
 }
 
-/* Dossier page: the lightest solid sheet, under the masthead. */
+/* Dossier page: white sheet under the masthead — the focal surface. */
 .dossier-stage {
-  background: #F8FBFA;
+  background: #FFFFFF;
 }
 
 .paper-card {
   background: #FFFFFF;
   border: 1px solid rgba(14, 42, 46, 0.12);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.7),
-    0 18px 34px -28px rgba(14, 42, 46, 0.3);
+    0 1px 2px rgba(16, 46, 51, 0.05),
+    0 16px 40px -24px rgba(16, 46, 51, 0.28);
   border-radius: 14px;
 }
 
@@ -137,8 +143,8 @@
   border: 1px solid rgba(14, 42, 46, 0.1);
   border-radius: 16px;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.65),
-    0 16px 36px -26px rgba(14, 42, 46, 0.25);
+    0 1px 2px rgba(16, 46, 51, 0.05),
+    0 20px 44px -24px rgba(16, 46, 51, 0.3);
 }
 
 .vault-inset {
@@ -240,6 +246,7 @@ mark.competitor-mark {
   border: 1px solid rgba(14, 42, 46, 0.22);
   border-radius: 10px;
   color: #102E33;
+  caret-color: #0B6B78;
   font-size: 13px;
   box-shadow: inset 0 1px 3px rgba(14, 42, 46, 0.08);
   transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
@@ -386,16 +393,18 @@ input[type="range"]::-moz-range-track {
 @keyframes workspace-in {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(8px);
+    filter: blur(3px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
+    filter: blur(0);
   }
 }
 
 .workspace-in {
-  animation: workspace-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: workspace-in 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @keyframes dossier-in {

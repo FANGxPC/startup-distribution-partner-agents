@@ -153,7 +153,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
                   type="button"
                   onClick={() => setWorkspace(id)}
                   aria-current={active || undefined}
-                  aria-label={`${label}${badge ? `, ${badge}` : ""}${paused ? ", pending verdict" : ""}${active ? ", current workspace" : ""}`}
+                  aria-label={`Step ${idx + 1}: ${label}${badge ? `, ${badge}` : ""}${paused ? ", pending verdict" : ""}${active ? ", current workspace" : ""}`}
                   title={!expanded ? `${label}${badge ? ` (${badge})` : ""}${paused ? " · Pending verdict" : ""}` : undefined}
                   className={`group relative w-full h-11 rounded-lg flex items-center ${
                     expanded ? "justify-between px-2.5" : "justify-center"
@@ -165,14 +165,14 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
                     <motion.span
                       layoutId="sidebar-active-pill"
                       transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                      className="absolute inset-0 rounded-lg bg-slate-700/[0.17] border border-slate-700/[0.19] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
+                      className="absolute inset-0 rounded-lg bg-white border border-[rgba(14,42,46,0.10)] shadow-[0_2px_12px_-4px_rgba(14,42,46,0.28),inset_0_1px_0_rgba(255,255,255,0.9)]"
                       aria-hidden="true"
                     />
                   )}
 
                   {!active && (
                     <span
-                      className="absolute inset-0 rounded-lg bg-slate-700/[0.07] opacity-0 group-hover:opacity-100 transition-opacity"
+                      className="absolute inset-0 rounded-lg bg-white/50 opacity-0 group-hover:opacity-100 transition-opacity"
                       aria-hidden="true"
                     />
                   )}
@@ -183,10 +183,20 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
                         paused
                           ? "text-[#9A621F]"
                           : active
-                          ? "text-[#102E33]"
+                          ? "text-[#0B6B78]"
                           : "text-[#54706A] group-hover:text-[#102E33]"
                       }`}
                     />
+                    {expanded && (
+                      <span
+                        aria-hidden="true"
+                        className={`tnum shrink-0 text-[10px] font-semibold w-3 text-center ${
+                          active ? "text-[#0B6B78]" : "text-[#8AA39D]"
+                        }`}
+                      >
+                        {idx + 1}
+                      </span>
+                    )}
                     {expanded && <span className="truncate">{label}</span>}
                   </div>
 
@@ -196,7 +206,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
                         paused
                           ? "bg-[#9A621F]/12 border-[#9A621F]/35 text-[#8A551C] font-semibold"
                           : active
-                          ? "bg-slate-700/[0.11] border-slate-700/[0.27] text-[#102E33] font-semibold"
+                          ? "bg-[#E7F0EE] border-[#0E7C86]/30 text-[#0B6B78] font-semibold"
                           : "bg-slate-700/[0.06] border-slate-700/[0.11] text-[#54706A]"
                       }`}
                     >
@@ -249,7 +259,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
               type="button"
               onClick={() => onOpenDemoEval("presets")}
               aria-label="Judge mode — demo snapshot, pipeline trace and evaluation"
-              className="lift-card w-full text-left rounded-2xl border border-slate-700/[0.19] bg-gradient-to-b from-white/[0.07] to-white/[0.03] p-3 flex items-center gap-2.5 hover:border-slate-700/[0.34] transition-colors cursor-pointer"
+              className="lift-card w-full text-left rounded-2xl border border-[rgba(14,42,46,0.12)] bg-white p-3 flex items-center gap-2.5 shadow-[0_4px_16px_-10px_rgba(14,42,46,0.3)] hover:border-[#0E7C86]/40 transition-colors cursor-pointer"
             >
               <span className="w-8 h-8 rounded-lg bg-[#0E7C86]/15 border border-[#0E7C86]/30 flex items-center justify-center shrink-0">
                 <FlaskConical className="w-4 h-4 text-[#12808C]" />
@@ -345,7 +355,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
                   <motion.span
                     layoutId="mobile-nav-pill"
                     transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                    className="absolute inset-0 rounded-full bg-slate-700/[0.17] border border-slate-700/[0.23]"
+                    className="absolute inset-0 rounded-full bg-white border border-[rgba(14,42,46,0.12)] shadow-[0_2px_10px_-4px_rgba(14,42,46,0.3)]"
                     aria-hidden="true"
                   />
                 )}

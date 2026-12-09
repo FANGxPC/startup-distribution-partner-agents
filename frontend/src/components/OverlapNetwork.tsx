@@ -59,28 +59,28 @@ function HubNode({
       onKeyDown={interactive ? handleKeyDown : undefined}
       className={`px-4 py-2.5 rounded-xl border text-center min-w-[162px] transition-[border-color,background-color,opacity] duration-200 ${
         isStartup
-          ? "bg-[#1D1E22] border-[#0E7C86]/55 text-[#102E33] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_10px_26px_-14px_rgba(0,0,0,0.85)]"
+          ? "bg-[#1D1E22] border-[#1f201f]/55 text-[#1f201f] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_10px_26px_-14px_rgba(0,0,0,0.85)]"
           : data.selected
-          ? "bg-[#0E7C86]/12 border-[#0E7C86]/70 text-[#12808C]"
-          : "bg-[#151619]/95 border-slate-700/[0.23] text-[#27444A] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] hover:border-[#0E7C86]/60"
+          ? "bg-[#1f201f]/12 border-[#1f201f]/70 text-[#585d59]"
+          : "bg-[#151619]/95 border-slate-700/[0.23] text-[#353736] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] hover:border-[#1f201f]/60"
       } ${data.clickable ? "cursor-pointer" : ""} ${data.dimmed ? "opacity-40" : ""} ${
         interactive
-          ? "outline-none focus-visible:ring-2 focus-visible:ring-[#0B6B78] focus-visible:ring-offset-1 focus-visible:ring-offset-[#FFFFFF]"
+          ? "outline-none focus-visible:ring-2 focus-visible:ring-[#1f201f] focus-visible:ring-offset-1 focus-visible:ring-offset-[#FFFFFF]"
           : ""
       }`}
     >
       <Handle type="target" position={Position.Top} className="!opacity-0" />
       <div className="flex items-center justify-center gap-1.5 text-xs font-semibold">
         {isStartup ? (
-          <span className="w-2 h-2 rounded-full bg-[#0E7C86]" aria-hidden="true" />
+          <span className="w-2 h-2 rounded-full bg-[#1f201f]" aria-hidden="true" />
         ) : (
-          <Swords className={`w-3.5 h-3.5 ${data.selected ? "text-[#0B6B78]" : "text-[#54706A]"}`} />
+          <Swords className={`w-3.5 h-3.5 ${data.selected ? "text-[#1f201f]" : "text-[#585d59]"}`} />
         )}
         <span className="truncate max-w-[136px]">{data.label}</span>
       </div>
       <div
         className={`font-mono text-[9.5px] uppercase mt-1 flex items-center justify-center gap-1.5 ${
-          isStartup ? "text-[#0B6B78]" : data.selected ? "text-[#12808C]" : "text-[#54706A]"
+          isStartup ? "text-[#1f201f]" : data.selected ? "text-[#585d59]" : "text-[#585d59]"
         }`}
       >
         <span>{isStartup ? "Target Startup" : "Competitor"}</span>
@@ -88,8 +88,8 @@ function HubNode({
           <span
             className={`px-1.5 py-0.5 rounded font-semibold tnum ${
               data.selected
-                ? "bg-[#0E7C86] text-[#FFFFFF]"
-                : "bg-slate-700/[0.1] text-[#27444A]"
+                ? "bg-[#1f201f] text-[#FFFFFF]"
+                : "bg-slate-700/[0.1] text-[#353736]"
             }`}
           >
             {data.matchCount}
@@ -134,9 +134,9 @@ function PartnerFlowNode({
       aria-pressed={selected}
       aria-label={`${cand.name}, ${tier} tier ${cand.channel_type}${tier === "red" ? `, dropped: ${cand.status}` : ""}${selected ? ", selected" : ""}`}
       onKeyDown={handleKeyDown}
-      className={`lift-card px-3 py-2.5 rounded-xl border w-[198px] cursor-pointer transition-[border-color,background-color,box-shadow,transform,opacity] duration-200 outline-none shadow-[0_8px_20px_-12px_rgba(14,42,46,0.25)] focus-visible:ring-2 focus-visible:ring-[#0B6B78] ${palette} ${
+      className={`lift-card px-3 py-2.5 rounded-xl border w-[198px] cursor-pointer transition-[border-color,background-color,box-shadow,transform,opacity] duration-200 outline-none shadow-[0_8px_20px_-12px_rgba(31,32,31,0.25)] focus-visible:ring-2 focus-visible:ring-[#1f201f] ${palette} ${
         selected
-          ? "ring-1 ring-[#0E7C86]/60 bg-[#E2EDEA] shadow-[0_6px_18px_-14px_rgba(0,0,0,0.55)]"
+          ? "ring-1 ring-[#1f201f]/60 bg-[#E2EDEA] shadow-[0_6px_18px_-14px_rgba(0,0,0,0.55)]"
           : "hover:bg-[#E2EDEA]/90"
       }`}
     >
@@ -144,7 +144,7 @@ function PartnerFlowNode({
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 min-w-0">
           <Icon className="w-3.5 h-3.5 shrink-0" />
-          <span className="text-[11.5px] font-semibold text-[#102E33] truncate" title={cand.name}>
+          <span className="text-[11.5px] font-semibold text-[#1f201f] truncate" title={cand.name}>
             {cand.name}
           </span>
         </div>
@@ -252,7 +252,7 @@ export const OverlapNetwork: React.FC<OverlapProps> = ({
         source: "START",
         target: cid,
         style: {
-          stroke: isSelectedComp ? "#0E7C86" : "rgba(14, 42, 46, 0.3)",
+          stroke: isSelectedComp ? "#1f201f" : "rgba(31, 32, 31, 0.3)",
           strokeWidth: isSelectedComp ? 2.2 : 1.4,
           strokeDasharray: isSelectedComp ? undefined : "5 4",
           opacity: selectedCompetitor && !isSelectedComp ? 0.25 : 0.9,
@@ -288,7 +288,7 @@ export const OverlapNetwork: React.FC<OverlapProps> = ({
               ? "rgba(214, 58, 42, 0.55)"
               : tier === "amber"
               ? "rgba(240, 184, 126, 0.5)"
-              : "rgba(14, 42, 46, 0.24)",
+              : "rgba(31, 32, 31, 0.24)",
           strokeWidth: 1.4,
         },
       });
@@ -311,9 +311,9 @@ export const OverlapNetwork: React.FC<OverlapProps> = ({
 
   if (!candidates.length) {
     return (
-      <div className="h-[360px] rounded-xl border border-dashed border-slate-700/[0.27] bg-[#EDF4F2] flex flex-col items-center justify-center text-center p-6">
-        <p className="text-sm font-semibold text-[#102E33]">No Channel Graph Yet</p>
-        <p className="text-xs text-[#56726B] max-w-xs mt-1">
+      <div className="h-[360px] rounded-xl border border-dashed border-slate-700/[0.27] bg-[#ececea] flex flex-col items-center justify-center text-center p-6">
+        <p className="text-sm font-semibold text-[#1f201f]">No Channel Graph Yet</p>
+        <p className="text-xs text-[#585d59] max-w-xs mt-1">
           Click <strong>Find verified partners</strong> above to crawl feeds and build the competitor overlap graph.
         </p>
       </div>
@@ -321,7 +321,7 @@ export const OverlapNetwork: React.FC<OverlapProps> = ({
   }
 
   return (
-    <div className="relative h-[540px] w-full rounded-xl border border-slate-700/[0.19] bg-[#E3EFEC] overflow-hidden shadow-[inset_0_0_24px_rgba(0,0,0,0.35)]">
+    <div className="relative h-[540px] w-full rounded-xl border border-slate-700/[0.19] bg-[#e3e3e2] overflow-hidden shadow-[inset_0_0_24px_rgba(0,0,0,0.35)]">
       <ReactFlow
         nodes={nodes}
         edges={edges}
@@ -344,7 +344,7 @@ export const OverlapNetwork: React.FC<OverlapProps> = ({
         }}
         proOptions={{ hideAttribution: true }}
       >
-        <Background color="rgba(14, 42, 46, 0.12)" gap={22} size={1} />
+        <Background color="rgba(31, 32, 31, 0.12)" gap={22} size={1} />
         <Controls showInteractive={false} />
       </ReactFlow>
 
@@ -359,7 +359,7 @@ export const OverlapNetwork: React.FC<OverlapProps> = ({
         </button>
       )}
 
-      <div className="pointer-events-none absolute top-3 left-3 flex items-center gap-2.5 bg-white border border-slate-700/[0.19] rounded-lg px-3 py-1.5 text-[11.5px] font-medium text-[#4E6B66]">
+      <div className="pointer-events-none absolute top-3 left-3 flex items-center gap-2.5 bg-white border border-slate-700/[0.19] rounded-lg px-3 py-1.5 text-[11.5px] font-medium text-[#585d59]">
         <span className="flex items-center gap-1.5 text-[#0E7A52]">
           <span className="w-2 h-2 rounded-full bg-[#1FA36B]" /> Overlap
         </span>

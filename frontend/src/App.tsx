@@ -616,10 +616,10 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen lg:h-screen flex flex-col lg:flex-row text-[#102E33] lg:overflow-hidden">
+      <div className="min-h-screen lg:h-screen flex flex-col lg:flex-row text-[#1f201f] lg:overflow-hidden">
         <a
           href="#rb-main"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-[300] focus:rounded-full focus:bg-[#102E33] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#F2F7F6]"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-[300] focus:rounded-full focus:bg-[#1f201f] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#e3e3e2]"
         >
           Skip to content
         </a>
@@ -677,7 +677,7 @@ export default function App() {
                 type="button"
                 onClick={() => setRunError("")}
                 aria-label="Dismiss error"
-                className="text-[#C22E1E] hover:text-[#102E33] cursor-pointer"
+                className="text-[#C22E1E] hover:text-[#1f201f] cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -689,8 +689,8 @@ export default function App() {
             <div key={workspace} className="vt-workspace workspace-in flex-1 min-h-0 flex flex-col">
               <Suspense
                 fallback={
-                  <div className="flex-1 flex items-center justify-center gap-2 p-8 text-xs text-[#56726B]">
-                    <Loader2 className="w-4 h-4 animate-spin text-[#0E7C86] shrink-0" />
+                  <div className="flex-1 flex items-center justify-center gap-2 p-8 text-xs text-[#585d59]">
+                    <Loader2 className="w-4 h-4 animate-spin text-[#1f201f] shrink-0" />
                     Loading workspace…
                   </div>
                 }

@@ -11,35 +11,34 @@
 @layer base {
   :root {
     color-scheme: light;
-    /* Sky palette — Baltic Blue #05668d, Steel Blue #427aa1,
-       Alice Blue #ebf2fa, Sage Green #679436, Lime Moss #a5be00.
-       Small text uses Baltic / Steel-deep #33586e (Steel exact is
-       4.11:1 on Alice); Sage is large/graphical (3.58:1); Lime is
-       accent-only (2.11:1, never text). */
-    --bg-canvas: #ebf2fa;
-    --bg-rail: #d9e6f3;
-    --bg-surface: #eef4fb;
-    --bg-surface-elevated: #d3e2f1;
-    --bg-surface-hover: #cfe0ef;
+    /* Black & Gold Elegance, kept light — Black #000000,
+       Prussian Blue #14213d, Orange #fca311, Alabaster #e5e5e5,
+       White #ffffff. Orange is accent/graphical only (2.02:1);
+       text pairs with it in Prussian/Black (7.9-10.4:1). */
+    --bg-canvas: #e5e5e5;
+    --bg-rail: #dbdbdb;
+    --bg-surface: #ededed;
+    --bg-surface-elevated: #d2d2d2;
+    --bg-surface-hover: #cccccc;
 
-    --ink: #05668d;
-    --ink-secondary: #33586e;
-    --ink-muted: #33586e;
+    --ink: #14213d;
+    --ink-secondary: #3d4a63;
+    --ink-muted: #3d4a63;
 
-    --border-subtle: rgba(5, 102, 141, 0.10);
-    --border-strong: rgba(5, 102, 141, 0.20);
+    --border-subtle: rgba(20, 33, 61, 0.10);
+    --border-strong: rgba(20, 33, 61, 0.20);
 
-    /* Baltic Blue is the single primary action colour. White bold
-       text on it measures 6.38:1; tinted text uses Steel-deep. */
-    --accent-brand: #05668d;
-    --accent-brand-deep: #034a68;
-    --accent-brand-ink: #05668d;
-    --accent-brand-bright: #33586e;
-    --accent-brand-tint: rgba(5, 102, 141, 0.08);
+    /* Black is the single primary action colour. White bold text
+       on it measures 21:1; tinted text uses softened Prussian. */
+    --accent-brand: #14213d;
+    --accent-brand-deep: #000000;
+    --accent-brand-ink: #14213d;
+    --accent-brand-bright: #3d4a63;
+    --accent-brand-tint: rgba(20, 33, 61, 0.08);
     --accent-emerald: #1FA36B;
     --accent-amber: #9A621F;
     --accent-danger: #D63A2A;
-    --accent-cyan: #679436;
+    --accent-cyan: #fca311;
 
   }
 
@@ -56,8 +55,8 @@
        attachment (both forced full-viewport repaints). */
     background-image:
       radial-gradient(ellipse 80% 52% at 50% -20%, rgba(252, 252, 252, 0.85), transparent 62%),
-      radial-gradient(ellipse 55% 40% at 92% -10%, rgba(103, 148, 54, 0.16), transparent 60%),
-      linear-gradient(178deg, #eef4fb 0%, #ebf2fa 48%, #d9e6f3 100%);
+      radial-gradient(ellipse 55% 40% at 92% -10%, rgba(252, 163, 17, 0.16), transparent 60%),
+      linear-gradient(178deg, #ededed 0%, #e5e5e5 48%, #dbdbdb 100%);
     color: var(--ink);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
@@ -80,8 +79,8 @@
   }
 
   ::selection {
-    background: rgba(165, 190, 0, 0.38);
-    color: #034a68;
+    background: rgba(252, 163, 17, 0.38);
+    color: #000000;
   }
 }
 
@@ -121,11 +120,11 @@
    Rail sits deepest, list panes one step lighter, dossier is the
    white reading sheet: three zones read at a glance. */
 .paper-shell {
-  background: #d9e6f3;
+  background: #dbdbdb;
 }
 
 .paper-pane {
-  background: #eef4fb;
+  background: #ededed;
 }
 
 /* Dossier page: white sheet under the masthead — the focal surface. */
@@ -135,27 +134,27 @@
 
 .paper-card {
   background: #ffffff;
-  border: 1px solid rgba(5, 102, 141, 0.12);
+  border: 1px solid rgba(20, 33, 61, 0.12);
   box-shadow:
-    0 1px 2px rgba(5, 102, 141, 0.05),
-    0 16px 40px -24px rgba(5, 102, 141, 0.28);
+    0 1px 2px rgba(20, 33, 61, 0.05),
+    0 16px 40px -24px rgba(20, 33, 61, 0.28);
   border-radius: 14px;
 }
 
 /* Vaulto panel: the raised dashboard surface (KPI cards, chart decks). */
 .vault-panel {
   background: #ffffff;
-  border: 1px solid rgba(5, 102, 141, 0.1);
+  border: 1px solid rgba(20, 33, 61, 0.1);
   border-radius: 16px;
   box-shadow:
-    0 1px 2px rgba(5, 102, 141, 0.05),
-    0 20px 44px -24px rgba(5, 102, 141, 0.3);
+    0 1px 2px rgba(20, 33, 61, 0.05),
+    0 20px 44px -24px rgba(20, 33, 61, 0.3);
 }
 
 .vault-inset {
-  background: #ebf2fa;
-  border: 1px solid rgba(5, 102, 141, 0.08);
-  box-shadow: inset 0 1px 3px rgba(5, 102, 141, 0.08);
+  background: #e5e5e5;
+  border: 1px solid rgba(20, 33, 61, 0.08);
+  box-shadow: inset 0 1px 3px rgba(20, 33, 61, 0.08);
 }
 
 /* Specular spotlight card driven by --spot-x / --spot-y without re-renders */
@@ -164,7 +163,7 @@
   overflow: hidden;
   --spot-x: 50%;
   --spot-y: 50%;
-  --spot-color: rgba(5, 102, 141, 0.12);
+  --spot-color: rgba(20, 33, 61, 0.12);
 }
 
 .spotlight-card::before {
@@ -195,7 +194,7 @@
 /* Signal rule under dossier headers */
 .masthead-glow {
   position: relative;
-  border-bottom: 1px solid rgba(5, 102, 141, 0.1);
+  border-bottom: 1px solid rgba(20, 33, 61, 0.1);
 }
 
 .masthead-glow::after {
@@ -208,9 +207,9 @@
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(5, 102, 141, 0.45) 30%,
-    rgba(5, 102, 141, 0.6) 50%,
-    rgba(5, 102, 141, 0.45) 70%,
+    rgba(20, 33, 61, 0.45) 30%,
+    rgba(20, 33, 61, 0.6) 50%,
+    rgba(20, 33, 61, 0.45) 70%,
     transparent 100%
   );
   pointer-events: none;
@@ -248,12 +247,12 @@ mark.competitor-mark {
 /* Inputs & Selects */
 .input-clean {
   background-color: #ffffff;
-  border: 1px solid rgba(5, 102, 141, 0.22);
+  border: 1px solid rgba(20, 33, 61, 0.22);
   border-radius: 10px;
-  color: #05668d;
-  caret-color: #05668d;
+  color: #14213d;
+  caret-color: #14213d;
   font-size: 13px;
-  box-shadow: inset 0 1px 3px rgba(5, 102, 141, 0.08);
+  box-shadow: inset 0 1px 3px rgba(20, 33, 61, 0.08);
   transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
 }
 
@@ -262,24 +261,24 @@ mark.competitor-mark {
 }
 
 .input-clean:hover:not(:disabled) {
-  border-color: rgba(5, 102, 141, 0.32);
+  border-color: rgba(20, 33, 61, 0.32);
   background-color: rgba(255, 255, 255, 0.9);
 }
 
 .input-clean:focus {
-  border-color: #05668d;
+  border-color: #14213d;
   box-shadow:
-    inset 0 1px 3px rgba(5, 102, 141, 0.08),
-    0 0 0 3px rgba(5, 102, 141, 0.25);
+    inset 0 1px 3px rgba(20, 33, 61, 0.08),
+    0 0 0 3px rgba(20, 33, 61, 0.25);
 }
 
 .input-clean option {
-  background-color: #ebf2fa;
-  color: #05668d;
+  background-color: #e5e5e5;
+  color: #14213d;
 }
 
 .input-clean:disabled {
-  background-color: #ebf2fa;
+  background-color: #e5e5e5;
   color: #5C766F;
 }
 
@@ -289,8 +288,8 @@ input[type="range"] {
   appearance: none;
   height: 4px;
   border-radius: 999px;
-  background: rgba(5, 102, 141, 0.18);
-  accent-color: #05668d;
+  background: rgba(20, 33, 61, 0.18);
+  accent-color: #14213d;
   cursor: pointer;
 }
 
@@ -300,11 +299,11 @@ input[type="range"]::-webkit-slider-thumb {
   width: 16px;
   height: 16px;
   border-radius: 999px;
-  background: #05668d;
-  border: 2px solid #ebf2fa;
+  background: #14213d;
+  border: 2px solid #e5e5e5;
   box-shadow:
-    0 0 0 1px rgba(5, 102, 141, 0.18),
-    0 4px 10px -4px rgba(5, 102, 141, 0.35);
+    0 0 0 1px rgba(20, 33, 61, 0.18),
+    0 4px 10px -4px rgba(20, 33, 61, 0.35);
   transition: transform 140ms ease;
 }
 
@@ -316,46 +315,46 @@ input[type="range"]::-moz-range-thumb {
   width: 14px;
   height: 14px;
   border-radius: 999px;
-  background: #05668d;
-  border: 2px solid #ebf2fa;
-  box-shadow: 0 0 0 1px rgba(5, 102, 141, 0.18);
+  background: #14213d;
+  border: 2px solid #e5e5e5;
+  box-shadow: 0 0 0 1px rgba(20, 33, 61, 0.18);
 }
 
 input[type="range"]::-moz-range-track {
   height: 4px;
   border-radius: 999px;
-  background: rgba(5, 102, 141, 0.18);
+  background: rgba(20, 33, 61, 0.18);
 }
 
 /* Primary pill — the single deep-teal action on any screen (Vaulto "Add Funds"). */
 .btn-primary {
-  background: linear-gradient(180deg, #0a739c 0%, #05668d 55%, #034a68 100%);
+  background: linear-gradient(180deg, #1e3257 0%, #14213d 55%, #000000 100%);
   color: #ffffff;
   border: 1px solid rgba(255, 255, 255, 0.35);
   border-radius: 999px;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.26),
-    0 12px 28px -10px rgba(5, 102, 141, 0.55);
+    0 12px 28px -10px rgba(20, 33, 61, 0.55);
   transition: background-color 150ms ease, transform 140ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms ease;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #05668d;
+  background: #14213d;
   transform: translateY(-1px);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    0 16px 34px -10px rgba(5, 102, 141, 0.65);
+    0 16px 34px -10px rgba(20, 33, 61, 0.65);
 }
 
 .btn-primary:active:not(:disabled) {
   transform: translateY(0) scale(0.985);
-  background: #034a68;
+  background: #000000;
 }
 
 .btn-primary:disabled {
-  background: #b9d2e8;
+  background: #bfbfbf;
   color: #5C766F;
-  border-color: rgba(5, 102, 141, 0.1);
+  border-color: rgba(20, 33, 61, 0.1);
   box-shadow: none;
   transform: none;
   cursor: not-allowed;
@@ -363,8 +362,8 @@ input[type="range"]::-moz-range-track {
 
 .btn-secondary {
   background: #ffffff;
-  color: #054a68;
-  border: 1px solid rgba(5, 102, 141, 0.16);
+  color: #0d1830;
+  border: 1px solid rgba(20, 33, 61, 0.16);
   border-radius: 999px;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
   transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease;
@@ -372,7 +371,7 @@ input[type="range"]::-moz-range-track {
 
 .btn-secondary:hover:not(:disabled) {
   background: rgba(255, 255, 255, 0.85);
-  border-color: rgba(5, 102, 141, 0.28);
+  border-color: rgba(20, 33, 61, 0.28);
 }
 
 .btn-secondary:active:not(:disabled) {
@@ -473,7 +472,7 @@ input[type="range"]::-moz-range-track {
 }
 
 .conduit-active {
-  background: linear-gradient(90deg, rgba(5, 102, 141, 0.25), #05668d, #05668d, rgba(5, 102, 141, 0.25));
+  background: linear-gradient(90deg, rgba(20, 33, 61, 0.25), #14213d, #14213d, rgba(20, 33, 61, 0.25));
   background-size: 200% 100%;
   animation: conduit-flow 2.6s linear infinite;
 }
@@ -496,7 +495,7 @@ input[type="range"]::-moz-range-track {
   right: 10%;
   height: 2px;
   border-radius: 999px;
-  background: linear-gradient(90deg, transparent, rgba(5, 102, 141, 0.85), transparent);
+  background: linear-gradient(90deg, transparent, rgba(20, 33, 61, 0.85), transparent);
   transform: scaleX(0);
   transform-origin: center;
   transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
@@ -511,8 +510,8 @@ input[type="range"]::-moz-range-track {
   transform: translateY(-2px);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.5),
-    0 18px 34px -24px rgba(5, 102, 141, 0.25),
-    0 0 0 1px rgba(5, 102, 141, 0.05);
+    0 18px 34px -24px rgba(20, 33, 61, 0.25),
+    0 0 0 1px rgba(20, 33, 61, 0.05);
 }
 
 .react-flow .lift-card,
@@ -574,8 +573,8 @@ input[type="range"]::-moz-range-track {
 /* ---------------------------------- Intro --------------------------------- */
 .intro-grid {
   background-image:
-    linear-gradient(rgba(5, 102, 141, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(5, 102, 141, 0.06) 1px, transparent 1px);
+    linear-gradient(rgba(20, 33, 61, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(20, 33, 61, 0.06) 1px, transparent 1px);
   background-size: 56px 56px;
   mask-image: radial-gradient(ellipse 70% 65% at 50% 45%, #000 25%, transparent 78%);
   -webkit-mask-image: radial-gradient(ellipse 70% 65% at 50% 45%, #000 25%, transparent 78%);
@@ -583,7 +582,7 @@ input[type="range"]::-moz-range-track {
 
 .intro-aurora {
   background:
-    radial-gradient(ellipse 55% 45% at 16% 8%, rgba(5, 102, 141, 0.2), transparent 62%),
+    radial-gradient(ellipse 55% 45% at 16% 8%, rgba(20, 33, 61, 0.2), transparent 62%),
     radial-gradient(ellipse 44% 38% at 86% 88%, rgba(62, 207, 142, 0.1), transparent 62%),
     radial-gradient(ellipse 60% 45% at 50% 118%, rgba(240, 184, 126, 0.18), transparent 62%);
   animation: intro-drift 9s ease-in-out infinite alternate;
@@ -618,8 +617,8 @@ input[type="range"]::-moz-range-track {
   right: 0;
   height: 1px;
   top: 0;
-  background: linear-gradient(90deg, transparent, rgba(5, 102, 141, 0.6), rgba(62, 207, 142, 0.4), transparent);
-  box-shadow: 0 0 26px 3px rgba(5, 102, 141, 0.14);
+  background: linear-gradient(90deg, transparent, rgba(20, 33, 61, 0.6), rgba(62, 207, 142, 0.4), transparent);
+  box-shadow: 0 0 26px 3px rgba(20, 33, 61, 0.14);
   animation: intro-scan 2.1s cubic-bezier(0.4, 0, 0.2, 1) both;
   pointer-events: none;
 }
@@ -640,7 +639,7 @@ input[type="range"]::-moz-range-track {
 
 .intro-outline {
   color: transparent;
-  -webkit-text-stroke: 1.5px rgba(5, 102, 141, 0.38);
+  -webkit-text-stroke: 1.5px rgba(20, 33, 61, 0.38);
 }
 
 /* ------------------------------- Seal / scan ------------------------------ */
@@ -691,7 +690,7 @@ input[type="range"]::-moz-range-track {
   font-weight: 800;
   line-height: 0.95;
   letter-spacing: -0.05em;
-  color: rgba(5, 102, 141, 0.06);
+  color: rgba(20, 33, 61, 0.06);
   user-select: none;
   pointer-events: none;
   overflow: hidden;
@@ -709,7 +708,7 @@ input[type="range"]::-moz-range-track {
   bottom: 0;
   width: 36%;
   left: 0;
-  background: linear-gradient(90deg, transparent, rgba(5, 102, 141, 0.07), transparent);
+  background: linear-gradient(90deg, transparent, rgba(20, 33, 61, 0.07), transparent);
   transform: translateX(-160%) skewX(-10deg);
   animation: dossier-scan 1.35s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
   pointer-events: none;
@@ -727,7 +726,7 @@ input[type="range"]::-moz-range-track {
   align-items: flex-end;
   gap: 2px;
   height: 10px;
-  color: #33586e;
+  color: #3d4a63;
 }
 
 .signal-bars i {
@@ -788,8 +787,8 @@ input[type="range"]::-moz-range-track {
   border: 1px solid transparent;
   background: #ffffff;
   box-shadow:
-    0 0 0 1px rgba(5, 102, 141, 0.14),
-    0 28px 80px -26px rgba(5, 102, 141, 0.28);
+    0 0 0 1px rgba(20, 33, 61, 0.14),
+    0 28px 80px -26px rgba(20, 33, 61, 0.28);
 }
 
 /* -------------------------------- Graph deck ------------------------------ */
@@ -799,11 +798,11 @@ input[type="range"]::-moz-range-track {
 
 .radar-deck {
   background:
-    radial-gradient(circle at 50% 18%, rgba(5, 102, 141, 0.06), transparent 52%),
+    radial-gradient(circle at 50% 18%, rgba(20, 33, 61, 0.06), transparent 52%),
     repeating-radial-gradient(
       circle at 50% 18%,
-      rgba(5, 102, 141, 0.08) 0,
-      rgba(5, 102, 141, 0.08) 1px,
+      rgba(20, 33, 61, 0.08) 0,
+      rgba(20, 33, 61, 0.08) 1px,
       transparent 1px,
       transparent 52px
     );
@@ -819,8 +818,8 @@ input[type="range"]::-moz-range-track {
   border-radius: 50%;
   background: conic-gradient(
     from 0deg,
-    rgba(5, 102, 141, 0.13) 0deg,
-    rgba(5, 102, 141, 0.03) 26deg,
+    rgba(20, 33, 61, 0.13) 0deg,
+    rgba(20, 33, 61, 0.03) 26deg,
     transparent 52deg,
     transparent 360deg
   );
@@ -859,14 +858,14 @@ input[type="range"]::-moz-range-track {
 
 .react-flow__controls button {
   background: rgba(255, 255, 255, 0.88) !important;
-  border-color: rgba(5, 102, 141, 0.14) !important;
-  color: #054a68 !important;
-  fill: #054a68 !important;
+  border-color: rgba(20, 33, 61, 0.14) !important;
+  color: #0d1830 !important;
+  fill: #0d1830 !important;
 }
 
 .react-flow__controls button:hover {
   background: #FFFFFF !important;
-  color: #05668d !important;
+  color: #14213d !important;
 }
 
 /* Custom graphite scrollbars */
@@ -876,16 +875,16 @@ input[type="range"]::-moz-range-track {
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(5, 102, 141, 0.05);
+  background: rgba(20, 33, 61, 0.05);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(5, 102, 141, 0.22);
+  background: rgba(20, 33, 61, 0.22);
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(5, 102, 141, 0.55);
+  background: rgba(20, 33, 61, 0.55);
 }
 
 html {

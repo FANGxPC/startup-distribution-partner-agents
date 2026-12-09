@@ -69,9 +69,9 @@ export const LangGraphFlow: React.FC<DagProps> = ({
 
   return (
     <div className="space-y-2.5">
-      <div className="flex items-center justify-between text-[11px] font-mono text-[#93ABA3]">
+      <div className="flex items-center justify-between text-[11px] font-mono text-[#56726B]">
         <span>Select any stage to inspect execution trace</span>
-        <span className="tnum text-[#5ED3CF]">Critic revisions: {revisionCount}</span>
+        <span className="tnum text-[#0B6B78]">Critic revisions: {revisionCount}</span>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -80,14 +80,14 @@ export const LangGraphFlow: React.FC<DagProps> = ({
           const isSelected = selectedNodeId === m.id;
           const badge =
             state === "done"
-              ? "text-[#3ECF8E] bg-[#2FBF71]/10 border-[#2FBF71]/35"
+              ? "text-[#0B7A55] bg-[#1FA36B]/10 border-[#1FA36B]/35"
               : state === "running"
-              ? "text-[#7FE3DC] bg-[#0E7C86]/16 border-[#0E7C86]"
+              ? "text-[#12808C] bg-[#0E7C86]/16 border-[#0E7C86]"
               : state === "paused"
-              ? "text-[#7FE3DC] bg-[#0E7C86]/12 border-[#0E7C86]/45"
+              ? "text-[#12808C] bg-[#0E7C86]/12 border-[#0E7C86]/45"
               : state === "failed"
-              ? "text-[#FF8A75] bg-[#FF5A45]/12 border-[#FF5A45]/40"
-              : "text-[#7F9A92] bg-white/[0.03] border-white/[0.08]";
+              ? "text-[#C22E1E] bg-[#D63A2A]/12 border-[#D63A2A]/40"
+              : "text-[#54706A] bg-slate-700/[0.06] border-slate-700/[0.15]";
 
           let countTag = "";
           if (m.id === "scout" && candidatesCount) countTag = `${candidatesCount}`;
@@ -114,7 +114,7 @@ export const LangGraphFlow: React.FC<DagProps> = ({
                 </span>
                 {countTag && <span className="font-bold tnum">{countTag}</span>}
               </div>
-              <div className="text-xs font-semibold text-[#EFF6F4] truncate mt-0.5">{m.title}</div>
+              <div className="text-xs font-semibold text-[#102E33] truncate mt-0.5">{m.title}</div>
               <div className="text-[10px] opacity-80 truncate">{m.sub}</div>
             </button>
           );

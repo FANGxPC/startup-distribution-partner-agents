@@ -245,7 +245,7 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
 
     if (!activeProfile) {
       return (
-        <div className="p-4 rounded-xl bg-white/[0.03] border border-white/[0.08] text-xs text-[#93ABA3]">
+        <div className="p-4 rounded-xl bg-slate-700/[0.06] border border-slate-700/[0.15] text-xs text-[#56726B]">
           Startup profile not initialized. Fetch a URL or load a preset from Judge mode.
         </div>
       );
@@ -253,14 +253,14 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
 
     return (
       <div className="space-y-4 text-xs">
-        <p className="text-[#93ABA3] leading-relaxed">
+        <p className="text-[#56726B] leading-relaxed">
           Define verified startup capabilities, tracked competitors, and hard unit-economics guardrails enforced across all AI drafts.
         </p>
 
         <div className="space-y-3">
           <div className="grid grid-cols-2 gap-2.5">
             <div>
-              <label htmlFor="gr-name" className="block text-[11px] font-medium text-[#A7BDB6] mb-1">
+              <label htmlFor="gr-name" className="block text-[11px] font-medium text-[#4E6B66] mb-1">
                 Startup Name
               </label>
               <input
@@ -272,7 +272,7 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
               />
             </div>
             <div>
-              <label htmlFor="gr-url" className="block text-[11px] font-medium text-[#A7BDB6] mb-1">
+              <label htmlFor="gr-url" className="block text-[11px] font-medium text-[#4E6B66] mb-1">
                 Startup URL
               </label>
               <input
@@ -286,7 +286,7 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
           </div>
 
           <div>
-            <label htmlFor="gr-oneliner" className="block text-[11px] font-medium text-[#A7BDB6] mb-1">
+            <label htmlFor="gr-oneliner" className="block text-[11px] font-medium text-[#4E6B66] mb-1">
               One-Liner Value Proposition
             </label>
             <textarea
@@ -300,7 +300,7 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
           </div>
 
           <div>
-            <label htmlFor="gr-icp" className="block text-[11px] font-medium text-[#A7BDB6] mb-1">
+            <label htmlFor="gr-icp" className="block text-[11px] font-medium text-[#4E6B66] mb-1">
               Target ICP
             </label>
             <input
@@ -314,7 +314,7 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
 
           <div className="grid grid-cols-3 gap-2">
             <div>
-              <label htmlFor="gr-ltv" className="block text-[11px] font-medium text-[#A7BDB6] mb-1">
+              <label htmlFor="gr-ltv" className="block text-[11px] font-medium text-[#4E6B66] mb-1">
                 LTV (€)
               </label>
               <input
@@ -327,7 +327,7 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
               />
             </div>
             <div>
-              <label htmlFor="gr-margin" className="block text-[11px] font-medium text-[#A7BDB6] mb-1">
+              <label htmlFor="gr-margin" className="block text-[11px] font-medium text-[#4E6B66] mb-1">
                 Margin (%)
               </label>
               <input
@@ -342,7 +342,7 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
               />
             </div>
             <div>
-              <label htmlFor="gr-hours" className="block text-[11px] font-medium text-[#A7BDB6] mb-1">
+              <label htmlFor="gr-hours" className="block text-[11px] font-medium text-[#4E6B66] mb-1">
                 Weekly Hrs
               </label>
               <input
@@ -358,7 +358,7 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
           </div>
 
           <div>
-            <label htmlFor="gr-comps" className="block text-[11px] font-medium text-[#A7BDB6] mb-1">
+            <label htmlFor="gr-comps" className="block text-[11px] font-medium text-[#4E6B66] mb-1">
               Tracked Competitors (comma-separated)
             </label>
             <input
@@ -371,7 +371,7 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
           </div>
 
           <div>
-            <label htmlFor="gr-kw" className="block text-[11px] font-medium text-[#A7BDB6] mb-1">
+            <label htmlFor="gr-kw" className="block text-[11px] font-medium text-[#4E6B66] mb-1">
               Niche Keywords
             </label>
             <input
@@ -384,7 +384,7 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
           </div>
 
           <div>
-            <label htmlFor="gr-caps" className="block text-[11px] font-medium text-[#A7BDB6] mb-1">
+            <label htmlFor="gr-caps" className="block text-[11px] font-medium text-[#4E6B66] mb-1">
               Verified Capabilities (Anti-Hallucination Truth-Base)
             </label>
             <textarea
@@ -398,14 +398,14 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
           </div>
         </div>
 
-        <div className="pt-3 border-t border-white/[0.08] space-y-2.5">
+        <div className="pt-3 border-t border-slate-700/[0.15] space-y-2.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold text-[#EFF6F4]">Guardrail Constants</span>
+            <span className="text-[11px] font-semibold text-[#102E33]">Guardrail Constants</span>
             {setRunParams && (
               <button
                 type="button"
                 onClick={() => setRunParams({ ...DEFAULT_PARAMETERS })}
-                className="inline-flex items-center gap-1 text-[11px] font-medium text-[#5ED3CF] hover:underline cursor-pointer"
+                className="inline-flex items-center gap-1 text-[11px] font-medium text-[#0B6B78] hover:underline cursor-pointer"
               >
                 <RotateCcw className="w-3 h-3" /> Reset defaults
               </button>
@@ -425,8 +425,8 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
                 ["manual_baseline_mins", "Manual Baseline (mins)", 15],
               ] as const
             ).map(([key, label, step]) => (
-              <div key={key} className="p-2.5 rounded-lg bg-white/[0.03] border border-white/[0.08]">
-                <label className="block text-[10.5px] font-medium text-[#A7BDB6]">{label}</label>
+              <div key={key} className="p-2.5 rounded-lg bg-slate-700/[0.06] border border-slate-700/[0.15]">
+                <label className="block text-[10.5px] font-medium text-[#4E6B66]">{label}</label>
                 <input
                   type="number"
                   step={step}
@@ -436,7 +436,7 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
                   className="input-clean w-full mt-1 px-2 py-1 text-xs font-mono outline-none disabled:opacity-65"
                 />
                 {paramDocs[key] && (
-                  <div className="text-[10px] text-[#7F9A92] mt-1 leading-snug">
+                  <div className="text-[10px] text-[#54706A] mt-1 leading-snug">
                     Default: {paramDocs[key].default} {paramDocs[key].unit}. {paramDocs[key].description}
                   </div>
                 )}
@@ -452,16 +452,16 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
     const presetEntries = Object.entries(presets);
     return (
       <div className="space-y-5 text-xs">
-        <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.08] text-[#A7BDB6] leading-relaxed">
+        <div className="p-3.5 rounded-xl bg-slate-700/[0.06] border border-slate-700/[0.15] text-[#4E6B66] leading-relaxed">
           Load sample startup benchmarks or revisit saved verification threads without leaving your current view.
         </div>
 
         <div className="space-y-2">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#93ABA3]">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#56726B]">
             Sample Startup Presets
           </div>
           {presetEntries.length === 0 ? (
-            <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.08] text-[#7F9A92]">
+            <div className="p-3 rounded-xl bg-slate-700/[0.06] border border-slate-700/[0.15] text-[#54706A]">
               No sample presets loaded.
             </div>
           ) : (
@@ -472,7 +472,7 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
                   <SpotlightCard
                     key={key}
                     className={`transition-[border-color,background-color,box-shadow,transform,opacity] ${
-                      isActive ? "!border-[#0E7C86]/70 ring-1 ring-[#0E7C86]/40 !bg-[#0E2A2E]" : "hover:!border-white/[0.18]"
+                      isActive ? "!border-[#0E7C86]/70 ring-1 ring-[#0E7C86]/40 !bg-[#0E2A2E]" : "hover:!border-slate-700/[0.34]"
                     }`}
                   >
                     <button
@@ -481,14 +481,14 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
                       className="w-full text-left p-3 flex items-center justify-between gap-2 cursor-pointer outline-none"
                     >
                       <div className="min-w-0">
-                        <div className="font-semibold text-[#EFF6F4] truncate" title={p.name}>
+                        <div className="font-semibold text-[#102E33] truncate" title={p.name}>
                           {p.name}
                         </div>
-                        <div className="text-[11px] font-mono text-[#93ABA3] truncate" title={p.url}>
+                        <div className="text-[11px] font-mono text-[#56726B] truncate" title={p.url}>
                           {p.url}
                         </div>
                       </div>
-                      <span className="font-mono text-[10.5px] text-[#34C98A] shrink-0 tnum">
+                      <span className="font-mono text-[10.5px] text-[#0E7A52] shrink-0 tnum">
                         €{p.ltv_eur} LTV
                       </span>
                     </button>
@@ -499,8 +499,8 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
           )}
         </div>
 
-        <div className="pt-3 border-t border-white/[0.08] space-y-2.5">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#93ABA3]">
+        <div className="pt-3 border-t border-slate-700/[0.15] space-y-2.5">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#56726B]">
             Saved Verification Threads ({pastRuns.length})
           </div>
           <div className="flex gap-2">
@@ -527,8 +527,8 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
             </button>
           </div>
           {runId && (
-            <div className="text-[11px] font-mono text-[#7F9A92]">
-              Active thread: <span className="text-[#D3E0DC]">{runId}</span> ({status})
+            <div className="text-[11px] font-mono text-[#54706A]">
+              Active thread: <span className="text-[#27444A]">{runId}</span> ({status})
             </div>
           )}
         </div>
@@ -588,10 +588,10 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
 
         <SpotlightCard className="p-3.5 space-y-2">
           <div className="flex items-center justify-between">
-            <span className="font-semibold text-[#5ED3CF] uppercase text-[11px] font-mono">
+            <span className="font-semibold text-[#0B6B78] uppercase text-[11px] font-mono">
               Stage: {selectedNode}
             </span>
-            <span className="font-mono text-[10.5px] text-[#93ABA3]">
+            <span className="font-mono text-[10.5px] text-[#56726B]">
               {activeCandidates.length} candidates · {activeDebates.length} debates
             </span>
           </div>
@@ -601,18 +601,18 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
               {activeDebates.map((item, idx) => (
                 <div
                   key={idx}
-                  className="p-2.5 rounded-lg bg-[#142228] border border-white/[0.08] text-[11px] space-y-0.5"
+                  className="p-2.5 rounded-lg bg-[#E7F0EE] border border-slate-700/[0.15] text-[11px] space-y-0.5"
                 >
                   <div className="flex justify-between gap-2 font-mono font-semibold">
-                    <span className="min-w-0 truncate text-[#EFF6F4]" title={item.partner_id}>
+                    <span className="min-w-0 truncate text-[#102E33]" title={item.partner_id}>
                       {item.partner_id}
                     </span>
-                    <span className={`shrink-0 ${item.passed ? "text-[#34C98A]" : "text-[#5ED3CF]"}`}>
+                    <span className={`shrink-0 ${item.passed ? "text-[#0E7A52]" : "text-[#0B6B78]"}`}>
                       Iter {item.iteration} · {item.passed ? "PASS" : "REVISE"}
                     </span>
                   </div>
                   {item.critic_issues.length > 0 && (
-                    <div className="text-[#7FE3DC]">{item.critic_issues.join("; ")}</div>
+                    <div className="text-[#12808C]">{item.critic_issues.join("; ")}</div>
                   )}
                 </div>
               ))}
@@ -623,10 +623,10 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
             <div className="space-y-1 max-h-48 overflow-y-auto">
               {activeCandidates.map((c) => (
                 <div key={c.id} className="flex justify-between gap-2 text-[11px] font-mono">
-                  <span className="min-w-0 truncate text-[#D3E0DC]" title={c.name}>
+                  <span className="min-w-0 truncate text-[#27444A]" title={c.name}>
                     {c.name}
                   </span>
-                  <span className={`shrink-0 ${c.status.startsWith("killed") ? "text-[#FF8A75]" : "text-[#34C98A]"}`}>
+                  <span className={`shrink-0 ${c.status.startsWith("killed") ? "text-[#C22E1E]" : "text-[#0E7A52]"}`}>
                     {c.status}
                   </span>
                 </div>
@@ -635,14 +635,14 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
           )}
         </SpotlightCard>
 
-        <details className="group rounded-xl border border-white/[0.10] bg-white/[0.03] overflow-hidden">
-          <summary className="px-3.5 py-2.5 cursor-pointer flex items-center justify-between text-[11px] font-medium text-[#A7BDB6] hover:text-[#EFF6F4]">
+        <details className="group rounded-xl border border-slate-700/[0.19] bg-slate-700/[0.06] overflow-hidden">
+          <summary className="px-3.5 py-2.5 cursor-pointer flex items-center justify-between text-[11px] font-medium text-[#4E6B66] hover:text-[#102E33]">
             <span className="inline-flex items-center gap-1.5">
               <FileCode2 className="w-3.5 h-3.5 text-[#0E7C86]" /> Raw Stage JSON
             </span>
             <ChevronRight className="w-3.5 h-3.5 group-open:rotate-90 transition-transform" />
           </summary>
-          <pre className="p-3 border-t border-white/[0.08] text-[10.5px] font-mono text-[#D3E0DC] whitespace-pre-wrap break-words max-h-72 overflow-y-auto bg-[#142228]">
+          <pre className="p-3 border-t border-slate-700/[0.15] text-[10.5px] font-mono text-[#27444A] whitespace-pre-wrap break-words max-h-72 overflow-y-auto bg-[#E7F0EE]">
             {JSON.stringify(rawJsonPayload, null, 2)}
           </pre>
         </details>
@@ -655,22 +655,22 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
       {/* Time Compression Benchmark Metric */}
       <SpotlightCard className="p-4 space-y-2">
         <div className="flex items-center justify-between">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#93ABA3]">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#56726B]">
             Time Compression Ratio
           </span>
-          <span className="font-mono text-[11px] font-bold text-[#34C98A] tnum">
+          <span className="font-mono text-[11px] font-bold text-[#0E7A52] tnum">
             ${(activeUsage?.estimated_cost_usd ?? 0).toFixed(2)} AI Spend
           </span>
         </div>
         <div className="flex items-baseline gap-2.5 font-mono tnum">
-          <span className="text-2xl font-bold text-[#5ED3CF]">
+          <span className="text-2xl font-bold text-[#0B6B78]">
             {runSpeedup ? (
               <AnimatedNumber value={runSpeedup} decimals={1} suffix="x" />
             ) : (
               `${manualBaselineMins}m`
             )}
           </span>
-          <span className="text-[11px] text-[#93ABA3]">
+          <span className="text-[11px] text-[#56726B]">
             {agentDurationSecs > 0
               ? `${manualBaselineMins}m manual -> ${agentDurationSecs.toFixed(1)}s automated`
               : `${manualBaselineMins}m manual baseline`}
@@ -680,7 +680,7 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
 
       {/* Outside-Tester Timing Log */}
       <div className="space-y-2.5">
-        <div className="text-[11px] font-semibold uppercase tracking-wider text-[#93ABA3]">
+        <div className="text-[11px] font-semibold uppercase tracking-wider text-[#56726B]">
           Outside-Tester Timing Log ({testers.length})
         </div>
         <div className="grid grid-cols-2 gap-2">
@@ -752,13 +752,13 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
         </div>
 
         {testers.length > 0 && (
-          <div className="divide-y divide-white/[0.08] border border-white/[0.10] rounded-xl bg-[#142228]">
+          <div className="divide-y divide-slate-700/[0.15] border border-slate-700/[0.19] rounded-xl bg-[#E7F0EE]">
             {testers.map((t, idx) => (
               <div key={idx} className="px-3 py-2 flex justify-between gap-2 text-[11px]">
-                <span className="font-medium text-[#D3E0DC]">
+                <span className="font-medium text-[#27444A]">
                   {String(t.tester_label)} ({String(t.startup_tested)})
                 </span>
-                <span className="font-mono text-[#34C98A] tnum">
+                <span className="font-mono text-[#0E7A52] tnum">
                   {String(t.manual_mins)}m -&gt; {String(t.agent_mins)}m
                 </span>
               </div>
@@ -768,8 +768,8 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
       </div>
 
       {/* Override Ledger & Model Telemetry */}
-      <div className="pt-3 border-t border-white/[0.08] space-y-2">
-        <div className="text-[11px] font-semibold uppercase tracking-wider text-[#93ABA3]">
+      <div className="pt-3 border-t border-slate-700/[0.15] space-y-2">
+        <div className="text-[11px] font-semibold uppercase tracking-wider text-[#56726B]">
           Telemetry &amp; Overrides ({overrideLogs.length})
         </div>
         {modelEntries.length > 0 && (
@@ -777,12 +777,12 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
             {modelEntries.map(([m, s]) => (
               <div
                 key={m}
-                className="px-3 py-2 rounded-lg bg-white/[0.03] border border-white/[0.08] flex justify-between font-mono text-[10.5px] text-[#D3E0DC]"
+                className="px-3 py-2 rounded-lg bg-slate-700/[0.06] border border-slate-700/[0.15] flex justify-between font-mono text-[10.5px] text-[#27444A]"
               >
                 <span className="min-w-0 truncate" title={m}>
                   {m}
                 </span>
-                <span className="text-[#93ABA3]">
+                <span className="text-[#56726B]">
                   {s.calls} calls · {s.prompt_tokens + s.completion_tokens} tok
                 </span>
               </div>
@@ -792,7 +792,7 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
         {overrideLogs.slice(0, 4).map((ol, i) => (
           <div
             key={i}
-            className="p-2.5 rounded-lg bg-[#0E7C86]/10 border border-[#0E7C86]/30 text-[11px] text-[#7FE3DC]"
+            className="p-2.5 rounded-lg bg-[#0E7C86]/10 border border-[#0E7C86]/30 text-[11px] text-[#12808C]"
           >
             <strong>{String(ol.partner_name)}:</strong> {String(ol.ai_verdict)} -&gt;{" "}
             {String(ol.founder_action)}
@@ -801,9 +801,9 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
       </div>
 
       {/* AI Disclosure Statement Export */}
-      <div className="pt-3 border-t border-white/[0.08] space-y-2">
+      <div className="pt-3 border-t border-slate-700/[0.15] space-y-2">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#93ABA3]">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#56726B]">
             AI Disclosure (.md)
           </span>
           <div className="flex items-center gap-2.5">
@@ -811,7 +811,7 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
               <button
                 type="button"
                 onClick={() => setShowRawDisclosure((v) => !v)}
-                className="text-[11px] text-[#A7BDB6] hover:text-[#EFF6F4] cursor-pointer"
+                className="text-[11px] text-[#4E6B66] hover:text-[#102E33] cursor-pointer"
               >
                 {showRawDisclosure ? "Hide" : "Preview"}
               </button>
@@ -820,16 +820,16 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
               <button
                 type="button"
                 onClick={() => onCopy("disclosure", disclosureMd)}
-                className="inline-flex items-center gap-1 text-[11px] font-medium text-[#D3E0DC] cursor-pointer"
+                className="inline-flex items-center gap-1 text-[11px] font-medium text-[#27444A] cursor-pointer"
               >
-                {copiedId === "disclosure" ? <Check className="w-3 h-3 text-[#34C98A]" /> : <Copy className="w-3 h-3" />}
+                {copiedId === "disclosure" ? <Check className="w-3 h-3 text-[#0E7A52]" /> : <Copy className="w-3 h-3" />}
                 {copiedId === "disclosure" ? "Copied" : "Copy"}
               </button>
             )}
             {threadId && (
               <a
                 href={`/api/threads/${threadId}/export/disclosure`}
-                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#5ED3CF] hover:underline"
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0B6B78] hover:underline"
               >
                 <Download className="w-3 h-3" /> Download
               </a>
@@ -837,7 +837,7 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
           </div>
         </div>
         {showRawDisclosure && disclosureMd && (
-          <pre className="p-3 rounded-lg bg-[#142228] border border-white/[0.10] text-[10.5px] font-mono text-[#D3E0DC] whitespace-pre-wrap break-words max-h-52 overflow-auto">
+          <pre className="p-3 rounded-lg bg-[#E7F0EE] border border-slate-700/[0.19] text-[10.5px] font-mono text-[#27444A] whitespace-pre-wrap break-words max-h-52 overflow-auto">
             {disclosureMd}
           </pre>
         )}
@@ -847,14 +847,14 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
 
   const renderKeysTab = () => (
     <div className="space-y-4 text-xs">
-      <p className="text-[#93ABA3] leading-relaxed">
+      <p className="text-[#56726B] leading-relaxed">
         Configure any free inference provider or run strictly key-free using local Extractive NLP. Keys live in memory only.
       </p>
 
       <SpotlightCard className="p-3.5 space-y-2">
-        <div className="flex items-center justify-between text-[10.5px] font-mono text-[#93ABA3] uppercase">
+        <div className="flex items-center justify-between text-[10.5px] font-mono text-[#56726B] uppercase">
           <span>6-Step Zero-Cost Waterfall</span>
-          <span className="text-[#34C98A] font-bold">$0.00 ceiling</span>
+          <span className="text-[#0E7A52] font-bold">$0.00 ceiling</span>
         </div>
         {WATERFALL_TIERS.map((tier) => {
           const isActive =
@@ -868,19 +868,19 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
           return (
             <div
               key={tier.id}
-              className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#0F1B20] border border-white/[0.06] text-[11px]"
+              className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#F7FBFA] border border-slate-700/[0.11] text-[11px]"
             >
-              <span className="truncate font-medium text-[#EFF6F4]">
+              <span className="truncate font-medium text-[#102E33]">
                 0{tier.step} {tier.name}{" "}
-                <span className="text-[#7F9A92] font-normal">· {tier.detail}</span>
+                <span className="text-[#54706A] font-normal">· {tier.detail}</span>
               </span>
               <span
                 className={`font-mono text-[9.5px] px-1.5 py-0.5 rounded font-semibold ${
                   isPrimary
                     ? "bg-[#12855C] text-[#FFFFFF]"
                     : isActive
-                    ? "bg-[#0E7C86]/20 text-[#7FE3DC] border border-[#0E7C86]/40"
-                    : "text-[#7F9A92]"
+                    ? "bg-[#0E7C86]/20 text-[#12808C] border border-[#0E7C86]/40"
+                    : "text-[#54706A]"
                 }`}
               >
                 {isPrimary ? "ACTIVE" : isActive ? "READY" : "OFF"}
@@ -899,7 +899,7 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
         ] as const
       ).map(([k, label]) => (
         <div key={k}>
-          <label htmlFor={`key-${k}`} className="block text-[11px] font-medium text-[#A7BDB6] mb-1">
+          <label htmlFor={`key-${k}`} className="block text-[11px] font-medium text-[#4E6B66] mb-1">
             {label}
           </label>
           <input
@@ -914,7 +914,7 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
       ))}
 
       <div>
-        <label htmlFor="key-ollama-url" className="block text-[11px] font-medium text-[#A7BDB6] mb-1">
+        <label htmlFor="key-ollama-url" className="block text-[11px] font-medium text-[#4E6B66] mb-1">
           Local Ollama URL
         </label>
         <input
@@ -926,7 +926,7 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
       </div>
 
       <div className="space-y-2 pt-1">
-        <label className="flex items-center gap-2 text-[#D3E0DC] cursor-pointer">
+        <label className="flex items-center gap-2 text-[#27444A] cursor-pointer">
           <input
             type="checkbox"
             checked={creds.use_local_ollama}
@@ -935,7 +935,7 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
           />
           <span>Use local Ollama ({ollamaModels[0] || "auto-detect"})</span>
         </label>
-        <label className="flex items-center gap-2 text-[#D3E0DC] cursor-pointer">
+        <label className="flex items-center gap-2 text-[#27444A] cursor-pointer">
           <input
             type="checkbox"
             checked={creds.allow_zero_key_fallback}
@@ -947,13 +947,13 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
       </div>
 
       {verifiedMsg && (
-        <div className="p-2.5 rounded-lg bg-[#2FBF71]/12 border border-[#2FBF71]/35 text-[11px] text-[#3ECF8E] flex items-center gap-1.5">
+        <div className="p-2.5 rounded-lg bg-[#1FA36B]/12 border border-[#1FA36B]/35 text-[11px] text-[#0B7A55] flex items-center gap-1.5">
           <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
           <span>{verifiedMsg}</span>
         </div>
       )}
       {verifyError && (
-        <div role="alert" className="p-2.5 rounded-lg bg-[#FF5A45]/12 border border-[#FF5A45]/35 text-[11px] text-[#FF8A75] flex items-center gap-1.5">
+        <div role="alert" className="p-2.5 rounded-lg bg-[#D63A2A]/12 border border-[#D63A2A]/35 text-[11px] text-[#C22E1E] flex items-center gap-1.5">
           <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
           <span>{verifyError}</span>
         </div>
@@ -991,7 +991,7 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
         animate={{ x: 0 }}
         exit={{ x: "100%" }}
         transition={{ type: "spring", stiffness: 380, damping: 34 }}
-        className="w-full max-w-lg h-full paper-shell border-l border-white/[0.12] flex flex-col shadow-[-24px_0_60px_rgba(0,0,0,0.7)]"
+        className="w-full max-w-lg h-full paper-shell border-l border-slate-700/[0.23] flex flex-col shadow-[-24px_0_60px_rgba(0,0,0,0.7)]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Drawer Top Bar */}
@@ -1002,7 +1002,7 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
             ) : (
               <ShieldCheck className="w-4 h-4 text-[#0E7C86] shrink-0" />
             )}
-            <h2 className="font-display text-[19px] font-bold tracking-tight text-[#EFF6F4] truncate">
+            <h2 className="font-display text-[19px] font-bold tracking-tight text-[#102E33] truncate">
               {isGuardrailMode ? "Target & Guardrails" : "Demo, Pipeline Trace & Evaluation"}
             </h2>
           </div>
@@ -1010,7 +1010,7 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
             type="button"
             autoFocus
             onClick={onClose}
-            className="p-1.5 rounded-lg hover:bg-white/[0.05] text-[#93ABA3] hover:text-[#EFF6F4] cursor-pointer transition-colors"
+            className="p-1.5 rounded-lg hover:bg-slate-700/[0.1] text-[#56726B] hover:text-[#102E33] cursor-pointer transition-colors"
             aria-label="Close drawer"
           >
             <X className="w-4 h-4" />
@@ -1022,7 +1022,7 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
           <div
             role="tablist"
             aria-label="Drawer sections"
-            className="px-5 py-2 border-b border-white/[0.08] bg-white/[0.03] flex items-center gap-1 overflow-x-auto shrink-0"
+            className="px-5 py-2 border-b border-slate-700/[0.15] bg-slate-700/[0.06] flex items-center gap-1 overflow-x-auto shrink-0"
           >
             {(
               [
@@ -1041,14 +1041,14 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
                   aria-selected={active}
                   onClick={() => setActiveTab(id)}
                   className={`relative px-2.5 py-1.5 rounded-md text-xs font-medium cursor-pointer shrink-0 transition-colors ${
-                    active ? "text-[#0D181D] font-semibold" : "text-[#93ABA3] hover:text-[#EFF6F4]"
+                    active ? "text-[#FFFFFF] font-semibold" : "text-[#56726B] hover:text-[#102E33]"
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="drawer-tab-pill"
                       transition={{ type: "spring", stiffness: 450, damping: 35 }}
-                      className="absolute inset-0 rounded-md bg-[#EFF6F4]"
+                      className="absolute inset-0 rounded-md bg-[#102E33]"
                       aria-hidden="true"
                     />
                   )}

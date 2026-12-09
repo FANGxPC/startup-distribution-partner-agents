@@ -62,15 +62,15 @@ export const KitsWorkspace: React.FC<KitsWorkspaceProps> = ({
 
   if (approvedPairs.length === 0) {
     return (
-      <div className="flex-1 min-h-0 overflow-y-auto bg-[#0D181D]">
+      <div className="flex-1 min-h-0 overflow-y-auto bg-[#FFFFFF]">
         <div className="min-h-full flex flex-col items-center justify-center px-6 py-12 text-center">
-          <span className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-[#F0B87E]">
+          <span className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-[#9A621F]">
             Outreach / Awaiting verdict
           </span>
-          <h2 className="font-display text-[28px] sm:text-[32px] leading-[1.05] font-bold tracking-[-0.035em] text-[#EFF6F4] max-w-md mt-3 text-balance">
+          <h2 className="font-display text-[28px] sm:text-[32px] leading-[1.05] font-bold tracking-[-0.035em] text-[#102E33] max-w-md mt-3 text-balance">
             No approved outreach kits yet
           </h2>
-          <p className="text-[13px] text-[#93ABA3] max-w-sm mt-2.5 leading-relaxed">
+          <p className="text-[13px] text-[#56726B] max-w-sm mt-2.5 leading-relaxed">
             Approve a partner in the Approvals queue and the correspondence pack is drafted here —
             nothing leaves the desk until you commit a verdict.
           </p>
@@ -85,7 +85,7 @@ export const KitsWorkspace: React.FC<KitsWorkspaceProps> = ({
             </button>
           )}
 
-          <div className="mt-10 w-full max-w-md text-left border-t border-white/[0.1]">
+          <div className="mt-10 w-full max-w-md text-left border-t border-slate-700/[0.19]">
             {[
               ["01", "Day 0", "Proof-of-homework pitch citing real episodes, with a tracked UTM link"],
               ["02", "Blurb", "50-word sponsor blurb plus three interview talking points"],
@@ -93,13 +93,13 @@ export const KitsWorkspace: React.FC<KitsWorkspaceProps> = ({
             ].map(([num, when, what]) => (
               <div
                 key={num}
-                className="grid grid-cols-[32px_86px_1fr] gap-3 items-baseline px-1 py-3 border-b border-white/[0.08]"
+                className="grid grid-cols-[32px_86px_1fr] gap-3 items-baseline px-1 py-3 border-b border-slate-700/[0.15]"
               >
                 <span className="font-mono text-[10px] text-[#7E7B73] tnum">{num}</span>
-                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#5ED3CF]">
+                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#0B6B78]">
                   {when}
                 </span>
-                <span className="text-[11.5px] text-[#A7BDB6] leading-relaxed">{what}</span>
+                <span className="text-[11.5px] text-[#4E6B66] leading-relaxed">{what}</span>
               </div>
             ))}
           </div>
@@ -120,16 +120,16 @@ export const KitsWorkspace: React.FC<KitsWorkspaceProps> = ({
   return (
     <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12">
       {/* LEFT COLUMN (32%): Approved Partner List + Exports */}
-      <section className="paper-pane lg:col-span-4 border-b lg:border-b-0 lg:border-r border-white/[0.08] flex flex-col min-h-0 lg:h-full">
-        <div className="px-4 py-3.5 border-b border-white/[0.08] bg-[#0F1B20]/90 space-y-2.5 shrink-0">
+      <section className="paper-pane lg:col-span-4 border-b lg:border-b-0 lg:border-r border-slate-700/[0.15] flex flex-col min-h-0 lg:h-full">
+        <div className="px-4 py-3.5 border-b border-slate-700/[0.15] bg-[#F7FBFA]/90 space-y-2.5 shrink-0">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="font-display text-[20px] font-bold tracking-tight text-[#EFF6F4]">
+            <h2 className="font-display text-[20px] font-bold tracking-tight text-[#102E33]">
               Outreach Kits ({approvedPairs.length})
             </h2>
             <button
               type="button"
               onClick={() => onLogOutcomes?.()}
-              className="text-xs font-medium text-[#5ED3CF] hover:underline inline-flex items-center gap-1 cursor-pointer"
+              className="text-xs font-medium text-[#0B6B78] hover:underline inline-flex items-center gap-1 cursor-pointer"
             >
               Log Outcomes <ArrowRight className="w-3 h-3" />
             </button>
@@ -148,14 +148,14 @@ export const KitsWorkspace: React.FC<KitsWorkspaceProps> = ({
                   href={`/api/threads/${threadId}/export/csv`}
                   className="btn-secondary px-2.5 py-1 text-[11px] font-medium inline-flex items-center gap-1"
                 >
-                  <FileSpreadsheet className="w-3 h-3 text-[#34C98A]" /> Tracker (.csv)
+                  <FileSpreadsheet className="w-3 h-3 text-[#0E7A52]" /> Tracker (.csv)
                 </a>
               </>
             )}
             {hasThread && (
               <a
                 href={`/api/threads/${threadId}/export/disclosure`}
-                className="btn-secondary px-2.5 py-1 text-[11px] font-medium text-[#A7BDB6] inline-flex items-center gap-1"
+                className="btn-secondary px-2.5 py-1 text-[11px] font-medium text-[#4E6B66] inline-flex items-center gap-1"
               >
                 <Download className="w-3 h-3" /> Disclosure
               </a>
@@ -171,7 +171,7 @@ export const KitsWorkspace: React.FC<KitsWorkspaceProps> = ({
                 key={pair.cand.id}
                 style={{ animationDelay: `${idx * 45}ms` }}
                 className={`rise-in lift-card ${
-                  active ? "!border-[#0E7C86]/40 !bg-[#142228] shadow-[inset_2px_0_0_#0E7C86]" : "hover:!border-white/[0.18]"
+                  active ? "!border-[#0E7C86]/40 !bg-[#E7F0EE] shadow-[inset_2px_0_0_#0E7C86]" : "hover:!border-slate-700/[0.34]"
                 }`}
               >
                 <button
@@ -180,12 +180,12 @@ export const KitsWorkspace: React.FC<KitsWorkspaceProps> = ({
                   onClick={() => setSelectedId(pair.cand.id)}
                   className="w-full text-left p-3.5 cursor-pointer outline-none"
                 >
-                  <div className="text-[13px] font-semibold text-[#EFF6F4] truncate" title={pair.cand.name}>
+                  <div className="text-[13px] font-semibold text-[#102E33] truncate" title={pair.cand.name}>
                     {pair.cand.name}
                   </div>
-                  <div className="mt-1.5 flex items-center justify-between text-[11px] font-mono text-[#93ABA3]">
+                  <div className="mt-1.5 flex items-center justify-between text-[11px] font-mono text-[#56726B]">
                     <span>{pair.dec.deal_format}</span>
-                    <span className="text-[#34C98A]">{pair.dec.offer_type}</span>
+                    <span className="text-[#0E7A52]">{pair.dec.offer_type}</span>
                   </div>
                 </button>
               </SpotlightCard>
@@ -195,15 +195,15 @@ export const KitsWorkspace: React.FC<KitsWorkspaceProps> = ({
       </section>
 
       {/* RIGHT COLUMN (68%): Correspondence Sequence Canvas */}
-      <section className="lg:col-span-8 bg-[#0D181D] flex flex-col min-h-0 lg:h-full lg:overflow-y-auto p-5 sm:p-6">
+      <section className="lg:col-span-8 bg-[#FFFFFF] flex flex-col min-h-0 lg:h-full lg:overflow-y-auto p-5 sm:p-6">
         <div key={cand.id} className="max-w-3xl space-y-5 dossier-in">
           <div className="flex items-start justify-between gap-3 flex-wrap pb-5 masthead-glow">
             <div className="min-w-0 space-y-1">
-              <h2 className="font-display text-[26px] leading-[1.08] font-bold tracking-tight text-[#EFF6F4]">
+              <h2 className="font-display text-[26px] leading-[1.08] font-bold tracking-tight text-[#102E33]">
                 {cand.name}
               </h2>
-              <div className="text-xs font-mono text-[#93ABA3] break-words">
-                <span className="text-[#5ED3CF]">{dec.offer_type}</span>: {dec.offer_value}
+              <div className="text-xs font-mono text-[#56726B] break-words">
+                <span className="text-[#0B6B78]">{dec.offer_type}</span>: {dec.offer_value}
               </div>
             </div>
 
@@ -220,10 +220,10 @@ export const KitsWorkspace: React.FC<KitsWorkspaceProps> = ({
           {/* Tracked UTM Link */}
           <SpotlightCard className="p-3.5 flex items-center justify-between gap-3 flex-wrap">
             <div className="min-w-0 flex-1">
-              <div className="text-[10px] font-mono uppercase tracking-wider text-[#93ABA3]">
+              <div className="text-[10px] font-mono uppercase tracking-wider text-[#56726B]">
                 Tracked UTM Attribution Link
               </div>
-              <div className="font-mono text-xs text-[#EFF6F4] truncate mt-0.5" title={utmUrl}>
+              <div className="font-mono text-xs text-[#102E33] truncate mt-0.5" title={utmUrl}>
                 {utmUrl}
               </div>
             </div>
@@ -232,13 +232,13 @@ export const KitsWorkspace: React.FC<KitsWorkspaceProps> = ({
               onClick={() => onCopy(`utm-${cand.id}`, utmUrl)}
               className="btn-secondary h-8 px-2.5 text-[11px] font-medium inline-flex items-center gap-1 cursor-pointer shrink-0"
             >
-              {copiedId === `utm-${cand.id}` ? <Check className="w-3 h-3 text-[#34C98A]" /> : <Copy className="w-3 h-3" />}
+              {copiedId === `utm-${cand.id}` ? <Check className="w-3 h-3 text-[#0E7A52]" /> : <Copy className="w-3 h-3" />}
               {copiedId === `utm-${cand.id}` ? "Copied" : "Copy UTM"}
             </button>
           </SpotlightCard>
 
           {/* Spring-Animated Message Sequence Tabs */}
-          <div role="tablist" aria-label="Outreach sequence" className="flex items-center gap-1 border-b border-white/[0.10] pb-2">
+          <div role="tablist" aria-label="Outreach sequence" className="flex items-center gap-1 border-b border-slate-700/[0.19] pb-2">
             {(
               [
                 { id: "day0", label: "Day 0 Pitch", Icon: Mail },
@@ -255,14 +255,14 @@ export const KitsWorkspace: React.FC<KitsWorkspaceProps> = ({
                   aria-selected={active}
                   onClick={() => setActiveTab(id)}
                   className={`relative px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
-                    active ? "text-[#0D181D] font-semibold" : "text-[#93ABA3] hover:text-[#EFF6F4]"
+                    active ? "text-[#FFFFFF] font-semibold" : "text-[#56726B] hover:text-[#102E33]"
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="kits-seq-pill"
                       transition={{ type: "spring", stiffness: 450, damping: 35 }}
-                      className="absolute inset-0 rounded-lg bg-[#EFF6F4]"
+                      className="absolute inset-0 rounded-lg bg-[#102E33]"
                       aria-hidden="true"
                     />
                   )}
@@ -288,13 +288,13 @@ export const KitsWorkspace: React.FC<KitsWorkspaceProps> = ({
                     <span
                       className={`px-2 py-0.5 rounded-md border tnum ${
                         pitchWithinLimit
-                          ? "bg-[#2FBF71]/12 border-[#2FBF71]/35 text-[#3ECF8E]"
-                          : "bg-[#FF5A45]/12 border-[#FF5A45]/35 text-[#FF8A75]"
+                          ? "bg-[#1FA36B]/12 border-[#1FA36B]/35 text-[#0B7A55]"
+                          : "bg-[#D63A2A]/12 border-[#D63A2A]/35 text-[#C22E1E]"
                       }`}
                     >
                       {pitchWords}/{maxPitchWords} words
                     </span>
-                    <span className="text-[#93ABA3] truncate max-w-md" title={prop.cited_episode_title}>
+                    <span className="text-[#56726B] truncate max-w-md" title={prop.cited_episode_title}>
                       Cites: {prop.cited_episode_title}
                     </span>
                   </div>
@@ -315,15 +315,15 @@ export const KitsWorkspace: React.FC<KitsWorkspaceProps> = ({
                 </div>
 
                 <SpotlightCard className="p-4 space-y-3">
-                  <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-white/[0.08] font-mono text-[10px] uppercase tracking-wider text-[#93ABA3]">
+                  <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-700/[0.15] font-mono text-[10px] uppercase tracking-wider text-[#56726B]">
                     <span className="truncate">ReachBridge partner kit · {utmSlug}</span>
-                    <span className="shrink-0 text-[#5ED3CF]">Day 0</span>
+                    <span className="shrink-0 text-[#0B6B78]">Day 0</span>
                   </div>
-                  <div className="text-xs pb-2.5 border-b border-white/[0.08] text-[#EFF6F4]">
-                    <span className="text-[#93ABA3]">Subject:</span>{" "}
+                  <div className="text-xs pb-2.5 border-b border-slate-700/[0.15] text-[#102E33]">
+                    <span className="text-[#56726B]">Subject:</span>{" "}
                     <strong>{prop.pitch_subject}</strong>
                   </div>
-                  <div className="text-[13.5px] text-[#D3E0DC] whitespace-pre-wrap leading-relaxed">
+                  <div className="text-[13.5px] text-[#27444A] whitespace-pre-wrap leading-relaxed">
                     {dec.edited_pitch}
                   </div>
                 </SpotlightCard>
@@ -356,14 +356,14 @@ export const KitsWorkspace: React.FC<KitsWorkspaceProps> = ({
                     {copiedId === `blurb-${cand.id}` ? "Copied" : "Copy Blurb"}
                   </button>
                 </div>
-                <SpotlightCard className="p-4 text-[13.5px] text-[#D3E0DC] leading-relaxed">
+                <SpotlightCard className="p-4 text-[13.5px] text-[#27444A] leading-relaxed">
                   {prop.newsletter_blurb}
                 </SpotlightCard>
                 <div className="space-y-2">
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-[#93ABA3]">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-[#56726B]">
                     Episode Talking Points
                   </div>
-                  <ul className="list-disc pl-5 text-[13px] text-[#D3E0DC] space-y-1.5 leading-relaxed">
+                  <ul className="list-disc pl-5 text-[13px] text-[#27444A] space-y-1.5 leading-relaxed">
                     {prop.talking_points.map((tp, i) => (
                       <li key={i}>{tp}</li>
                     ))}
@@ -387,17 +387,17 @@ export const KitsWorkspace: React.FC<KitsWorkspaceProps> = ({
                 ].map((item) => (
                   <SpotlightCard key={item.key} className="p-4 space-y-2">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-[#5ED3CF]">{item.title}</span>
+                      <span className="text-xs font-semibold text-[#0B6B78]">{item.title}</span>
                       <button
                         type="button"
                         onClick={() => onCopy(item.key, item.body)}
                         className="btn-secondary h-7 px-2.5 text-[11px] font-medium inline-flex items-center gap-1 cursor-pointer"
                       >
-                        {copiedId === item.key ? <Check className="w-3 h-3 text-[#34C98A]" /> : <Copy className="w-3 h-3" />}
+                        {copiedId === item.key ? <Check className="w-3 h-3 text-[#0E7A52]" /> : <Copy className="w-3 h-3" />}
                         {copiedId === item.key ? "Copied" : "Copy"}
                       </button>
                     </div>
-                    <p className="text-[13px] text-[#D3E0DC] whitespace-pre-wrap leading-relaxed">
+                    <p className="text-[13px] text-[#27444A] whitespace-pre-wrap leading-relaxed">
                       {item.body}
                     </p>
                   </SpotlightCard>

@@ -616,10 +616,10 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen lg:h-screen flex flex-col lg:flex-row text-[#EFF6F4] lg:overflow-hidden">
+      <div className="min-h-screen lg:h-screen flex flex-col lg:flex-row text-[#102E33] lg:overflow-hidden">
         <a
           href="#rb-main"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-[300] focus:rounded-full focus:bg-[#EFF6F4] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#0A1519]"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-[300] focus:rounded-full focus:bg-[#102E33] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#F2F7F6]"
         >
           Skip to content
         </a>
@@ -660,16 +660,16 @@ export default function App() {
           {runError && (
             <div
               role="alert"
-              className="bg-[#FF5A45]/12 border-b border-[#FF5A45]/35 px-4 py-2 text-xs text-[#FF8A75] flex items-center justify-between gap-2 shrink-0"
+              className="bg-[#D63A2A]/12 border-b border-[#D63A2A]/35 px-4 py-2 text-xs text-[#C22E1E] flex items-center justify-between gap-2 shrink-0"
             >
               <div className="flex items-center gap-2">
-                <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-[#FF5A45]" />
+                <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-[#D63A2A]" />
                 <span>{runError}</span>
               </div>
               <button
                 type="button"
                 onClick={handleLaunchScan}
-                className="text-[#FF8A75] font-semibold hover:underline cursor-pointer shrink-0"
+                className="text-[#C22E1E] font-semibold hover:underline cursor-pointer shrink-0"
               >
                 Retry
               </button>
@@ -677,7 +677,7 @@ export default function App() {
                 type="button"
                 onClick={() => setRunError("")}
                 aria-label="Dismiss error"
-                className="text-[#FF8A75] hover:text-[#EFF6F4] cursor-pointer"
+                className="text-[#C22E1E] hover:text-[#102E33] cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -689,7 +689,7 @@ export default function App() {
             <div key={workspace} className="vt-workspace workspace-in flex-1 min-h-0 flex flex-col">
               <Suspense
                 fallback={
-                  <div className="flex-1 flex items-center justify-center gap-2 p-8 text-xs text-[#93ABA3]">
+                  <div className="flex-1 flex items-center justify-center gap-2 p-8 text-xs text-[#56726B]">
                     <Loader2 className="w-4 h-4 animate-spin text-[#0E7C86] shrink-0" />
                     Loading workspace…
                   </div>

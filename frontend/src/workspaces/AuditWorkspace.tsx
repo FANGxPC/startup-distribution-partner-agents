@@ -34,20 +34,20 @@ function renderDeltaPill(predicted: number, actual: number) {
   const diff = actual - predicted;
   if (diff === 0) {
     return (
-      <span className="px-2 py-0.5 rounded-md text-[10.5px] font-mono bg-[#2FBF71]/14 text-[#3ECF8E] border border-[#2FBF71]/35">
+      <span className="px-2 py-0.5 rounded-md text-[10.5px] font-mono bg-[#1FA36B]/14 text-[#0B7A55] border border-[#1FA36B]/35">
         Delta 0
       </span>
     );
   }
   if (diff > 0) {
     return (
-      <span className="px-2 py-0.5 rounded-md text-[10.5px] font-mono bg-[#2FBF71]/14 text-[#3ECF8E] border border-[#2FBF71]/35">
+      <span className="px-2 py-0.5 rounded-md text-[10.5px] font-mono bg-[#1FA36B]/14 text-[#0B7A55] border border-[#1FA36B]/35">
         +{diff}
       </span>
     );
   }
   return (
-    <span className="px-2 py-0.5 rounded-md text-[10.5px] font-mono bg-[#0E7C86]/14 text-[#7FE3DC] border border-[#0E7C86]/35">
+    <span className="px-2 py-0.5 rounded-md text-[10.5px] font-mono bg-[#0E7C86]/14 text-[#12808C] border border-[#0E7C86]/35">
       {diff}
     </span>
   );
@@ -148,21 +148,21 @@ export const AuditWorkspace: React.FC<AuditWorkspaceProps> = ({
   return (
     <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12">
       {/* LEFT COLUMN (50%): Partner Outcomes & Override History */}
-      <section className="paper-pane lg:col-span-6 border-b lg:border-b-0 lg:border-r border-white/[0.08] flex flex-col min-h-0 lg:h-full lg:overflow-y-auto p-6 sm:p-8 space-y-6">
-        <div className="flex items-center justify-between gap-2 flex-wrap pb-3 border-b border-white/[0.08]">
+      <section className="paper-pane lg:col-span-6 border-b lg:border-b-0 lg:border-r border-slate-700/[0.15] flex flex-col min-h-0 lg:h-full lg:overflow-y-auto p-6 sm:p-8 space-y-6">
+        <div className="flex items-center justify-between gap-2 flex-wrap pb-3 border-b border-slate-700/[0.15]">
           <div>
-            <h2 className="font-display text-[20px] font-bold tracking-tight text-[#EFF6F4]">
+            <h2 className="font-display text-[20px] font-bold tracking-tight text-[#102E33]">
               Outcome Calibration
             </h2>
-            <p className="text-xs text-[#93ABA3] mt-0.5">
+            <p className="text-xs text-[#56726B] mt-0.5">
               Compare live partner responses and conversions against your initial forecast.
             </p>
           </div>
           {outcomes.length > 0 && (
             <div className="flex items-center gap-2 font-mono text-xs tnum">
-              <span className="text-[#93ABA3]">
-                Pred <AnimatedNumber value={totalPredicted} className="text-[#EFF6F4]" /> vs{" "}
-                <AnimatedNumber value={totalActual} className="text-[#34C98A] font-semibold" /> actual
+              <span className="text-[#56726B]">
+                Pred <AnimatedNumber value={totalPredicted} className="text-[#102E33]" /> vs{" "}
+                <AnimatedNumber value={totalActual} className="text-[#0E7A52] font-semibold" /> actual
               </span>
               {renderDeltaPill(totalPredicted, totalActual)}
             </div>
@@ -170,13 +170,13 @@ export const AuditWorkspace: React.FC<AuditWorkspaceProps> = ({
         </div>
 
         {outcomes.length === 0 ? (
-          <SpotlightCard className="p-6 border-dashed !border-white/[0.12] text-xs text-[#93ABA3]">
-            <p className="text-[13.5px] font-semibold text-[#EFF6F4]">No outcomes logged yet</p>
+          <SpotlightCard className="p-6 border-dashed !border-slate-700/[0.23] text-xs text-[#56726B]">
+            <p className="text-[13.5px] font-semibold text-[#102E33]">No outcomes logged yet</p>
             <p className="mt-1.5 leading-relaxed">
               Commit partner verdicts in Approvals to begin logging replies, live publications, and
               signups against your original predictions.
             </p>
-            <p className="mt-3 font-mono text-[11px] tnum text-[#5ED3CF]">
+            <p className="mt-3 font-mono text-[11px] tnum text-[#0B6B78]">
               Manual baseline 390 min/week · Measured snapshot 41.5s
             </p>
           </SpotlightCard>
@@ -195,9 +195,9 @@ export const AuditWorkspace: React.FC<AuditWorkspaceProps> = ({
               return (
                 <SpotlightCard key={pid} className="p-4 space-y-2.5 text-xs">
                   <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <span className="font-semibold text-[#EFF6F4]">{String(o.partner_name)}</span>
+                    <span className="font-semibold text-[#102E33]">{String(o.partner_name)}</span>
                     <div className="flex items-center gap-2 font-mono text-[11px]">
-                      <span className="text-[#93ABA3]">
+                      <span className="text-[#56726B]">
                         Pred: {predOutcome} ({predSignups})
                       </span>
                       {renderDeltaPill(predSignups, draft.signups_driven)}
@@ -292,15 +292,15 @@ export const AuditWorkspace: React.FC<AuditWorkspaceProps> = ({
                       }}
                       className={`btn-secondary col-span-2 sm:col-span-2 h-8 text-xs font-semibold cursor-pointer ${
                         savedPid === pid
-                          ? "!border-[#2FBF71]/40 text-[#3ECF8E]"
-                          : "text-[#7FE3DC] hover:!border-[#0E7C86]/50"
+                          ? "!border-[#1FA36B]/40 text-[#0B7A55]"
+                          : "text-[#12808C] hover:!border-[#0E7C86]/50"
                       }`}
                     >
                       {savedPid === pid ? "Saved" : "Save"}
                     </button>
                   </div>
                   {outcomeError[pid] && (
-                    <p role="alert" className="mt-2 text-[11px] text-[#FF8A75]">
+                    <p role="alert" className="mt-2 text-[11px] text-[#C22E1E]">
                       {outcomeError[pid]}
                     </p>
                   )}
@@ -311,17 +311,17 @@ export const AuditWorkspace: React.FC<AuditWorkspaceProps> = ({
         )}
 
         {/* Human Override Log */}
-        <div className="pt-4 border-t border-white/[0.08] space-y-2.5">
+        <div className="pt-4 border-t border-slate-700/[0.15] space-y-2.5">
           <div className="flex items-center justify-between gap-2 flex-wrap">
             {effectiveOverrides.length > 0 && (
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#93ABA3]">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#56726B]">
                 AI Override Ledger ({effectiveOverrides.length})
               </span>
             )}
             <button
               type="button"
               onClick={onOpenEvalDrawer}
-              className="text-xs font-medium text-[#5ED3CF] hover:underline inline-flex items-center gap-1.5 cursor-pointer"
+              className="text-xs font-medium text-[#0B6B78] hover:underline inline-flex items-center gap-1.5 cursor-pointer"
             >
               <FlaskConical className="w-3.5 h-3.5" /> Open Telemetry &amp; AI Disclosure
             </button>
@@ -333,7 +333,7 @@ export const AuditWorkspace: React.FC<AuditWorkspaceProps> = ({
               {effectiveOverrides.map((ol, i) => (
                 <div
                   key={i}
-                  className="p-3 rounded-lg bg-[#0E7C86]/10 border border-[#0E7C86]/30 text-xs text-[#7FE3DC]"
+                  className="p-3 rounded-lg bg-[#0E7C86]/10 border border-[#0E7C86]/30 text-xs text-[#12808C]"
                 >
                   <strong>{String(ol.partner_name)}:</strong> {String(ol.ai_verdict)} -&gt;{" "}
                   {String(ol.founder_action)} · {String(ol.rationale)}
@@ -348,10 +348,10 @@ export const AuditWorkspace: React.FC<AuditWorkspaceProps> = ({
       <section className="lg:col-span-6 flex flex-col min-h-0 lg:h-full lg:overflow-y-auto p-6 sm:p-8 space-y-4">
         <div className="flex items-center justify-between gap-2 flex-wrap pb-3 masthead-glow">
           <div>
-            <h2 className="font-display text-[20px] font-bold tracking-tight text-[#EFF6F4]">
+            <h2 className="font-display text-[20px] font-bold tracking-tight text-[#102E33]">
               HTTP Evidence Ledger
             </h2>
-            <p className="text-xs text-[#93ABA3]">Verbatim quotes tied to crawl response timestamps.</p>
+            <p className="text-xs text-[#56726B]">Verbatim quotes tied to crawl response timestamps.</p>
           </div>
 
           <div className="flex items-center gap-1 flex-wrap">
@@ -370,20 +370,20 @@ export const AuditWorkspace: React.FC<AuditWorkspaceProps> = ({
                   aria-pressed={active}
                   onClick={() => setClaimFilter(id)}
                   className={`relative px-2.5 py-1 rounded-md text-[11px] font-medium cursor-pointer transition-colors ${
-                    active ? "text-[#0D181D] font-semibold" : "text-[#93ABA3] hover:text-[#EFF6F4]"
+                    active ? "text-[#FFFFFF] font-semibold" : "text-[#56726B] hover:text-[#102E33]"
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="audit-filter-pill"
                       transition={{ type: "spring", stiffness: 450, damping: 35 }}
-                      className="absolute inset-0 rounded-md bg-[#EFF6F4]"
+                      className="absolute inset-0 rounded-md bg-[#102E33]"
                       aria-hidden="true"
                     />
                   )}
                   {!active && (
                     <span
-                      className="absolute inset-0 rounded-md bg-white/[0.035] border border-white/[0.06]"
+                      className="absolute inset-0 rounded-md bg-slate-700/[0.07] border border-slate-700/[0.11]"
                       aria-hidden="true"
                     />
                   )}
@@ -396,30 +396,30 @@ export const AuditWorkspace: React.FC<AuditWorkspaceProps> = ({
 
         <div className="space-y-2.5">
           {filteredClaims.length === 0 ? (
-            <div className="p-6 rounded-xl bg-white/[0.02] border border-dashed border-white/[0.12] text-xs text-[#93ABA3] text-center">
+            <div className="p-6 rounded-xl bg-slate-700/[0.04] border border-dashed border-slate-700/[0.23] text-xs text-[#56726B] text-center">
               No claim records match this filter.
             </div>
           ) : (
             filteredClaims.map((cl) => (
               <SpotlightCard key={cl.id} className="p-3.5 text-xs space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-semibold text-[#EFF6F4] truncate min-w-0" title={cl.partnerName}>
+                  <span className="font-semibold text-[#102E33] truncate min-w-0" title={cl.partnerName}>
                     {cl.partnerName}
                   </span>
                   <span
                     className={`font-mono text-[10px] px-2 py-0.5 rounded-md border shrink-0 ${
                       cl.category === "verified"
-                        ? "bg-[#2FBF71]/12 border-[#2FBF71]/35 text-[#3ECF8E]"
-                        : "bg-[#0E7C86]/12 border-[#0E7C86]/35 text-[#7FE3DC]"
+                        ? "bg-[#1FA36B]/12 border-[#1FA36B]/35 text-[#0B7A55]"
+                        : "bg-[#0E7C86]/12 border-[#0E7C86]/35 text-[#12808C]"
                     }`}
                   >
                     HTTP {cl.httpStatus || "?"} · {cl.category.toUpperCase()}
                   </span>
                 </div>
-                <p className="text-[13px] font-normal text-[#D3E0DC] leading-relaxed break-words">
+                <p className="text-[13px] font-normal text-[#27444A] leading-relaxed break-words">
                   “{cl.quote}”
                 </p>
-                <div className="flex items-center justify-between text-[10.5px] font-mono text-[#7F9A92] pt-1 border-t border-white/[0.06]">
+                <div className="flex items-center justify-between text-[10.5px] font-mono text-[#54706A] pt-1 border-t border-slate-700/[0.11]">
                   <span>
                     pub {cl.publishedAt.slice(0, 16)} · fetched {cl.fetchedAt.slice(0, 16)}
                   </span>
@@ -428,7 +428,7 @@ export const AuditWorkspace: React.FC<AuditWorkspaceProps> = ({
                       href={cl.sourceUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="link-draw text-[#5ED3CF] font-sans font-medium inline-flex items-center gap-0.5"
+                      className="link-draw text-[#0B6B78] font-sans font-medium inline-flex items-center gap-0.5"
                     >
                       Source <ExternalLink className="w-3 h-3" />
                     </a>

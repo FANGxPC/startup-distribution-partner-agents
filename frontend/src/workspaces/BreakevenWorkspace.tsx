@@ -619,11 +619,13 @@ export const BreakevenWorkspace: React.FC<BreakevenWorkspaceProps> = ({
                           ? `${b.net < 0 ? "-" : ""}€${Math.abs(b.net).toFixed(0)}`
                           : formatReach(b.reqReach)}
                       </span>
-                      <div className="flex h-[124px] w-full items-end justify-center border-b border-slate-700/20">
+                      <div className="relative flex h-[124px] w-full items-end justify-center border-b border-slate-700/20 border-t border-slate-700/20 py-2">
+                        <hr className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-px bg-slate-700/[0.3] border-0" />
                         <div
                           className={`w-full max-w-[30px] rounded-t-md ${isActive ? "ring-1 ring-white/50" : ""}`}
                           style={{ height: `${hPct}%`, background: color, opacity: isActive ? 1 : 0.65 }}
                         />
+                        <hr className="absolute bottom-0 left-1/2 -translate-x-1/2 w-full h-px bg-slate-700/[0.3] border-0" />
                       </div>
                       <span
                         className={`text-[11.5px] ${

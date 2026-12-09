@@ -791,7 +791,7 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
           </SpotlightCard>
         )}
 
-            {classifyTier(selectedCand) === "green" ? (
+        {classifyTier(selectedCand) === "green" ? (
               <div className="p-3.5 rounded-xl bg-[#1FA36B]/10 border border-[#1FA36B]/30 text-[#0B7A55] flex items-center gap-2.5 flex-wrap">
                 <span className="font-mono text-[11.5px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#1FA36B]/20 shrink-0">
                   Overlap

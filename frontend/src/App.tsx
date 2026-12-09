@@ -1,11 +1,10 @@
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { AlertTriangle, Loader2, Sparkles, X } from "lucide-react";
+import { AlertTriangle, Loader2, X } from "lucide-react";
 import { SidebarNav } from "./components/SidebarNav";
 import { TopBar } from "./components/TopBar";
 import { AnimatedNumber } from "./components/motion/AnimatedNumber";
 import { IntroSequence } from "./components/motion/IntroSequence";
-import { LiveClock } from "./components/motion/LiveClock";
 import { runWithViewTransition } from "./utils/viewTransition";
 import {
   DEFAULT_CREDS,
@@ -139,23 +138,18 @@ export default function App() {
   const [drawer, setDrawer] = useState<DrawerState | null>(null);
   const [copiedId, setCopiedId] = useState<string>("");
 
+  // The intro plays on every load/refresh (skippable), except reduced-motion visitors.
   const [introOpen, setIntroOpen] = useState<boolean>(() => {
     if (typeof window === "undefined") return false;
     try {
-      if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return false;
-      return !window.sessionStorage.getItem("rb:intro-seen");
+      return !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     } catch {
-      return false;
+      return true;
     }
   });
 
   const dismissIntro = useCallback(() => {
     setIntroOpen(false);
-    try {
-      window.sessionStorage.setItem("rb:intro-seen", "1");
-    } catch {
-      /* private mode — intro simply replays next session */
-    }
   }, []);
 
   const sseRef = useRef<EventSource | null>(null);
@@ -621,11 +615,6 @@ export default function App() {
   };
 
   const activeStepIdx = WORKSPACE_STEPS.findIndex(([id]) => id === workspace);
-  const rawAgentSecs = Number(runData?.run_meta?.agent_duration_secs || 0);
-  const measuredSecs = rawAgentSecs;
-  const rawManualMins = Number(runData?.run_meta?.manual_baseline_mins || 0);
-  const manualMins = rawManualMins > 0 ? rawManualMins : Number(runParams.manual_baseline_mins || 390);
-
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen lg:h-screen flex flex-col lg:flex-row text-[#F5F3EE] lg:overflow-hidden">
@@ -709,23 +698,6 @@ export default function App() {
               );
             })}
 
-            <div className="ml-auto hidden xl:flex items-center gap-3.5 font-mono text-[10.5px] text-[#9D9A92] tnum">
-              <LiveClock active={effectiveStatus === "running" || effectiveStatus === "awaiting_human"} />
-              <span className="text-white/15" aria-hidden="true">|</span>
-              <span className="inline-flex items-center gap-1.5">
-                <Sparkles className="w-3 h-3 text-[#FF8A5C]" />
-                {measuredSecs > 0 ? (
-                  <>
-                    <AnimatedNumber value={manualMins} suffix="m" /> manual →{" "}
-                    <AnimatedNumber value={measuredSecs} decimals={1} suffix="s" className="text-[#34C98A] font-semibold" /> verified
-                  </>
-                ) : (
-                  <>
-                    <AnimatedNumber value={manualMins} suffix="m" /> manual baseline
-                  </>
-                )}
-              </span>
-            </div>
           </nav>
 
           {runError && (

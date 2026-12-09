@@ -232,7 +232,7 @@ export const BreakevenWorkspace: React.FC<BreakevenWorkspaceProps> = ({
   return (
     <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12">
       {/* LEFT COLUMN (36%): Quote Controls */}
-      <section className="paper-pane lg:col-span-4 border-b lg:border-b-0 lg:border-r border-white/[0.08] flex flex-col min-h-0 lg:h-full lg:overflow-y-auto p-5 space-y-4">
+      <section className="paper-pane lg:col-span-4 border-b lg:border-b-0 lg:border-r border-white/[0.08] flex flex-col min-h-0 lg:h-full lg:overflow-y-auto p-6 space-y-5">
         <div className="pb-3 border-b border-white/[0.08]">
           <h2 className="font-display text-[20px] font-bold tracking-tight text-[#F5F3EE]">
             Deal Break-Even Calculator
@@ -476,8 +476,8 @@ export const BreakevenWorkspace: React.FC<BreakevenWorkspaceProps> = ({
       </section>
 
       {/* RIGHT COLUMN (64%): Profit Curves, Sensitivity Grid & Counter-Offer */}
-      <section className="lg:col-span-8 bg-[#111214] flex flex-col min-h-0 lg:h-full lg:overflow-y-auto p-5 sm:p-6">
-        <div className="max-w-5xl space-y-5">
+      <section className="lg:col-span-8 flex flex-col min-h-0 lg:h-full lg:overflow-y-auto p-6 sm:p-8">
+        <div className="max-w-5xl space-y-6">
           {/* 3-Metric Animated Verdict Strip */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
             <SpotlightCard className="p-4">

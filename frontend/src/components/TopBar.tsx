@@ -1,6 +1,5 @@
 import React from "react";
 import { FlaskConical, Globe, KeyRound, Loader2, Play, SlidersHorizontal, Square } from "lucide-react";
-import { AnimatedNumber } from "./motion/AnimatedNumber";
 import type { StartupProfile, WorkspaceId } from "../types";
 
 export interface TopBarProps {
@@ -26,10 +25,6 @@ export const TopBar: React.FC<TopBarProps> = ({
   setProfile,
   status,
   extracting,
-  viableCount,
-  totalCandidatesCount,
-  maxSafeCpa,
-  aiSpendUsd = 0,
   onAutoExtract,
   onLaunchScan,
   onStopStream,
@@ -128,22 +123,6 @@ export const TopBar: React.FC<TopBarProps> = ({
           </span>
         )}
 
-        {totalCandidatesCount > 0 && (
-          <div className="hidden lg:inline-flex items-center gap-2 text-[11.5px] font-mono text-[#A8A59C] tnum ml-1 px-2.5 py-1 rounded-md bg-white/[0.035] border border-white/[0.08]">
-            <span>
-              <AnimatedNumber value={viableCount} className="text-[#F5F3EE] font-semibold" />
-              <span className="text-[#8F8C85]">/{totalCandidatesCount} viable</span>
-            </span>
-            <span className="text-white/20">·</span>
-            <span>
-              Max CPA <AnimatedNumber value={maxSafeCpa} decimals={2} prefix="€" className="text-[#FF7A45] font-semibold" />
-            </span>
-            <span className="text-white/20">·</span>
-            <span className="text-[#34C98A] font-semibold">
-              <AnimatedNumber value={aiSpendUsd} decimals={2} prefix="$" /> AI
-            </span>
-          </div>
-        )}
         </div>
       </div>
 

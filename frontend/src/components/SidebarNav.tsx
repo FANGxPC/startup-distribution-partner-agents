@@ -138,7 +138,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
           </div>
 
           {/* Primary Navigation Items with Spring Shared Pill */}
-          <nav className="space-y-1" aria-label="Primary workspaces">
+          <nav className="space-y-1.5" aria-label="Primary workspaces">
             {items.map(({ id, label, Icon, badge, paused }, idx) => {
               const active = workspace === id;
               return (
@@ -155,7 +155,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
                   aria-current={active || undefined}
                   aria-label={`${label}${badge ? `, ${badge}` : ""}${paused ? ", pending verdict" : ""}${active ? ", current workspace" : ""}`}
                   title={!expanded ? `${label}${badge ? ` (${badge})` : ""}${paused ? " · Pending verdict" : ""}` : undefined}
-                  className={`group relative w-full h-10 rounded-lg flex items-center ${
+                  className={`group relative w-full h-11 rounded-lg flex items-center ${
                     expanded ? "justify-between px-2.5" : "justify-center"
                   } text-[13px] font-medium transition-colors cursor-pointer ${
                     active ? "text-[#F5F3EE]" : "text-[#9D9A92] hover:text-[#F5F3EE]"

@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 
 interface IntroSequenceProps {
@@ -17,17 +17,40 @@ const TELEMETRY = [
  * reduced-motion visitors (App decides before mount).
  */
 export const IntroSequence: React.FC<IntroSequenceProps> = ({ onDone }) => {
+  const [pct, setPct] = useState(0);
+  const parallaxRef = useRef<HTMLDivElement | null>(null);
+
   useEffect(() => {
     const timer = window.setTimeout(onDone, 2150);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape" || e.key === "Enter" || e.key === " ") onDone();
     };
     window.addEventListener("keydown", onKey);
+
+    let raf = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min(1, Math.max(0, (now - start - 200) / 1600));
+      const eased = 1 - Math.pow(1 - t, 3);
+      setPct(Math.round(eased * 100));
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+
     return () => {
       window.clearTimeout(timer);
       window.removeEventListener("keydown", onKey);
+      cancelAnimationFrame(raf);
     };
   }, [onDone]);
+
+  const handleParallax = (e: React.MouseEvent) => {
+    const el = parallaxRef.current;
+    if (!el) return;
+    const rx = e.clientX / window.innerWidth - 0.5;
+    const ry = e.clientY / window.innerHeight - 0.5;
+    el.style.transform = `translate3d(${(-rx * 18).toFixed(1)}px, ${(-ry * 14).toFixed(1)}px, 0)`;
+  };
 
   const letters = "REACHBRIDGE".split("");
 
@@ -40,10 +63,13 @@ export const IntroSequence: React.FC<IntroSequenceProps> = ({ onDone }) => {
       exit={{ opacity: 0, filter: "blur(8px)", scale: 1.015 }}
       transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
       onClick={onDone}
+      onMouseMove={handleParallax}
     >
-      {/* Atmosphere */}
-      <div aria-hidden="true" className="absolute inset-0 intro-grid opacity-70" />
-      <div aria-hidden="true" className="intro-aurora absolute inset-0" />
+      {/* Atmosphere (parallax layer follows the pointer) */}
+      <div ref={parallaxRef} className="absolute inset-0 will-change-transform" aria-hidden="true">
+        <div className="absolute inset-0 intro-grid opacity-70" />
+        <div className="intro-aurora absolute inset-0" />
+      </div>
       <div aria-hidden="true" className="intro-scanline" />
 
       <div className="relative w-full max-w-6xl px-6 sm:px-10">
@@ -75,13 +101,15 @@ export const IntroSequence: React.FC<IntroSequenceProps> = ({ onDone }) => {
               {ch}
             </motion.span>
           ))}
-          <motion.span
-            aria-hidden="true"
-            className="inline-block w-[0.14em] h-[0.14em] rounded-full bg-[#DE4209] ml-[0.06em]"
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ type: "spring", stiffness: 400, damping: 18, delay: 0.65 }}
-          />
+          <span className="intro-dot inline-block">
+            <motion.span
+              aria-hidden="true"
+              className="inline-block w-[0.14em] h-[0.14em] rounded-full bg-[#DE4209] ml-[0.06em]"
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              transition={{ type: "spring", stiffness: 400, damping: 18, delay: 0.65 }}
+            />
+          </span>
         </h1>
 
         <motion.p
@@ -115,16 +143,16 @@ export const IntroSequence: React.FC<IntroSequenceProps> = ({ onDone }) => {
           className="mt-7 max-w-xs"
         >
           <div className="h-[2px] w-full bg-white/[0.05] overflow-hidden rounded-full">
-            <motion.div
+            <div
               className="h-full bg-gradient-to-r from-[#DE4209] to-[#2FBF71]"
-              initial={{ width: "0%" }}
-              animate={{ width: "100%" }}
-              transition={{ duration: 1.6, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
+              style={{ width: `${pct}%` }}
             />
           </div>
           <div className="mt-2 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.24em] text-[#8F8C85]">
             <span>Calibrating evidence desk</span>
-            <span className="text-[#34C98A]">Signal strong</span>
+            <span className="text-[#34C98A] tnum">
+              {pct >= 100 ? "Signal strong" : `${String(pct).padStart(3, "0")}%`}
+            </span>
           </div>
         </motion.div>
       </div>

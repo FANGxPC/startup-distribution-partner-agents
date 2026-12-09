@@ -602,10 +602,24 @@ input[type="range"]::-moz-range-track {
 
 .intro-aurora {
   background:
-    radial-gradient(ellipse 55% 45% at 16% 8%, rgba(255, 90, 40, 0.13), transparent 62%),
-    radial-gradient(ellipse 44% 38% at 86% 88%, rgba(62, 207, 142, 0.08), transparent 62%),
-    radial-gradient(ellipse 60% 45% at 50% 118%, rgba(255, 255, 255, 0.045), transparent 62%);
+    radial-gradient(ellipse 55% 45% at 16% 8%, rgba(255, 90, 40, 0.2), transparent 62%),
+    radial-gradient(ellipse 44% 38% at 86% 88%, rgba(62, 207, 142, 0.1), transparent 62%),
+    radial-gradient(ellipse 60% 45% at 50% 118%, rgba(255, 255, 255, 0.07), transparent 62%);
   animation: intro-drift 9s ease-in-out infinite alternate;
+}
+
+.intro-dot {
+  animation: intro-dot-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes intro-dot-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.28);
+  }
 }
 
 @keyframes intro-drift {
@@ -935,6 +949,7 @@ input[type="range"]::-moz-range-track {
   .seal-node,
   .scan-sweep,
   .intro-aurora,
+  .intro-dot,
   .intro-scanline,
   .signal-bars i,
   .radar-deck .radar-sweep {

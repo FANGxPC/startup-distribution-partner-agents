@@ -297,7 +297,7 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
   return (
     <div className="flex-1 min-h-0 flex flex-col">
       {/* KPI band: headline verified count + real tier split + evidence waffle */}
-      <div className="shrink-0 border-b border-white/[0.08] bg-[#0C0C0E]/70 px-4 sm:px-5 py-3.5 grid grid-cols-2 gap-x-5 gap-y-3 sm:flex sm:flex-wrap sm:items-center sm:gap-x-7">
+      <div className="shrink-0 border-b border-white/[0.08] bg-[#0C0C0E]/70 px-4 sm:px-6 py-5 grid grid-cols-2 gap-x-5 gap-y-4 sm:flex sm:flex-wrap sm:items-center sm:gap-x-8">
         <div className="min-w-0">
           <div className="text-[11px] text-[#8F8C85]">Verified channels</div>
           <div className="flex items-baseline gap-1.5 mt-0.5">
@@ -307,6 +307,9 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
             />
             <span className="text-sm text-[#8F8C85] tnum">/ {counts.all} found</span>
           </div>
+          <p className="mt-2 max-w-[330px] text-[12px] leading-relaxed text-[#8F8C85]">
+            Pick a channel to read its evidence. Nothing is sent until you decide in Approvals.
+          </p>
         </div>
         <div className="hidden md:block w-px self-stretch bg-white/[0.08]" aria-hidden="true" />
         {[
@@ -354,40 +357,13 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
             </div>
           );
         })}
-        {counts.all > 0 && (
-          <div
-            className="ml-auto hidden xl:block"
-            role="img"
-            aria-label={`${counts.all} channels this run: ${counts.green} overlap, ${counts.amber} adjacent, ${counts.red} dropped`}
-          >
-            <div className="flex flex-wrap gap-[3px] max-w-[460px] justify-end">
-              {activeCandidates.map((c) => {
-                const t = classifyTier(c);
-                return (
-                  <span
-                    key={c.id}
-                    title={c.name}
-                    className={`w-[11px] h-[11px] rounded-[3px] ${
-                      t === "green"
-                        ? "bg-[#2FBF71]"
-                        : t === "amber"
-                        ? "bg-[#EFB44F]"
-                        : "bg-[#FF5A45]/45"
-                    }`}
-                  />
-                );
-              })}
-            </div>
-            <div className="mt-1.5 text-right text-[10.5px] text-[#8F8C85]">Every channel found this run</div>
-          </div>
-        )}
       </div>
 
       <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12">
       {/* LEFT COLUMN (42%): Smoked-Obsidian Index & Overlap Graph */}
       <section ref={listSectionRef} className="paper-pane lg:col-span-5 border-b lg:border-b-0 lg:border-r border-white/[0.08] flex flex-col min-h-0 lg:h-full">
         {/* Command Filter Header */}
-        <div className="px-4 py-3.5 border-b border-white/[0.08] bg-[#121315]/90 space-y-2.5 shrink-0">
+        <div className="px-5 py-5 border-b border-white/[0.08] bg-[#121315]/90 space-y-3.5 shrink-0">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-display text-[20px] font-bold tracking-tight text-[#F5F3EE]">
               Verified Channels
@@ -672,7 +648,7 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
       {/* RIGHT COLUMN (58%): Spotlight-Lit Channel Evidence Dossier */}
       <section
         ref={dossierSectionRef}
-        className="dossier-stage lg:col-span-7 flex flex-col min-h-0 lg:h-full lg:overflow-y-auto p-5 sm:p-6"
+        className="dossier-stage lg:col-span-7 flex flex-col min-h-0 lg:h-full lg:overflow-y-auto p-6 sm:p-8"
       >
         <button
           type="button"
@@ -702,7 +678,7 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
                   {strippedTotal > 0 ? ` · ${strippedTotal} unverified claims stripped` : ""}
                 </div>
                 <div className="text-xs text-[#A8A59C] mt-0.5">
-                  Agents verified the evidence. Nothing is sent until you approve, reject, or override.
+                  Nothing is sent until you decide.
                 </div>
               </div>
               <button

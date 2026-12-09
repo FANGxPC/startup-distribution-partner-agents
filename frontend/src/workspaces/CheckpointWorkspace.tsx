@@ -309,7 +309,7 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
     <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12">
       {/* LEFT COLUMN (35%): Queue + Pinned Weekly Cap & Commit Footer */}
       <section ref={queueSectionRef} className="paper-pane lg:col-span-4 border-b lg:border-b-0 lg:border-r border-white/[0.08] flex flex-col min-h-0 lg:h-full">
-        <div className="px-4 py-3.5 border-b border-white/[0.08] bg-[#121315]/90 flex items-center justify-between gap-2 shrink-0 flex-wrap">
+        <div className="px-5 py-4 border-b border-white/[0.08] bg-[#121315]/90 flex items-center justify-between gap-2 shrink-0 flex-wrap">
           <div className="flex items-center gap-2">
             <h2 className="font-display text-[20px] font-bold tracking-tight text-[#F5F3EE]">
               Approvals ({queueIds.length})
@@ -488,7 +488,7 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
       {/* RIGHT COLUMN (65%): Active Partner Brief & Form */}
       <section
         ref={detailSectionRef}
-        className="lg:col-span-8 bg-[#111214] flex flex-col min-h-0 lg:h-full lg:overflow-y-auto p-5 sm:p-6"
+        className="lg:col-span-8 flex flex-col min-h-0 lg:h-full lg:overflow-y-auto p-6 sm:p-8"
       >
         {activePartnerId && activeDec && (
           <div key={activePartnerId} className="max-w-5xl flex flex-col gap-5 dossier-in">
@@ -567,13 +567,15 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                   <div className="font-display text-[14px] font-bold text-[#FF8A75] mb-1.5">
                     Risks ({(activeBrief.case_against || []).length})
                   </div>
-                  <ul className="space-y-1.5 text-[#FF7A63] break-words leading-relaxed">
-                    {(activeBrief.case_against || []).length > 0 ? (
-                      activeBrief.case_against.map((item, i) => <li key={i}>• {item}</li>)
-                    ) : (
-                      <li>• No Critic blockers raised.</li>
-                    )}
-                  </ul>
+                  <div className="max-h-[320px] overflow-y-auto pr-1">
+                    <ul className="space-y-1.5 text-[#FF7A63] break-words leading-relaxed">
+                      {(activeBrief.case_against || []).length > 0 ? (
+                        activeBrief.case_against.map((item, i) => <li key={i}>• {item}</li>)
+                      ) : (
+                        <li>• No Critic blockers raised.</li>
+                      )}
+                    </ul>
+                  </div>
                 </SpotlightCard>
 
                 <SpotlightCard

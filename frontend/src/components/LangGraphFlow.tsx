@@ -68,26 +68,26 @@ export const LangGraphFlow: React.FC<DagProps> = ({
   };
 
   return (
-    <div className="space-y-2">
-      <div className="flex items-center justify-between text-[11px] font-mono text-[#5E625D]">
+    <div className="space-y-2.5">
+      <div className="flex items-center justify-between text-[11px] font-mono text-[#625C4F]">
         <span>Select any stage to inspect execution trace</span>
-        <span className="tnum">Critic revisions: {revisionCount}</span>
+        <span className="tnum text-[#17356C]">Critic revisions: {revisionCount}</span>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         {NODE_META.map((m, idx) => {
           const state = getNodeState(m, idx);
           const isSelected = selectedNodeId === m.id;
           const badge =
             state === "done"
-              ? "text-[#065F46] bg-[#ECFDF5] border-[#A7F3D0]"
+              ? "text-[#0A5C45] bg-[#0E7A5A]/10 border-[#0E7A5A]/35"
               : state === "running"
-              ? "text-[#14453D] bg-[#ECFDF5] border-[#14453D]"
+              ? "text-[#2B56A0] bg-[#1C3F7C]/16 border-[#1C3F7C]"
               : state === "paused"
-              ? "text-[#92400E] bg-[#FFFBEB] border-[#FDE68A]"
+              ? "text-[#2B56A0] bg-[#1C3F7C]/12 border-[#1C3F7C]/45"
               : state === "failed"
-              ? "text-[#9F1239] bg-[#FFF1F2] border-[#FECDD3]"
-              : "text-[#5E625D] bg-[#FAF9F7] border-[#E6E4DF]";
+              ? "text-[#9E2418] bg-[#B02A1F]/12 border-[#B02A1F]/40"
+              : "text-[#6F695B] bg-black/[0.03] border-black/[0.08]";
 
           let countTag = "";
           if (m.id === "scout" && candidatesCount) countTag = `${candidatesCount}`;
@@ -98,16 +98,24 @@ export const LangGraphFlow: React.FC<DagProps> = ({
               key={m.id}
               type="button"
               onClick={() => handleNodeClick(m)}
-              className={`text-left px-2.5 py-2 rounded-md border cursor-pointer transition-colors ${badge} ${
-                isSelected ? "ring-2 ring-[#14453D]" : ""
+              className={`relative text-left px-3 py-2.5 rounded-xl border cursor-pointer transition-all hover:border-[#1C3F7C]/60 ${badge} ${
+                isSelected ? "ring-2 ring-[#1C3F7C] shadow-[0_0_16px_-4px_rgba(28, 63, 124, 0.5)]" : ""
               }`}
             >
               <div className="flex items-center justify-between font-mono text-[10px]">
-                <span className="font-semibold">{m.step}</span>
-                {countTag && <span className="font-bold">{countTag}</span>}
+                <span className="font-semibold flex items-center gap-1.5">
+                  {(state === "running" || state === "paused") && (
+                    <span className="relative flex h-1.5 w-1.5" aria-hidden="true">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#1C3F7C] opacity-75" />
+                      <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-[#1C3F7C]" />
+                    </span>
+                  )}
+                  {m.step}
+                </span>
+                {countTag && <span className="font-bold tnum">{countTag}</span>}
               </div>
-              <div className="text-xs font-semibold text-[#161816] truncate mt-0.5">{m.title}</div>
-              <div className="text-[10px] opacity-75 truncate">{m.sub}</div>
+              <div className="text-xs font-semibold text-[#18160F] truncate mt-0.5">{m.title}</div>
+              <div className="text-[10px] opacity-80 truncate">{m.sub}</div>
             </button>
           );
         })}

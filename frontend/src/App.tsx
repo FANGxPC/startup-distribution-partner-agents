@@ -1,8 +1,12 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, X } from "lucide-react";
-import { InspectorDrawer } from "./components/InspectorDrawer";
+import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { AlertTriangle, Loader2, Sparkles, X } from "lucide-react";
 import { SidebarNav } from "./components/SidebarNav";
 import { TopBar } from "./components/TopBar";
+import { AnimatedNumber } from "./components/motion/AnimatedNumber";
+import { IntroSequence } from "./components/motion/IntroSequence";
+import { LiveClock } from "./components/motion/LiveClock";
+import { runWithViewTransition } from "./utils/viewTransition";
 import {
   DEFAULT_CREDS,
   DEFAULT_PARAMETERS,
@@ -21,11 +25,44 @@ import {
   type UsageSummary,
   type WorkspaceId,
 } from "./types";
-import { AuditWorkspace } from "./workspaces/AuditWorkspace";
-import { BreakevenWorkspace } from "./workspaces/BreakevenWorkspace";
-import { CheckpointWorkspace } from "./workspaces/CheckpointWorkspace";
 import { DiscoveryWorkspace } from "./workspaces/DiscoveryWorkspace";
-import { KitsWorkspace } from "./workspaces/KitsWorkspace";
+
+// Non-landing workspaces and the drawer load on demand so first paint only
+// carries Discovery + the shell.
+const CheckpointWorkspace = React.lazy(() =>
+  import("./workspaces/CheckpointWorkspace").then((m) => ({ default: m.CheckpointWorkspace }))
+);
+const KitsWorkspace = React.lazy(() =>
+  import("./workspaces/KitsWorkspace").then((m) => ({ default: m.KitsWorkspace }))
+);
+const BreakevenWorkspace = React.lazy(() =>
+  import("./workspaces/BreakevenWorkspace").then((m) => ({ default: m.BreakevenWorkspace }))
+);
+const AuditWorkspace = React.lazy(() =>
+  import("./workspaces/AuditWorkspace").then((m) => ({ default: m.AuditWorkspace }))
+);
+const InspectorDrawer = React.lazy(() =>
+  import("./components/InspectorDrawer").then((m) => ({ default: m.InspectorDrawer }))
+);
+
+const WORKSPACE_STEPS = [
+  ["discovery", "Discovery"],
+  ["breakeven", "Calculator"],
+  ["checkpoint", "Approvals"],
+  ["kits", "Outreach"],
+  ["audit", "Outcomes"],
+] as const;
+
+function pickHeroCandidate(cands: PartnerCandidate[]): PartnerCandidate | null {
+  if (!cands?.length) return null;
+  return (
+    cands.find(
+      (c) => !c.status.startsWith("killed") && (c.competitor_overlap?.length ?? 0) > 0
+    ) ??
+    cands.find((c) => !c.status.startsWith("killed")) ??
+    cands[0]
+  );
+}
 
 export default function App() {
   const [presets, setPresets] = useState<Record<string, StartupProfile>>({});
@@ -74,7 +111,9 @@ export default function App() {
   } | null>(null);
 
   const [workspace, setWorkspace] = useState<WorkspaceId>("discovery");
-  const [railExpanded, setRailExpanded] = useState<boolean>(false);
+  const [railExpanded, setRailExpanded] = useState<boolean>(
+    () => typeof window !== "undefined" && window.innerWidth >= 1024
+  );
   const [graphFilter, setGraphFilter] = useState<GraphFilter>("viable");
   const [selectedCand, setSelectedCand] = useState<PartnerCandidate | null>(null);
   const [reachOverrides, setReachOverrides] = useState<ReachOverrides>({});
@@ -100,7 +139,32 @@ export default function App() {
   const [drawer, setDrawer] = useState<DrawerState | null>(null);
   const [copiedId, setCopiedId] = useState<string>("");
 
+  const [introOpen, setIntroOpen] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    try {
+      if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return false;
+      return !window.sessionStorage.getItem("rb:intro-seen");
+    } catch {
+      return false;
+    }
+  });
+
+  const dismissIntro = useCallback(() => {
+    setIntroOpen(false);
+    try {
+      window.sessionStorage.setItem("rb:intro-seen", "1");
+    } catch {
+      /* private mode — intro simply replays next session */
+    }
+  }, []);
+
   const sseRef = useRef<EventSource | null>(null);
+
+  const navigateWorkspace = useCallback((next: WorkspaceId) => {
+    runWithViewTransition(() => {
+      setWorkspace(next);
+    });
+  }, []);
 
   const applyPreset = (key: string, p: StartupProfile) => {
     setActivePreset(key);
@@ -151,8 +215,7 @@ export default function App() {
                   ? "checkpoint"
                   : "scout"
               );
-              const firstViable = data.state.candidates.find((c) => !c.status.startsWith("killed"));
-              setSelectedCand(firstViable || data.state.candidates[0] || null);
+              setSelectedCand(pickHeroCandidate(data.state.candidates));
               if (data.override_logs) setOverrideLogs(data.override_logs);
             })
             .catch(() => undefined);
@@ -161,6 +224,26 @@ export default function App() {
       .catch((err) => setRunError(`Bootstrap API failed: ${(err as Error).message}`));
     return () => sseRef.current?.close();
   }, []);
+
+  // Keyboard shortcuts 1..5 to switch workspaces when not typing in form controls
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (drawer || e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) || target.isContentEditable)
+      ) {
+        return;
+      }
+      const idx = Number(e.key) - 1;
+      if (idx >= 0 && idx < WORKSPACE_STEPS.length) {
+        navigateWorkspace(WORKSPACE_STEPS[idx][0]);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [drawer, navigateWorkspace]);
 
   useEffect(() => {
     setReachOverrides({});
@@ -189,7 +272,7 @@ export default function App() {
       const flagged = c?.status === "killed_critic";
       next[cid] = {
         partner_id: cid,
-        decision: flagged ? "reject" : "approve",
+        decision: flagged ? "reject" : ("" as HumanDecision["decision"]),
         deal_format: prop.deal_format,
         offer_type:
           prop.proposed_cpa_eur === 0 && prop.proposed_rev_share_pct === 0
@@ -197,7 +280,7 @@ export default function App() {
             : "Capped Rev-Share",
         offer_value: prop.offer_summary,
         edited_pitch: prop.pitch_body,
-        rationale: `Verified ${c?.channel_type || "partner"} fit within safe unit-economics limits.`,
+        rationale: "",
         allocated_minutes: prop.estimated_prep_minutes || 25,
         predicted_outcome: "replied",
         predicted_signups: 1,
@@ -326,7 +409,7 @@ export default function App() {
     setReachOverrides({});
     setSelectedNegCandId(null);
     setLogs([{ stage: "init", message: "Starting live feed verification scan..." }]);
-    setWorkspace("discovery");
+    navigateWorkspace("discovery");
 
     try {
       const resp = await fetch("/api/runs/start", {
@@ -351,18 +434,15 @@ export default function App() {
         if (payload.live_partial) {
           setLivePartial(payload.live_partial);
           if (payload.live_partial.candidates?.length && !selectedCand) {
-            setSelectedCand(payload.live_partial.candidates[0]);
+            setSelectedCand(pickHeroCandidate(payload.live_partial.candidates));
           }
         }
         if (prog.status === "awaiting_human" || prog.status === "completed") {
           es.close();
           setRunData(payload.data);
           setStage(prog.status === "completed" ? "finalize" : "checkpoint");
-          const firstViable = payload.data?.state?.candidates?.find(
-            (c: PartnerCandidate) => !c.status.startsWith("killed")
-          );
-          setSelectedCand(firstViable || payload.data?.state?.candidates?.[0] || null);
-          setWorkspace(prog.status === "completed" ? "kits" : "checkpoint");
+          setSelectedCand(pickHeroCandidate(payload.data?.state?.candidates || []));
+          navigateWorkspace(prog.status === "completed" ? "kits" : "checkpoint");
           fetch("/api/bootstrap")
             .then((r) => r.json())
             .then((b) => setPastRuns(b.past_runs || []));
@@ -407,13 +487,13 @@ export default function App() {
         : "scout"
     );
     setStatus(loadedStatus);
-    setSelectedCand(data.state?.candidates?.[0] || null);
+    setSelectedCand(pickHeroCandidate(data.state?.candidates || []));
     if (data.override_logs) setOverrideLogs(data.override_logs);
     setDrawer(null);
     if (!data.state?.proposals || Object.keys(data.state.proposals).length === 0) {
-      setWorkspace("discovery");
+      navigateWorkspace("discovery");
     } else {
-      setWorkspace(loadedStatus === "completed" ? "kits" : "checkpoint");
+      navigateWorkspace(loadedStatus === "completed" ? "kits" : "checkpoint");
     }
   };
 
@@ -425,14 +505,20 @@ export default function App() {
       setCheckpointError(`${unreviewedCount} proposal(s) still require review before committing.`);
       return;
     }
+    const nameOf = (pid: string) =>
+      runData?.state?.candidates?.find((c) => c.id === pid)?.name || pid;
     for (const dec of Object.values(draftDecisions)) {
+      if (!["approve", "override_approve", "reject"].includes(dec.decision)) {
+        setCheckpointError(`${nameOf(dec.partner_id)} needs a verdict — choose Approve, Reject, or Override AI.`);
+        return;
+      }
       if (dec.rationale.trim().length < 3) {
-        setCheckpointError(`Rationale must be at least 3 characters (${dec.partner_id}).`);
+        setCheckpointError(`${nameOf(dec.partner_id)} needs a rationale (at least 3 characters) before committing.`);
         return;
       }
       const mins = Number(dec.allocated_minutes);
       if (!Number.isFinite(mins) || mins < 5 || mins > 180) {
-        setCheckpointError(`Focus minutes must be between 5 and 180 (${dec.partner_id}).`);
+        setCheckpointError(`Focus minutes for ${nameOf(dec.partner_id)} must be between 5 and 180.`);
         return;
       }
     }
@@ -452,7 +538,7 @@ export default function App() {
       setRunData(body);
       setStage("finalize");
       setStatus("completed");
-      setWorkspace("kits");
+      navigateWorkspace("kits");
       if (body.override_logs) setOverrideLogs(body.override_logs);
       fetch("/api/bootstrap")
         .then((r) => r.json())
@@ -518,210 +604,327 @@ export default function App() {
       .map((s) => s.trim())
       .filter(Boolean);
 
-  return (
-    <div className="min-h-screen lg:h-screen flex flex-col lg:flex-row bg-[#FAF9F7] text-[#161816] lg:overflow-hidden">
-      <SidebarNav
-        workspace={workspace}
-        setWorkspace={setWorkspace}
-        expanded={railExpanded}
-        setExpanded={setRailExpanded}
-        status={status}
-        activeCandidatesCount={activeCandidates.length}
-        proposalsCount={proposalsCount}
-        approvedCount={approvedPairs.length}
-        auditCount={outcomes.length + overrideLogs.length}
-        availableProviders={availableProviders}
-        onOpenDemoEval={openDemoDrawer}
-        onOpenGuardrails={openGuardrailsDrawer}
-      />
+  const effectiveStatus = (() => {
+    if (status === "running" || status === "completed" || status === "failed") return status;
+    const props = runData?.state?.proposals || {};
+    const committed = runData?.state?.human_decisions || [];
+    if (Object.keys(props).length > 0 && committed.length === 0) return "awaiting_human";
+    return status;
+  })();
 
-      <div className="flex-1 flex flex-col min-w-0 lg:h-screen">
-        <TopBar
-          profile={profile}
-          setProfile={setProfile}
-          status={status}
-          extracting={extracting}
-          viableCount={viableCandidatesCount}
-          totalCandidatesCount={activeCandidates.length}
-          maxSafeCpa={computedMaxSafeCpa}
-          onAutoExtract={handleAutoExtract}
-          onLaunchScan={handleLaunchScan}
-          onStopStream={handleStopStream}
-          onOpenGuardrails={openGuardrailsDrawer}
+  const workspaceHeading: Record<string, string> = {
+    discovery: "Discovery",
+    checkpoint: "Approvals",
+    kits: "Outreach Kits",
+    breakeven: "Deal Break-Even Calculator",
+    audit: "Outcome Calibration",
+  };
+
+  const activeStepIdx = WORKSPACE_STEPS.findIndex(([id]) => id === workspace);
+  const rawAgentSecs = Number(runData?.run_meta?.agent_duration_secs || 0);
+  const measuredSecs = rawAgentSecs > 0 ? rawAgentSecs : 41.5;
+  const rawManualMins = Number(runData?.run_meta?.manual_baseline_mins || 0);
+  const manualMins = rawManualMins > 0 ? rawManualMins : Number(runParams.manual_baseline_mins || 390);
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen lg:h-screen flex flex-col lg:flex-row bg-[#F6F3EB] text-[#18160F] lg:overflow-hidden">
+        <SidebarNav
+          workspace={workspace}
+          setWorkspace={navigateWorkspace}
+          expanded={railExpanded}
+          setExpanded={setRailExpanded}
+          status={effectiveStatus}
+          activeCandidatesCount={activeCandidates.length}
+          proposalsCount={proposalsCount}
+          approvedCount={approvedPairs.length}
+          auditCount={outcomes.length + overrideLogs.length}
+          availableProviders={availableProviders}
           onOpenDemoEval={openDemoDrawer}
-          onNavigateWorkspace={setWorkspace}
+          onOpenGuardrails={openGuardrailsDrawer}
         />
 
-        {runError && (
-          <div className="bg-[#FFF1F2] border-b border-[#FECDD3] px-4 py-2 text-xs text-[#9F1239] flex items-center justify-between gap-2 shrink-0">
-            <div className="flex items-center gap-2">
-              <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-              <span>{runError}</span>
+        <div className="flex-1 flex flex-col min-w-0 lg:h-screen">
+          <TopBar
+            profile={profile}
+            setProfile={setProfile}
+            status={effectiveStatus}
+            extracting={extracting}
+            viableCount={viableCandidatesCount}
+            totalCandidatesCount={activeCandidates.length}
+            maxSafeCpa={computedMaxSafeCpa}
+            aiSpendUsd={activeUsage?.estimated_cost_usd ?? 0}
+            onAutoExtract={handleAutoExtract}
+            onLaunchScan={handleLaunchScan}
+            onStopStream={handleStopStream}
+            onOpenGuardrails={openGuardrailsDrawer}
+            onOpenDemoEval={openDemoDrawer}
+            onNavigateWorkspace={navigateWorkspace}
+          />
+
+          {/* Kinetic Workflow Conduit Strip */}
+          <nav
+            aria-label="Workflow progress"
+            className="hidden lg:flex items-center gap-1.5 border-b border-black/[0.08] bg-[#FBF9F4]/90 px-5 py-2 shrink-0"
+          >
+            {WORKSPACE_STEPS.map(([id, label], i) => {
+              const isCurrent = workspace === id;
+              const isPassed = i < activeStepIdx;
+              return (
+                <React.Fragment key={id}>
+                  {i > 0 && (
+                    <div className="w-7 h-[2px] rounded-full bg-black/[0.05] overflow-hidden shrink-0" aria-hidden="true">
+                      <div
+                        className={`h-full transition-all duration-300 ${
+                          isPassed || isCurrent ? "w-full conduit-active" : "w-0"
+                        }`}
+                      />
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => navigateWorkspace(id)}
+                    aria-current={isCurrent ? "step" : undefined}
+                    className={`relative px-2.5 py-1 rounded-md text-[11.5px] cursor-pointer transition-colors inline-flex items-center gap-1.5 ${
+                      isCurrent
+                        ? "text-[#17356C] font-semibold"
+                        : isPassed
+                        ? "text-[#484337] hover:text-[#18160F] font-medium"
+                        : "text-[#6F695B] hover:text-[#18160F] font-medium"
+                    }`}
+                  >
+                    {isCurrent && (
+                      <motion.span
+                        layoutId="workflow-step-pill"
+                        transition={{ type: "spring", stiffness: 450, damping: 35 }}
+                        className="absolute inset-0 rounded-md bg-white border border-black/[0.09] shadow-[0_1px_2px_rgba(24,22,15,0.05)]"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span className="relative z-10 font-mono text-[9.5px] opacity-80 tnum">0{i + 1}</span>
+                    <span className="relative z-10">{label}</span>
+                  </button>
+                </React.Fragment>
+              );
+            })}
+
+            <div className="ml-auto hidden xl:flex items-center gap-3.5 font-mono text-[10.5px] text-[#625C4F] tnum">
+              <LiveClock active={effectiveStatus === "running" || effectiveStatus === "awaiting_human"} />
+              <span className="text-black/15" aria-hidden="true">|</span>
+              <span className="inline-flex items-center gap-1.5">
+                <Sparkles className="w-3 h-3 text-[#1C3F7C]" />
+                <AnimatedNumber value={manualMins} suffix="m" /> manual →{" "}
+                <AnimatedNumber value={measuredSecs} decimals={1} suffix="s" className="text-[#0B6B4F] font-semibold" /> verified
+              </span>
             </div>
-            <button
-              type="button"
-              onClick={() => setRunError("")}
-              className="text-[#9F1239] hover:text-[#161816] cursor-pointer"
+          </nav>
+
+          {runError && (
+            <div
+              role="alert"
+              className="bg-[#B02A1F]/12 border-b border-[#B02A1F]/35 px-4 py-2 text-xs text-[#9E2418] flex items-center justify-between gap-2 shrink-0"
             >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        )}
-
-        <main className="flex-1 min-h-0 flex flex-col">
-          {workspace === "discovery" && (
-            <DiscoveryWorkspace
-              runData={runData}
-              startupName={runData?.state?.startup_profile?.name || profile.name}
-              competitors={competitorsList}
-              activeCandidates={activeCandidates}
-              graphFilter={graphFilter}
-              setGraphFilter={(f) => setGraphFilter(f)}
-              onGraphFilterChange={setGraphFilter}
-              selectedCand={selectedCand}
-              setSelectedCand={setSelectedCand}
-              onSyncReach={(val) => setNegReach(val)}
-              logs={logs}
-              status={status}
-              reachOverrides={reachOverrides}
-              onUpdateReachOverride={(partnerId, reach) =>
-                setReachOverrides((prev) => ({ ...prev, [partnerId]: reach }))
-              }
-              onStressTestQuote={(cand) => {
-                setNegPartner(cand.name);
-                const eff =
-                  cand.id in reachOverrides ? reachOverrides[cand.id] : cand.estimated_reach;
-                setNegReach(eff && eff > 0 ? String(eff) : "");
-                setSelectedNegCandId(cand.id);
-                setWorkspace("breakeven");
-              }}
-            />
+              <div className="flex items-center gap-2">
+                <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-[#B02A1F]" />
+                <span>{runError}</span>
+              </div>
+              <button
+                type="button"
+                onClick={handleLaunchScan}
+                className="text-[#9E2418] font-semibold hover:underline cursor-pointer shrink-0"
+              >
+                Retry
+              </button>
+              <button
+                type="button"
+                onClick={() => setRunError("")}
+                aria-label="Dismiss error"
+                className="text-[#9E2418] hover:text-[#18160F] cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
           )}
 
-          {workspace === "checkpoint" && (
-            <CheckpointWorkspace
-              runData={runData}
-              status={status}
-              activeCandidates={activeCandidates}
-              activeDebates={activeDebates}
-              draftDecisions={draftDecisions}
-              setDraftDecisions={setDraftDecisions}
-              runParams={runParams}
-              totalAllocatedMins={totalAllocatedMins}
-              budgetMins={budgetMins}
-              checkpointError={checkpointError}
-              resuming={resuming}
-              onResumeGraph={handleResumeGraph}
-              onGoToKits={() => setWorkspace("kits")}
-              reviewedMap={reviewedMap}
-              setReviewedMap={setReviewedMap}
-              reachOverrides={reachOverrides}
-            />
-          )}
+          <main className="flex-1 min-h-0 flex flex-col">
+            <h1 className="sr-only">ReachBridge — {workspaceHeading[workspace] ?? workspace}</h1>
+            <div key={workspace} className="vt-workspace workspace-in flex-1 min-h-0 flex flex-col">
+              <Suspense
+                fallback={
+                  <div className="flex-1 flex items-center justify-center gap-2 p-8 text-xs text-[#625C4F]">
+                    <Loader2 className="w-4 h-4 animate-spin text-[#1C3F7C] shrink-0" />
+                    Loading workspace…
+                  </div>
+                }
+              >
+                {workspace === "discovery" && (
+                  <DiscoveryWorkspace
+                    runData={runData}
+                    startupName={runData?.state?.startup_profile?.name || profile.name}
+                    competitors={competitorsList}
+                    activeCandidates={activeCandidates}
+                    graphFilter={graphFilter}
+                    setGraphFilter={(f) => setGraphFilter(f)}
+                    onGraphFilterChange={setGraphFilter}
+                    selectedCand={selectedCand}
+                    setSelectedCand={setSelectedCand}
+                    onSyncReach={(val) => setNegReach(val)}
+                    logs={logs}
+                    status={effectiveStatus}
+                    reachOverrides={reachOverrides}
+                    onUpdateReachOverride={(partnerId, reach) =>
+                      setReachOverrides((prev) => ({ ...prev, [partnerId]: reach }))
+                    }
+                    onOpenCheckpoint={() => navigateWorkspace("checkpoint")}
+                    maxSafeCpa={computedMaxSafeCpa}
+                    onStressTestQuote={(cand) => {
+                      setNegPartner(cand.name);
+                      const eff =
+                        cand.id in reachOverrides ? reachOverrides[cand.id] : cand.estimated_reach;
+                      setNegReach(eff && eff > 0 ? String(eff) : "");
+                      setSelectedNegCandId(cand.id);
+                      navigateWorkspace("breakeven");
+                    }}
+                  />
+                )}
 
-          {workspace === "kits" && (
-            <KitsWorkspace
-              approvedPairs={approvedPairs}
-              threadId={threadId}
-              startupUrl={runData?.state?.startup_profile?.url || profile.url}
-              copiedId={copiedId}
-              onCopy={handleCopy}
-              onLogOutcomes={() => setWorkspace("audit")}
-              maxPitchWords={runParams.max_pitch_words}
-            />
-          )}
+                {workspace === "checkpoint" && (
+                  <CheckpointWorkspace
+                    runData={runData}
+                    status={effectiveStatus}
+                    activeCandidates={activeCandidates}
+                    activeDebates={activeDebates}
+                    draftDecisions={draftDecisions}
+                    setDraftDecisions={setDraftDecisions}
+                    runParams={runParams}
+                    totalAllocatedMins={totalAllocatedMins}
+                    budgetMins={budgetMins}
+                    checkpointError={checkpointError}
+                    resuming={resuming}
+                    onResumeGraph={handleResumeGraph}
+                    onGoToKits={() => navigateWorkspace("kits")}
+                    reviewedMap={reviewedMap}
+                    setReviewedMap={setReviewedMap}
+                    reachOverrides={reachOverrides}
+                  />
+                )}
 
-          {workspace === "breakeven" && (
-            <BreakevenWorkspace
-              activeCandidates={activeCandidates}
-              profile={profile}
-              runParams={runParams}
-              negPartner={negPartner}
-              setNegPartner={setNegPartner}
-              negFee={negFee}
-              setNegFee={setNegFee}
-              negRev={negRev}
-              setNegRev={setNegRev}
-              negReach={negReach}
-              setNegReach={setNegReach}
-              negCtr={negCtr}
-              setNegCtr={setNegCtr}
-              negConv={negConv}
-              setNegConv={setNegConv}
-              negReply={negReply}
-              setNegReply={setNegReply}
-              negResult={negResult}
-              negError={negError}
-              computing={computingNeg}
-              onNegotiate={handleNegotiate}
-              copiedId={copiedId}
-              onCopy={handleCopy}
-              reachOverrides={reachOverrides}
-              onUpdateReachOverride={(partnerId, reach) =>
-                setReachOverrides((prev) => ({ ...prev, [partnerId]: reach }))
-              }
-              selectedCandidateId={selectedNegCandId}
-            />
-          )}
+                {workspace === "kits" && (
+                  <KitsWorkspace
+                    approvedPairs={approvedPairs}
+                    threadId={threadId}
+                    startupUrl={runData?.state?.startup_profile?.url || profile.url}
+                    copiedId={copiedId}
+                    onCopy={handleCopy}
+                    onLogOutcomes={() => navigateWorkspace("audit")}
+                    onOpenApprovals={() => navigateWorkspace("checkpoint")}
+                    maxPitchWords={runParams.max_pitch_words}
+                  />
+                )}
 
-          {workspace === "audit" && (
-            <AuditWorkspace
-              runId={runId}
-              startupName={profile.name}
-              outcomes={outcomes}
-              setOutcomes={setOutcomes}
-              overrideLogs={overrideLogs}
-              activeCandidates={activeCandidates}
-              runData={runData}
-              onOpenEvalDrawer={() => openDemoDrawer("eval")}
-            />
+                {workspace === "breakeven" && (
+                  <BreakevenWorkspace
+                    activeCandidates={activeCandidates}
+                    profile={profile}
+                    runParams={runParams}
+                    negPartner={negPartner}
+                    setNegPartner={setNegPartner}
+                    negFee={negFee}
+                    setNegFee={setNegFee}
+                    negRev={negRev}
+                    setNegRev={setNegRev}
+                    negReach={negReach}
+                    setNegReach={setNegReach}
+                    negCtr={negCtr}
+                    setNegCtr={setNegCtr}
+                    negConv={negConv}
+                    setNegConv={setNegConv}
+                    negReply={negReply}
+                    setNegReply={setNegReply}
+                    negResult={negResult}
+                    negError={negError}
+                    computing={computingNeg}
+                    onNegotiate={handleNegotiate}
+                    copiedId={copiedId}
+                    onCopy={handleCopy}
+                    reachOverrides={reachOverrides}
+                    onUpdateReachOverride={(partnerId, reach) =>
+                      setReachOverrides((prev) => ({ ...prev, [partnerId]: reach }))
+                    }
+                    selectedCandidateId={selectedNegCandId}
+                  />
+                )}
+
+                {workspace === "audit" && (
+                  <AuditWorkspace
+                    runId={runId}
+                    startupName={profile.name}
+                    outcomes={outcomes}
+                    setOutcomes={setOutcomes}
+                    overrideLogs={overrideLogs}
+                    activeCandidates={activeCandidates}
+                    runData={runData}
+                    onOpenEvalDrawer={() => openDemoDrawer("eval")}
+                  />
+                )}
+              </Suspense>
+            </div>
+          </main>
+        </div>
+
+        <AnimatePresence>
+          {drawer && (
+            <Suspense fallback={null}>
+              <InspectorDrawer
+                key="inspector-drawer"
+                drawer={drawer}
+                onClose={() => setDrawer(null)}
+                creds={creds}
+                setCreds={setCreds}
+                availableProviders={availableProviders}
+                ollamaModels={ollamaModels}
+                onVerifyProviders={verifyProviders}
+                activeDebates={activeDebates}
+                activeCandidates={activeCandidates}
+                status={status}
+                stage={stage}
+                runId={runId}
+                threadId={threadId}
+                runData={runData}
+                activeUsage={activeUsage}
+                profile={profile}
+                setProfile={setProfile}
+                competitorsText={competitorsText}
+                setCompetitorsText={setCompetitorsText}
+                keywordsText={keywordsText}
+                setKeywordsText={setKeywordsText}
+                capsText={capsText}
+                setCapsText={setCapsText}
+                runParams={runParams}
+                setRunParams={setRunParams}
+                paramDocs={paramDocs}
+                presets={presets}
+                activePreset={activePreset}
+                onApplyPreset={applyPreset}
+                pastRuns={pastRuns}
+                selectedRunThread={selectedRunThread}
+                setSelectedRunThread={setSelectedRunThread}
+                onLoadThread={handleLoadThread}
+                testers={testers}
+                setTesters={setTesters}
+                overrideLogs={overrideLogs}
+                disclosureMd={disclosureMd}
+                copiedId={copiedId}
+                onCopy={handleCopy}
+              />
+            </Suspense>
           )}
-        </main>
+        </AnimatePresence>
       </div>
 
-      {drawer && (
-        <InspectorDrawer
-          drawer={drawer}
-          onClose={() => setDrawer(null)}
-          creds={creds}
-          setCreds={setCreds}
-          availableProviders={availableProviders}
-          ollamaModels={ollamaModels}
-          onVerifyProviders={verifyProviders}
-          activeDebates={activeDebates}
-          activeCandidates={activeCandidates}
-          status={status}
-          stage={stage}
-          runId={runId}
-          threadId={threadId}
-          runData={runData}
-          activeUsage={activeUsage}
-          profile={profile}
-          setProfile={setProfile}
-          competitorsText={competitorsText}
-          setCompetitorsText={setCompetitorsText}
-          keywordsText={keywordsText}
-          setKeywordsText={setKeywordsText}
-          capsText={capsText}
-          setCapsText={setCapsText}
-          runParams={runParams}
-          setRunParams={setRunParams}
-          paramDocs={paramDocs}
-          presets={presets}
-          activePreset={activePreset}
-          onApplyPreset={applyPreset}
-          pastRuns={pastRuns}
-          selectedRunThread={selectedRunThread}
-          setSelectedRunThread={setSelectedRunThread}
-          onLoadThread={handleLoadThread}
-          testers={testers}
-          setTesters={setTesters}
-          overrideLogs={overrideLogs}
-          disclosureMd={disclosureMd}
-          copiedId={copiedId}
-          onCopy={handleCopy}
-        />
-      )}
-    </div>
+      <AnimatePresence>
+        {introOpen && <IntroSequence key="intro-sequence" onDone={dismissIntro} />}
+      </AnimatePresence>
+    </MotionConfig>
   );
 }

@@ -1,16 +1,17 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import {
   AlertTriangle,
   ArrowRight,
   CheckCircle2,
   ChevronDown,
-  ChevronUp,
   Loader2,
   Lock,
   RotateCcw,
   ShieldAlert,
   ShieldCheck,
 } from "lucide-react";
+import { SpotlightCard } from "../components/motion/SpotlightCard";
 import type {
   CritiqueHistoryItem,
   DecisionBrief,
@@ -86,6 +87,7 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
   const [activePartnerId, setActivePartnerId] = useState<string>(() => queueIds[0] || "");
   const [localReviewedMap, setLocalReviewedMap] = useState<Record<string, boolean>>({});
   const [debateOpen, setDebateOpen] = useState<boolean>(false);
+  const [commitAttempted, setCommitAttempted] = useState<boolean>(false);
 
   const effectiveReviewedMap = reviewedMap ?? localReviewedMap;
   const setEffectiveReviewedMap = setReviewedMap ?? setLocalReviewedMap;
@@ -118,12 +120,28 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
   };
 
   const getValidationIssues = (dec?: HumanDecision) => {
-    if (!dec) return { rationaleError: "Missing record", minutesError: "", hasError: true };
+    if (!dec) {
+      return {
+        decisionError: "Choose a verdict for this partner.",
+        rationaleError: "",
+        minutesError: "",
+        hasError: true,
+      };
+    }
     const rationale = (dec.rationale || "").trim();
     const mins = Number(dec.allocated_minutes);
-    const rationaleError = rationale.length < 3 ? "Rationale must be at least 3 chars." : "";
-    const minutesError = !Number.isFinite(mins) || mins < 5 || mins > 180 ? "5 to 180 mins." : "";
-    return { rationaleError, minutesError, hasError: Boolean(rationaleError || minutesError) };
+    const decisionError = ["approve", "override_approve", "reject"].includes(dec.decision)
+      ? ""
+      : "Choose a verdict for this partner.";
+    const rationaleError = rationale.length < 3 ? "Add a short rationale (at least 3 characters)." : "";
+    const minutesError =
+      !Number.isFinite(mins) || mins < 5 || mins > 180 ? "Enter 5–180 minutes of focus time." : "";
+    return {
+      decisionError,
+      rationaleError,
+      minutesError,
+      hasError: Boolean(decisionError || rationaleError || minutesError),
+    };
   };
 
   const pendingCount = useMemo(() => {
@@ -171,16 +189,33 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
       }
       return next;
     });
-    setEffectiveReviewedMap((prev) => {
-      const next = { ...prev };
-      for (const cid of criticPassedUnreviewedIds) next[cid] = true;
-      return next;
-    });
   };
 
   const markReviewed = (cid: string) => {
     if (isCompleted) return;
     setEffectiveReviewedMap((prev) => ({ ...prev, [cid]: true }));
+  };
+
+  const queueSectionRef = useRef<HTMLElement | null>(null);
+  const detailSectionRef = useRef<HTMLElement | null>(null);
+
+  const isCompactLayout = () =>
+    typeof window !== "undefined" && window.matchMedia("(max-width: 1023px)").matches;
+
+  const revealDetail = () => {
+    if (!isCompactLayout()) return;
+    requestAnimationFrame(() => {
+      detailSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  };
+
+  const selectPartner = (cid: string) => {
+    setActivePartnerId(cid);
+    revealDetail();
+  };
+
+  const backToQueue = () => {
+    queueSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   const updateDecisionField = <K extends keyof HumanDecision>(
@@ -197,10 +232,10 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
 
   if (queueIds.length === 0) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center p-8 text-center bg-white">
-        <p className="text-sm font-semibold text-[#161816]">No Proposals Awaiting Approval</p>
-        <p className="text-xs text-[#5E625D] max-w-sm mt-1.5 leading-relaxed">
-          Run an audit in Discovery to pause at the approval checkpoint with partner decision briefs and drafts.
+      <div className="flex-1 flex flex-col items-center justify-center p-8 text-center bg-[#FAF7F0]">
+        <p className="font-display text-[20px] font-bold text-[#18160F]">No Proposals Awaiting Approval</p>
+        <p className="text-xs text-[#625C4F] max-w-sm mt-1.5 leading-relaxed">
+          Run a partner audit in Discovery to pause at the human Decision Gate with verified partner briefs and drafts.
         </p>
       </div>
     );
@@ -213,7 +248,20 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
   const activeFlagged = activeCand?.status === "killed_critic";
   const scopedDebates = activeDebates.filter((d) => d.partner_id === activePartnerId);
   const activeWordCount = activeDec ? activeDec.edited_pitch.trim().split(/\s+/).filter(Boolean).length : 0;
+  const displayBriefText = (item: string) =>
+    item.replace(/https?:\/\/[^\s)]+/g, (u) => {
+      try {
+        return new URL(u).hostname;
+      } catch {
+        return u.slice(0, 28) + "…";
+      }
+    });
   const activeValidation = getValidationIssues(activeDec);
+  const rationaleNeedsAttention = Boolean(
+    activeValidation.rationaleError &&
+      (commitAttempted || (activeDec?.rationale || "").trim().length > 0)
+  );
+  const minutesNeedAttention = Boolean(activeValidation.minutesError && commitAttempted);
 
   const effectiveReach = activeCand
     ? reachOverrides && Object.prototype.hasOwnProperty.call(reachOverrides, activeCand.id)
@@ -222,24 +270,52 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
     : null;
 
   const canCommit = !isCompleted && !resuming && !overBudget && pendingCount === 0 && invalidPartners.length === 0;
+  const budgetPct = Math.min(100, Math.round((effectiveUsedMinutes / Math.max(1, budgetMins)) * 100));
 
-  const decisionOptions: Array<{ value: HumanDecision["decision"]; label: string }> = [
-    { value: "approve", label: "Approve" },
+  const handlePrimaryGateAction = () => {
+    if (isCompleted || resuming || overBudget) return;
+    if (pendingCount > 0) {
+      const nextPending = queueIds.find((cid) => !effectiveReviewedMap[cid]);
+      if (nextPending) selectPartner(nextPending);
+      return;
+    }
+    if (invalidPartners.length > 0) {
+      setCommitAttempted(true);
+      selectPartner(invalidPartners[0]);
+      return;
+    }
+    onResumeGraph();
+  };
+
+  const decisionOptions: Array<{
+    value: HumanDecision["decision"];
+    label: string;
+    ariaLabel: string;
+  }> = [
+    { value: "approve", label: "Approve", ariaLabel: "Approve this partnership" },
     ...(activeFlagged || activeDec?.decision === "override_approve"
-      ? [{ value: "override_approve" as const, label: "Override AI" }]
+      ? [
+          {
+            value: "override_approve" as const,
+            label: "Override AI",
+            ariaLabel: "Approve this partnership despite the AI critic flag",
+          },
+        ]
       : []),
-    { value: "reject", label: "Reject" },
+    { value: "reject", label: "Reject", ariaLabel: "Reject this partnership" },
   ];
 
   return (
     <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12">
       {/* LEFT COLUMN (35%): Queue + Pinned Weekly Cap & Commit Footer */}
-      <section className="lg:col-span-4 bg-[#FAF9F7] border-b lg:border-b-0 lg:border-r border-[#E6E4DF] flex flex-col min-h-0 lg:h-full">
-        <div className="px-4 py-3 bg-white border-b border-[#E6E4DF] flex items-center justify-between gap-2 shrink-0">
+      <section ref={queueSectionRef} className="paper-pane lg:col-span-4 border-b lg:border-b-0 lg:border-r border-black/[0.08] flex flex-col min-h-0 lg:h-full">
+        <div className="px-4 py-3.5 border-b border-black/[0.08] bg-[#FBF8F2]/90 flex items-center justify-between gap-2 shrink-0 flex-wrap">
           <div className="flex items-center gap-2">
-            <h2 className="text-[14px] font-bold text-[#161816]">Approvals ({queueIds.length})</h2>
+            <h2 className="font-display text-[20px] font-bold tracking-tight text-[#18160F]">
+              Approvals ({queueIds.length})
+            </h2>
             {isCompleted && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#ECFDF5] border border-[#A7F3D0] text-[10.5px] font-medium text-[#065F46]">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#0E7A5A]/14 border border-[#0E7A5A]/35 text-[10.5px] font-medium text-[#0A5C45]">
                 <Lock className="w-3 h-3" /> Committed
               </span>
             )}
@@ -248,13 +324,26 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
             <button
               type="button"
               onClick={handleBulkApproveCriticPassed}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#14453D] hover:underline cursor-pointer"
+              aria-label={`Pre-fill approve drafts for ${criticPassedUnreviewedIds.length} partners that passed the critic — each brief still needs your review`}
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-[#1C3F7C]/25 bg-[#1C3F7C]/[0.05] text-[11px] font-semibold text-[#17356C] hover:bg-[#1C3F7C]/[0.1] transition-colors cursor-pointer"
             >
               <ShieldCheck className="w-3.5 h-3.5" />
-              Bulk-Approve ({criticPassedUnreviewedIds.length})
+              Pre-fill drafts ({criticPassedUnreviewedIds.length})
             </button>
           )}
         </div>
+
+        {!isCompleted && (
+          <p className="px-4 py-2 border-b border-black/[0.08] bg-black/[0.02] font-mono text-[10.5px] tnum text-[#625C4F] shrink-0">
+            {queueIds.length - pendingCount}/{queueIds.length} reviewed
+            {invalidPartners.length > 0 ? (
+              <span className="text-[#7A4700]"> · {invalidPartners.length} awaiting verdict</span>
+            ) : null}
+            {overBudget ? (
+              <span className="text-[#9E2418]"> · {effectiveUsedMinutes - budgetMins}m over cap</span>
+            ) : null}
+          </p>
+        )}
 
         {/* Queue Cards */}
         <div className="flex-1 min-h-0 overflow-y-auto p-3 space-y-2">
@@ -264,95 +353,131 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
             if (!dec) return null;
             const isActive = cid === activePartnerId;
             const flagged = cand?.status === "killed_critic";
+            const partnerDebates = activeDebates.filter((d) => d.partner_id === cid);
+            const latestDebate = partnerDebates[partnerDebates.length - 1];
+            const criticIssueCount = latestDebate ? (latestDebate.critic_issues?.length || 0) : 0;
             const isReviewed = isCompleted || Boolean(effectiveReviewedMap[cid]);
             const v = getValidationIssues(dec);
 
             return (
-              <button
+              <SpotlightCard
                 key={cid}
-                type="button"
-                onClick={() => setActivePartnerId(cid)}
-                className={`w-full text-left p-3 rounded-lg border cursor-pointer space-y-1.5 transition-colors ${
-                  isActive
-                    ? "bg-white border-[#14453D] ring-1 ring-[#14453D]"
-                    : "bg-white border-[#E6E4DF] hover:border-[#D5D2CB]"
+                style={{ animationDelay: `${idx * 55}ms` }}
+                className={`rise-in lift-card transition-all ${
+                  isActive ? "!border-[#1C3F7C]/40 !bg-[#F6F3EB] shadow-[inset_2px_0_0_#1C3F7C]" : "hover:!border-black/[0.18]"
                 }`}
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[13px] font-semibold text-[#161816] truncate">
-                    #{idx + 1} {cand?.name || cid}
-                  </span>
-                  <span
-                    className={`font-mono text-[10px] px-1.5 py-0.5 rounded border shrink-0 ${
-                      flagged
-                        ? "bg-[#FFF1F2] border-[#FECDD3] text-[#9F1239]"
-                        : "bg-[#ECFDF5] border-[#A7F3D0] text-[#065F46]"
-                    }`}
-                  >
-                    {flagged ? "FLAGGED" : "PASS"}
-                  </span>
-                </div>
+                <button
+                  type="button"
+                  aria-current={isActive || undefined}
+                  aria-label={`${cand?.name || cid}, ${flagged ? "flagged by critic" : "passed critic"}, ${isReviewed ? "reviewed" : "not reviewed yet"}`}
+                  onClick={() => selectPartner(cid)}
+                  className="w-full text-left p-3.5 cursor-pointer space-y-1.5 outline-none"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[13px] font-semibold text-[#18160F] truncate">
+                      #{idx + 1} {cand?.name || cid}
+                    </span>
+                    <span
+                      className={`font-mono text-[10px] px-1.5 py-0.5 rounded-md border shrink-0 ${
+                        flagged
+                          ? "bg-[#B02A1F]/15 border-[#B02A1F]/35 text-[#9E2418]"
+                          : criticIssueCount > 0
+                          ? "bg-[#B45309]/12 border-[#B45309]/35 text-[#7A4700]"
+                          : "bg-[#0E7A5A]/15 border-[#0E7A5A]/35 text-[#0A5C45]"
+                      }`}
+                    >
+                      {flagged ? "FLAGGED" : criticIssueCount > 0 ? `${criticIssueCount} CRITIC FLAG${criticIssueCount === 1 ? "" : "S"}` : "PASS"}
+                    </span>
+                  </div>
 
-                <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-[#5E625D]">
-                  <span>
-                    {dec.decision === "reject" ? "Reject · 0m" : `${dec.decision === "override_approve" ? "Override" : "Approve"} · ${dec.allocated_minutes}m`}
-                  </span>
-                  <span className={isReviewed ? "text-[#065F46]" : "text-[#92400E] font-semibold"}>
-                    {isCompleted ? "Committed" : isReviewed ? "Reviewed" : "Pending Sign-Off"}
-                  </span>
-                </div>
+                  <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-[#625C4F]">
+                    <span>
+                      {dec.decision === "reject"
+                        ? "Reject · 0m"
+                        : dec.decision === "override_approve"
+                        ? `Override · ${dec.allocated_minutes}m`
+                        : dec.decision === "approve"
+                        ? `Approve · ${dec.allocated_minutes}m`
+                        : "No verdict yet"}
+                    </span>
+                    <span className={isReviewed ? "text-[#0B6B4F]" : "text-[#17356C] font-semibold"}>
+                      {isCompleted ? "Committed" : isReviewed ? "Reviewed" : "Not reviewed yet"}
+                    </span>
+                  </div>
 
-                {!isCompleted && v.hasError && (
-                  <div className="text-[10.5px] text-[#9F1239]">Validation required</div>
-                )}
-              </button>
+                  {!isCompleted && v.hasError && (
+                    <div
+                      className={`text-[10.5px] ${
+                        v.decisionError && !v.rationaleError && !v.minutesError
+                          ? "text-[#7A4700]"
+                          : "text-[#9E2418]"
+                      }`}
+                    >
+                      {v.decisionError || v.rationaleError || v.minutesError}
+                    </div>
+                  )}
+                </button>
+              </SpotlightCard>
             );
           })}
         </div>
 
         {/* Pinned Weekly Budget + Commit Footer */}
-        <div className="p-4 bg-white border-t border-[#E6E4DF] space-y-2.5 shrink-0">
+        <div className="p-4 border-t border-black/[0.08] bg-[#FBF8F2]/95 space-y-3 shrink-0">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-medium text-[#5E625D]">Weekly Focus Cap</span>
-            <span className={`font-mono font-semibold tnum ${overBudget ? "text-[#9F1239]" : "text-[#161816]"}`}>
+            <span className="font-medium text-[#484337]">Weekly Focus Cap</span>
+            <span className={`font-mono font-semibold tnum ${overBudget ? "text-[#9E2418]" : "text-[#18160F]"}`}>
               {effectiveUsedMinutes} / {budgetMins}m ({approvedCount} approved)
             </span>
           </div>
 
-          <div className="w-full h-1.5 rounded-full bg-[#F3F2EE] overflow-hidden">
-            <div
-              className={`h-full ${overBudget ? "bg-[#B91C3C]" : "bg-[#14453D]"}`}
-              style={{ width: `${Math.min(100, Math.round((effectiveUsedMinutes / Math.max(1, budgetMins)) * 100))}%` }}
+          <div
+            className="w-full h-2 rounded-full bg-black/[0.05] overflow-hidden"
+            role="progressbar"
+            aria-label={`Weekly focus time: ${effectiveUsedMinutes} of ${budgetMins} minutes allocated`}
+            aria-valuemin={0}
+            aria-valuemax={budgetMins}
+            aria-valuenow={Math.min(effectiveUsedMinutes, budgetMins)}
+            aria-valuetext={`${effectiveUsedMinutes} of ${budgetMins} minutes${overBudget ? ", over cap" : ""}`}
+          >
+            <motion.div
+              className={`h-full rounded-full ${overBudget ? "bg-[#B02A1F]" : "bg-[#1C3F7C]"}`}
+              initial={false}
+              animate={{ width: `${budgetPct}%` }}
+              transition={{ type: "spring", stiffness: 280, damping: 28 }}
             />
           </div>
 
           {checkpointError && (
-            <div className="p-2 rounded bg-[#FFF1F2] border border-[#FECDD3] text-[11px] text-[#9F1239] flex items-center gap-1.5">
-              <AlertTriangle className="w-3.5 h-3.5 shrink-0" /> {checkpointError}
+            <div className="p-2.5 rounded-lg bg-[#B02A1F]/12 border border-[#B02A1F]/35 text-[11px] text-[#9E2418] flex items-center gap-1.5">
+              <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-[#B02A1F]" /> {checkpointError}
             </div>
           )}
 
           {!isCompleted ? (
             <button
               type="button"
-              onClick={onResumeGraph}
-              disabled={!canCommit}
-              className="btn-primary w-full h-9 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              onClick={handlePrimaryGateAction}
+              disabled={resuming || overBudget}
+              className="btn-primary w-full h-9 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-100 disabled:bg-[#E4DFD3] disabled:border-[#D5CFC0] disabled:text-[#7C7668] disabled:shadow-none disabled:cursor-not-allowed"
             >
               {resuming && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               {resuming
                 ? "Committing Decisions..."
                 : pendingCount > 0
-                ? `Review Remaining (${pendingCount} Pending)`
+                ? `Review ${pendingCount} Pending Proposal${pendingCount === 1 ? "" : "s"}`
                 : overBudget
-                ? `Reduce Time Below ${budgetMins}m`
+                ? `Over Weekly Cap (${effectiveUsedMinutes}/${budgetMins}m) — Reduce Focus Time`
+                : invalidPartners.length > 0
+                ? `Fix ${invalidPartners.length} Invalid Decision${invalidPartners.length === 1 ? "" : "s"}`
                 : "Commit Decisions & Generate Kits"}
             </button>
           ) : (
             <button
               type="button"
               onClick={onGoToKits}
-              className="btn-primary w-full h-9 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+              className="btn-primary w-full h-9 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
             >
               Open Outreach Kits <ArrowRight className="w-3.5 h-3.5" />
             </button>
@@ -361,134 +486,211 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
       </section>
 
       {/* RIGHT COLUMN (65%): Active Partner Brief & Form */}
-      <section className="lg:col-span-8 bg-white flex flex-col min-h-0 lg:h-full lg:overflow-y-auto p-5 sm:p-6">
+      <section
+        ref={detailSectionRef}
+        className="lg:col-span-8 bg-[#FAF7F0] flex flex-col min-h-0 lg:h-full lg:overflow-y-auto p-5 sm:p-6"
+      >
         {activePartnerId && activeDec && (
-          <div className="max-w-3xl space-y-5">
-            <div className="flex items-start justify-between gap-3 flex-wrap pb-4 border-b border-[#E6E4DF]">
+          <div key={activePartnerId} className="max-w-5xl flex flex-col gap-5 dossier-in">
+            <button
+              type="button"
+              onClick={backToQueue}
+              className="lg:hidden self-start inline-flex items-center gap-1 text-[11px] font-semibold text-[#17356C] cursor-pointer"
+            >
+              ← Back to queue
+            </button>
+            <div className="order-1 flex items-start justify-between gap-3 flex-wrap pb-5 masthead-glow">
               <div>
-                <h1 className="text-lg font-bold tracking-tight text-[#161816]">
+                <h2 className="font-display text-[26px] leading-[1.08] font-bold tracking-tight text-[#18160F]">
                   {activeCand?.name || activePartnerId}
-                </h1>
-                <div className="text-xs font-mono text-[#5E625D] mt-0.5">
+                </h2>
+                <div className="text-xs font-mono text-[#625C4F] mt-1 tnum">
                   {activeCand?.channel_type || "channel"} · {activeCand?.competitor_overlap?.length || 0} overlap ·{" "}
                   {activeCand?.days_inactive ?? "?"}d ago · Reach:{" "}
-                  {effectiveReach && effectiveReach > 0 ? effectiveReach.toLocaleString() : "unknown"}
+                  <span className="text-[#2C2922]">
+                    {effectiveReach && effectiveReach > 0 ? effectiveReach.toLocaleString() : "unknown"}
+                  </span>
                 </div>
+                {!isCompleted && (
+                  <p className="text-xs text-[#625C4F] mt-1.5 max-w-xl leading-relaxed">
+                    Your call — approve, reject, or override the critic. Partner kits are generated only after every decision is committed.
+                  </p>
+                )}
               </div>
 
               {!isCompleted && !effectiveReviewedMap[activePartnerId] && (
                 <button
                   type="button"
                   onClick={() => markReviewed(activePartnerId)}
-                  className="btn-primary h-8 px-3 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+                  className="btn-secondary h-8.5 px-3 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shrink-0 !border-[#1C3F7C]/40 text-[#2B56A0]"
                 >
-                  <CheckCircle2 className="w-3.5 h-3.5" /> Confirm Sign-Off
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#1C3F7C]" /> Mark as Reviewed
                 </button>
               )}
             </div>
 
             {activeFlagged && activeCand?.kill_reason && (
-              <div className="p-3 rounded-md bg-[#FFF1F2] border border-[#FECDD3] text-xs text-[#9F1239] flex items-center gap-2">
-                <ShieldAlert className="w-4 h-4 shrink-0" />
+              <div className="order-2 p-3.5 rounded-xl bg-[#B02A1F]/10 border border-[#B02A1F]/30 text-xs text-[#9E2418] flex items-center gap-2">
+                <ShieldAlert className="w-4 h-4 shrink-0 text-[#B02A1F]" />
                 <span>{activeCand.kill_reason}</span>
               </div>
             )}
 
-            {/* Decision Brief */}
+            {/* Decision Brief Triptych */}
             {activeBrief && (
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-                <div className="p-3 rounded-md bg-[#ECFDF5]/60 border border-[#A7F3D0]">
-                  <div className="font-semibold text-[#065F46] mb-1">Case For</div>
-                  <ul className="space-y-1 text-[#161816]">
+              <div className="order-4 space-y-2.5">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#6F695B]">
+                    Decision Brief
+                  </span>
+                  <span className="font-mono text-[10px] text-[#6F695B]">Strategist / Critic</span>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs items-start">
+                <SpotlightCard
+                  spotColor="rgba(14, 122, 90, 0.16)"
+                  className="p-3.5 !border-[#0E7A5A]/30 !bg-[#0E7A5A]/[0.07]"
+                >
+                  <div className="font-display text-[14px] font-bold text-[#0A5C45] mb-1.5">
+                    Case For ({(activeBrief.case_for || []).length})
+                  </div>
+                  <ul className="space-y-1.5 text-[#2C2922] break-words leading-relaxed">
                     {(activeBrief.case_for || []).slice(0, 3).map((item, i) => (
-                      <li key={i}>• {item}</li>
+                      <li key={i}>• {displayBriefText(item)}</li>
                     ))}
                   </ul>
-                </div>
-                <div className="p-3 rounded-md bg-[#FFF1F2]/60 border border-[#FECDD3]">
-                  <div className="font-semibold text-[#9F1239] mb-1">Risks</div>
-                  <ul className="space-y-1 text-[#9F1239]">
+                </SpotlightCard>
+
+                <SpotlightCard
+                  spotColor="rgba(176, 42, 31, 0.16)"
+                  className="p-3.5 !border-[#B02A1F]/30 !bg-[#B02A1F]/[0.07]"
+                >
+                  <div className="font-display text-[14px] font-bold text-[#9E2418] mb-1.5">
+                    Risks ({(activeBrief.case_against || []).length})
+                  </div>
+                  <ul className="space-y-1.5 text-[#8E2017] break-words leading-relaxed">
                     {(activeBrief.case_against || []).length > 0 ? (
                       activeBrief.case_against.map((item, i) => <li key={i}>• {item}</li>)
                     ) : (
                       <li>• No Critic blockers raised.</li>
                     )}
                   </ul>
-                </div>
-                <div className="p-3 rounded-md bg-[#FFFBEB]/70 border border-[#FDE68A]">
-                  <div className="font-semibold text-[#92400E] mb-1">Gaps</div>
-                  <ul className="space-y-1 text-[#92400E]">
+                </SpotlightCard>
+
+                <SpotlightCard
+                  spotColor="rgba(180, 83, 9, 0.16)"
+                  className="p-3.5 !border-[#B45309]/30 !bg-[#B45309]/[0.06]"
+                >
+                  <div className="font-display text-[14px] font-bold text-[#7A4700] mb-1.5">
+                    Gaps ({(activeBrief.unverified_claims || []).length})
+                  </div>
+                  <ul className="space-y-1.5 text-[#7A4700] break-words leading-relaxed">
                     {(activeBrief.unverified_claims || []).length > 0 ? (
                       activeBrief.unverified_claims.map((item, i) => <li key={i}>• {item}</li>)
                     ) : (
                       <li>• Claims verified from live HTTP feed.</li>
                     )}
                   </ul>
+                </SpotlightCard>
                 </div>
               </div>
             )}
 
             {/* Scoped Critic Debates Accordion */}
-            <div className="rounded-md border border-[#E6E4DF] bg-[#FAF9F7] overflow-hidden">
+            <div className="order-6 rounded-xl border border-black/[0.10] bg-black/[0.03] overflow-hidden">
               <button
                 type="button"
+                aria-expanded={debateOpen}
+                aria-controls="critic-debate-panel"
                 onClick={() => setDebateOpen((v) => !v)}
-                className="w-full px-3.5 py-2 flex items-center justify-between text-xs font-medium text-[#161816] cursor-pointer"
+                className="w-full px-4 py-2.5 flex items-center justify-between text-xs font-medium text-[#2C2922] cursor-pointer hover:bg-black/[0.02] transition-colors"
               >
                 <span>Strategist / Critic Audit ({scopedDebates.length})</span>
-                {debateOpen ? <ChevronUp className="w-4 h-4 text-[#5E625D]" /> : <ChevronDown className="w-4 h-4 text-[#5E625D]" />}
+                <motion.span
+                  animate={{ rotate: debateOpen ? 180 : 0 }}
+                  transition={{ duration: 0.2 }}
+                  className="inline-flex"
+                >
+                  <ChevronDown className="w-4 h-4 text-[#1C3F7C]" />
+                </motion.span>
               </button>
-              {debateOpen && (
-                <div className="px-3.5 pb-3 space-y-2 border-t border-[#E6E4DF] pt-2 text-xs">
-                  {scopedDebates.length === 0 ? (
-                    <div className="text-[#8A8E88]">No Critic revision loops required.</div>
-                  ) : (
-                    scopedDebates.map((d, i) => (
-                      <div key={i} className="p-2.5 rounded bg-white border border-[#E6E4DF] space-y-1">
-                        <div className="flex justify-between font-mono text-[11px]">
-                          <span>Round {d.iteration} ({d.strategist_model})</span>
-                          <span className={d.passed ? "text-[#065F46] font-semibold" : "text-[#92400E]"}>
-                            {d.passed ? "PASS" : "REVISED"}
-                          </span>
-                        </div>
-                        {d.revision_instructions && <div className="text-[#5E625D]">{d.revision_instructions}</div>}
-                      </div>
-                    ))
-                  )}
-                </div>
-              )}
+              <AnimatePresence initial={false}>
+                {debateOpen && (
+                  <motion.div
+                    id="critic-debate-panel"
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: "auto", opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                    className="overflow-hidden"
+                  >
+                    <div className="px-4 pb-3.5 space-y-2 border-t border-black/[0.08] pt-2.5 text-xs">
+                      {scopedDebates.length === 0 ? (
+                        <div className="text-[#6F695B]">No Critic revision loops required.</div>
+                      ) : (
+                        scopedDebates.map((d, i) => (
+                          <div key={i} className="p-3 rounded-lg bg-[#FBF8F2] border border-black/[0.08] space-y-1">
+                            <div className="flex justify-between font-mono text-[11px]">
+                              <span className="text-[#2C2922]">
+                                Round {d.iteration} ({d.strategist_model})
+                              </span>
+                              <span className={d.passed ? "text-[#0B6B4F] font-semibold" : "text-[#17356C]"}>
+                                {d.passed ? "PASS" : "REVISED"}
+                              </span>
+                            </div>
+                            {d.revision_instructions && (
+                              <div className="text-[#625C4F]">{d.revision_instructions}</div>
+                            )}
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
 
             {/* Editable Verdict & Outreach Controls */}
-            <div className="grid grid-cols-1 md:grid-cols-5 gap-2.5 text-xs">
+            <div className="order-3 grid grid-cols-1 md:grid-cols-5 gap-3 text-xs lg:sticky lg:top-0 z-10 paper-shell py-2.5 px-3 rounded-xl border border-black/[0.08]">
               <div className="md:col-span-2">
-                <label className="block text-[11px] font-medium text-[#5E625D] mb-1">Verdict</label>
-                <div className="flex rounded-md border border-[#D5D2CB] bg-[#FAF9F7] p-0.5 gap-0.5">
+                <label className="block text-[11px] font-medium text-[#484337] mb-1">Verdict</label>
+                <div
+                  role="group"
+                  aria-label="Verdict"
+                  className="flex rounded-lg border border-black/[0.12] bg-[#F6F3EB] p-0.5 gap-0.5"
+                >
                   {decisionOptions.map((opt) => (
                     <button
                       key={opt.value}
                       type="button"
                       disabled={isCompleted}
+                      aria-pressed={activeDec.decision === opt.value}
+                      aria-label={opt.ariaLabel}
                       onClick={() => updateDecisionField(activePartnerId, "decision", opt.value)}
-                      className={`flex-1 py-1.5 rounded text-[11px] font-semibold cursor-pointer ${
+                      className={`flex-1 py-1.5 rounded-md text-[11px] font-semibold cursor-pointer transition-colors ${
                         activeDec.decision === opt.value
                           ? opt.value === "reject"
-                            ? "bg-[#B91C3C] text-white"
+                            ? "bg-[#B02A1F] text-white"
                             : opt.value === "override_approve"
-                            ? "bg-[#B45309] text-white"
-                            : "bg-[#14453D] text-white"
-                          : "text-[#5E625D]"
+                            ? "bg-[#B45309] text-[#FFFFFF]"
+                            : "bg-[#0E7A5A] text-[#FFFFFF]"
+                          : "text-[#625C4F] hover:text-[#18160F]"
                       }`}
                     >
                       {opt.label}
                     </button>
                   ))}
                 </div>
+                {activeValidation.decisionError && (
+                  <p className="mt-1 text-[10.5px] text-[#7A4700]">{activeValidation.decisionError}</p>
+                )}
               </div>
 
               <div>
-                <label className="block text-[11px] font-medium text-[#5E625D] mb-1">Format</label>
+                <label htmlFor="gate-deal-format" className="block text-[11px] font-medium text-[#484337] mb-1">
+                  Deal Format
+                </label>
                 <select
+                  id="gate-deal-format"
                   disabled={isCompleted}
                   value={activeDec.deal_format}
                   onChange={(e) => updateDecisionField(activePartnerId, "deal_format", e.target.value)}
@@ -503,8 +705,11 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
               </div>
 
               <div>
-                <label className="block text-[11px] font-medium text-[#5E625D] mb-1">Terms</label>
+                <label htmlFor="gate-offer-terms" className="block text-[11px] font-medium text-[#484337] mb-1">
+                  Offer Terms
+                </label>
                 <select
+                  id="gate-offer-terms"
                   disabled={isCompleted}
                   value={activeDec.offer_type}
                   onChange={(e) =>
@@ -521,27 +726,37 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
               </div>
 
               <div>
-                <label className="block text-[11px] font-medium text-[#5E625D] mb-1">Focus Mins</label>
+                <label htmlFor="gate-focus-mins" className="block text-[11px] font-medium text-[#484337] mb-1">
+                  Focus Minutes
+                </label>
                 <input
+                  id="gate-focus-mins"
                   type="number"
                   disabled={isCompleted}
                   min={5}
                   max={180}
+                  aria-invalid={minutesNeedAttention}
                   value={activeDec.allocated_minutes}
                   onChange={(e) =>
                     updateDecisionField(activePartnerId, "allocated_minutes", Number(e.target.value))
                   }
                   className={`input-clean w-full h-9 px-2.5 text-xs font-mono outline-none ${
-                    activeValidation.minutesError ? "border-[#B91C3C]" : ""
+                    minutesNeedAttention ? "!border-[#B02A1F]" : ""
                   }`}
                 />
+                {minutesNeedAttention && (
+                  <p className="mt-1 text-[10.5px] text-[#9E2418]">{activeValidation.minutesError}</p>
+                )}
               </div>
             </div>
 
-            <div className="space-y-3 text-xs">
+            <div className="order-5 space-y-3.5 text-xs">
               <div>
-                <label className="block text-[11px] font-medium text-[#5E625D] mb-1">Offer Summary</label>
+                <label htmlFor="gate-offer-summary" className="block text-[11px] font-medium text-[#484337] mb-1">
+                  Offer Summary
+                </label>
                 <input
+                  id="gate-offer-summary"
                   disabled={isCompleted}
                   value={activeDec.offer_value}
                   onChange={(e) => updateDecisionField(activePartnerId, "offer_value", e.target.value)}
@@ -550,34 +765,38 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
               </div>
 
               <div>
-                <div className="flex items-center justify-between mb-1 text-[11px] text-[#5E625D]">
-                  <span>
+                <div className="flex items-center justify-between mb-1 text-[11px] text-[#484337]">
+                  <label htmlFor="gate-outreach-email">
                     Outreach Email ({activeWordCount}/{runParams.max_pitch_words} words
                     {activeProp?.cited_episode_title ? ` · cites "${activeProp.cited_episode_title.slice(0, 42)}"` : ""})
-                  </span>
+                  </label>
                   {!isCompleted && activeProp && (
                     <button
                       type="button"
                       onClick={() => updateDecisionField(activePartnerId, "edited_pitch", activeProp.pitch_body)}
-                      className="inline-flex items-center gap-1 hover:text-[#161816] cursor-pointer"
+                      className="inline-flex items-center gap-1 text-[#17356C] hover:underline cursor-pointer"
                     >
                       <RotateCcw className="w-3 h-3" /> Reset
                     </button>
                   )}
                 </div>
                 <textarea
+                  id="gate-outreach-email"
                   rows={4}
                   disabled={isCompleted}
                   value={activeDec.edited_pitch}
                   onChange={(e) => updateDecisionField(activePartnerId, "edited_pitch", e.target.value)}
-                  className="input-clean w-full px-3 py-2 text-[12.5px] leading-relaxed outline-none"
+                  className="input-clean w-full px-3 py-2.5 text-[12.5px] leading-relaxed outline-none"
                 />
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-[11px] font-medium text-[#5E625D] mb-1">Prediction</label>
+                  <label htmlFor="gate-pred-outcome" className="block text-[11px] font-medium text-[#484337] mb-1">
+                    Predicted Outcome
+                  </label>
                   <select
+                    id="gate-pred-outcome"
                     disabled={isCompleted}
                     value={activeDec.predicted_outcome}
                     onChange={(e) =>
@@ -597,8 +816,11 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-medium text-[#5E625D] mb-1">Expected Signups</label>
+                  <label htmlFor="gate-pred-signups" className="block text-[11px] font-medium text-[#484337] mb-1">
+                    Expected Signups
+                  </label>
                   <input
+                    id="gate-pred-signups"
                     type="number"
                     disabled={isCompleted}
                     min={0}
@@ -612,15 +834,23 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-medium text-[#5E625D] mb-1">Rationale</label>
+                  <label htmlFor="gate-rationale" className="block text-[11px] font-medium text-[#484337] mb-1">
+                    Rationale
+                  </label>
                   <input
+                    id="gate-rationale"
                     disabled={isCompleted}
+                    aria-invalid={rationaleNeedsAttention}
                     value={activeDec.rationale}
                     onChange={(e) => updateDecisionField(activePartnerId, "rationale", e.target.value)}
+                    placeholder="Why approve, override, or reject..."
                     className={`input-clean w-full h-9 px-2.5 text-xs outline-none ${
-                      activeValidation.rationaleError ? "border-[#B91C3C]" : ""
+                      rationaleNeedsAttention ? "!border-[#B02A1F]" : ""
                     }`}
                   />
+                  {rationaleNeedsAttention && (
+                    <p className="mt-1 text-[10.5px] text-[#9E2418]">{activeValidation.rationaleError}</p>
+                  )}
                 </div>
               </div>
             </div>

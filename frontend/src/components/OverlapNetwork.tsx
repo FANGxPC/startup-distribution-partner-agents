@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import {
   ReactFlow,
   Background,
@@ -10,6 +10,9 @@ import {
 } from "@xyflow/react";
 import { Mic, Mail, Swords } from "lucide-react";
 import type { GraphFilter, PartnerCandidate } from "../types";
+import { candidateMatchesCompetitor, classifyTier } from "../utils/networkHelpers";
+
+export { candidateMatchesCompetitor, classifyTier };
 
 interface OverlapProps {
   startupName: string;
@@ -22,21 +25,6 @@ interface OverlapProps {
   onSelectCompetitor?: (comp: string | null) => void;
 }
 
-export function classifyTier(c: PartnerCandidate): "green" | "amber" | "red" {
-  if (["killed_inactive", "killed_unreachable", "killed_critic", "rejected_human"].includes(c.status)) return "red";
-  if ((c.competitor_overlap && c.competitor_overlap.length > 0) || c.status === "approved") return "green";
-  return "amber";
-}
-
-export function candidateMatchesCompetitor(c: PartnerCandidate, competitor: string): boolean {
-  const needle = competitor.trim().toLowerCase();
-  if (!needle) return true;
-  if ((c.competitor_overlap || []).some((o) => o.toLowerCase() === needle)) return true;
-  if ((c.evidence_items || []).some((e) => (e.competitor_mentioned || "").toLowerCase() === needle)) return true;
-  if ((c.claims || []).some((cl) => (cl.competitor_mentioned || "").toLowerCase() === needle)) return true;
-  return false;
-}
-
 function HubNode({
   data,
 }: {
@@ -47,36 +35,61 @@ function HubNode({
     dimmed?: boolean;
     matchCount?: number;
     clickable?: boolean;
+    onActivate?: () => void;
   };
 }) {
   const isStartup = data.kind === "startup";
+  const interactive = Boolean(data.clickable && data.onActivate);
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      data.onActivate?.();
+    }
+  };
   return (
     <div
-      className={`px-3.5 py-2 rounded-md border text-center min-w-[156px] transition-colors ${
+      tabIndex={interactive ? 0 : -1}
+      role={interactive ? "button" : undefined}
+      aria-pressed={interactive ? Boolean(data.selected) : undefined}
+      aria-label={
+        interactive
+          ? `${data.label}, competitor, ${data.matchCount ?? 0} matching channels${data.selected ? ", filter on" : ""}`
+          : undefined
+      }
+      onKeyDown={interactive ? handleKeyDown : undefined}
+      className={`px-4 py-2.5 rounded-xl border text-center min-w-[162px] transition-all duration-200 ${
         isStartup
-          ? "bg-[#161816] border-[#161816] text-white"
+          ? "bg-[#FFFFFF] border-[#1C3F7C]/45 text-[#18160F] shadow-[0_2px_6px_rgba(24,22,15,0.06)]"
           : data.selected
-          ? "bg-[#14453D] border-[#14453D] text-white"
-          : "bg-white border-[#D5D2CB] text-[#161816] hover:border-[#14453D]"
-      } ${data.clickable ? "cursor-pointer" : ""} ${data.dimmed ? "opacity-50" : ""}`}
+          ? "bg-[#1C3F7C]/10 border-[#1C3F7C]/70 text-[#17356C]"
+          : "bg-[#FFFFFF]/95 border-black/[0.12] text-[#2C2922] hover:border-[#1C3F7C]/60"
+      } ${data.clickable ? "cursor-pointer" : ""} ${data.dimmed ? "opacity-40" : ""} ${
+        interactive
+          ? "outline-none focus-visible:ring-2 focus-visible:ring-[#1C3F7C] focus-visible:ring-offset-1 focus-visible:ring-offset-[#F4F1E9]"
+          : ""
+      }`}
     >
       <Handle type="target" position={Position.Top} className="!opacity-0" />
       <div className="flex items-center justify-center gap-1.5 text-xs font-semibold">
-        {!isStartup && (
-          <Swords className={`w-3.5 h-3.5 ${data.selected ? "text-white" : "text-[#5E625D]"}`} />
+        {isStartup ? (
+          <span className="w-2 h-2 rounded-full bg-[#1C3F7C]" aria-hidden="true" />
+        ) : (
+          <Swords className={`w-3.5 h-3.5 ${data.selected ? "text-[#17356C]" : "text-[#6F695B]"}`} />
         )}
         <span className="truncate max-w-[136px]">{data.label}</span>
       </div>
       <div
-        className={`font-mono text-[9.5px] uppercase mt-0.5 flex items-center justify-center gap-1.5 ${
-          isStartup ? "text-[#9CA098]" : data.selected ? "text-[#D1FAE5]" : "text-[#8A8E88]"
+        className={`font-mono text-[9.5px] uppercase mt-1 flex items-center justify-center gap-1.5 ${
+          isStartup ? "text-[#17356C]" : data.selected ? "text-[#2B56A0]" : "text-[#6F695B]"
         }`}
       >
-        <span>{isStartup ? "Target" : "Competitor"}</span>
+        <span>{isStartup ? "Target Startup" : "Competitor"}</span>
         {!isStartup && typeof data.matchCount === "number" && (
           <span
-            className={`px-1 rounded font-semibold tnum ${
-              data.selected ? "bg-white/20 text-white" : "bg-[#F3F2EE] text-[#161816]"
+            className={`px-1.5 py-0.5 rounded font-semibold tnum ${
+              data.selected
+                ? "bg-[#1C3F7C] text-[#FFFFFF]"
+                : "bg-black/[0.05] text-[#2C2922]"
             }`}
           >
             {data.matchCount}
@@ -91,34 +104,55 @@ function HubNode({
 function PartnerFlowNode({
   data,
 }: {
-  data: { cand: PartnerCandidate; tier: "green" | "amber" | "red"; selected: boolean };
+  data: {
+    cand: PartnerCandidate;
+    tier: "green" | "amber" | "red";
+    selected: boolean;
+    onActivate?: () => void;
+  };
 }) {
   const { cand, tier, selected } = data;
   const Icon = cand.channel_type === "podcast" ? Mic : Mail;
 
   const palette = {
-    green: "bg-[#ECFDF5] border-[#A7F3D0] text-[#065F46]",
-    amber: "bg-[#FFFBEB] border-[#FDE68A] text-[#92400E]",
-    red: "bg-[#FFF1F2] border-[#FECDD3] text-[#9F1239]",
+    green: "bg-[#0E7A5A]/10 border-[#0E7A5A]/35 text-[#0A5C45]",
+    amber: "bg-[#B45309]/10 border-[#B45309]/35 text-[#7A4700]",
+    red: "bg-[#B02A1F]/10 border-[#B02A1F]/35 text-[#9E2418]",
   }[tier];
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      data.onActivate?.();
+    }
+  };
 
   return (
     <div
-      className={`px-3 py-2 rounded-md border w-[192px] cursor-pointer transition-colors ${palette} ${
-        selected ? "ring-2 ring-[#14453D] bg-white" : ""
+      tabIndex={0}
+      role="button"
+      aria-pressed={selected}
+      aria-label={`${cand.name}, ${tier} tier ${cand.channel_type}${tier === "red" ? `, dropped: ${cand.status}` : ""}${selected ? ", selected" : ""}`}
+      onKeyDown={handleKeyDown}
+      className={`lift-card px-3 py-2.5 rounded-xl border w-[198px] cursor-pointer transition-all duration-200 outline-none backdrop-blur-md focus-visible:ring-2 focus-visible:ring-[#1C3F7C] ${palette} ${
+        selected
+          ? "ring-1 ring-[#1C3F7C]/60 bg-[#F4F1E8] shadow-[0_6px_18px_-14px_rgba(24,22,15,0.5)]"
+          : "hover:bg-[#F4F1E8]/90"
       }`}
     >
       <Handle type="target" position={Position.Top} className="!opacity-0" />
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 min-w-0">
           <Icon className="w-3.5 h-3.5 shrink-0" />
-          <span className="text-[11.5px] font-semibold text-[#161816] truncate">{cand.name}</span>
+          <span className="text-[11.5px] font-semibold text-[#18160F] truncate" title={cand.name}>
+            {cand.name}
+          </span>
         </div>
-        <span className="font-mono text-[9.5px] px-1 rounded bg-white/90 border border-black/10 font-semibold shrink-0">
+        <span className="font-mono text-[9.5px] px-1.5 py-0.5 rounded bg-white/75 border border-black/[0.10] font-semibold shrink-0 tnum">
           {cand.competitor_overlap?.length ? `${cand.competitor_overlap.length} hit` : "adj"}
         </span>
       </div>
-      <div className="font-mono text-[10px] opacity-80 mt-1 truncate tnum">
+      <div className="font-mono text-[10px] opacity-85 mt-1 truncate tnum">
         {tier === "red"
           ? cand.kill_reason || cand.status
           : `${cand.days_inactive ?? "?"}d ago · ${cand.channel_type}`}
@@ -140,6 +174,15 @@ export const OverlapNetwork: React.FC<OverlapProps> = ({
   selectedCompetitor = null,
   onSelectCompetitor,
 }) => {
+  const toggleCompetitor = (compName: string) => {
+    if (!onSelectCompetitor) return;
+    onSelectCompetitor(
+      selectedCompetitor && selectedCompetitor.toLowerCase() === compName.toLowerCase()
+        ? null
+        : compName
+    );
+  };
+
   const filtered = useMemo(() => {
     return candidates.filter((c) => {
       const tier = classifyTier(c);
@@ -154,6 +197,16 @@ export const OverlapNetwork: React.FC<OverlapProps> = ({
       return true;
     });
   }, [candidates, filter, selectedCompetitor]);
+
+  const [showAll, setShowAll] = useState(false);
+  const graphCandidates = useMemo(() => {
+    const sorted = [...filtered].sort(
+      (a, b) =>
+        (b.competitor_overlap?.length || 0) - (a.competitor_overlap?.length || 0) ||
+        (a.days_inactive ?? 999) - (b.days_inactive ?? 999)
+    );
+    return showAll ? sorted : sorted.slice(0, 6);
+  }, [filtered, showAll]);
 
   const { nodes, edges } = useMemo(() => {
     const centerX = 330;
@@ -183,7 +236,7 @@ export const OverlapNetwork: React.FC<OverlapProps> = ({
       nList.push({
         id: cid,
         type: "hub",
-        position: { x, y: 120 },
+        position: { x, y: 125 },
         data: {
           label: comp,
           kind: "competitor",
@@ -191,6 +244,7 @@ export const OverlapNetwork: React.FC<OverlapProps> = ({
           dimmed: Boolean(selectedCompetitor && !isSelectedComp),
           matchCount,
           clickable: Boolean(onSelectCompetitor),
+          onActivate: () => toggleCompetitor(comp),
         },
       });
       eList.push({
@@ -198,30 +252,30 @@ export const OverlapNetwork: React.FC<OverlapProps> = ({
         source: "START",
         target: cid,
         style: {
-          stroke: isSelectedComp ? "#14453D" : "#9CA098",
-          strokeWidth: isSelectedComp ? 2 : 1.3,
-          strokeDasharray: isSelectedComp ? undefined : "4 3",
-          opacity: selectedCompetitor && !isSelectedComp ? 0.35 : 0.85,
+          stroke: isSelectedComp ? "#1C3F7C" : "rgba(24, 22, 15, 0.3)",
+          strokeWidth: isSelectedComp ? 2.2 : 1.4,
+          strokeDasharray: isSelectedComp ? undefined : "5 4",
+          opacity: selectedCompetitor && !isSelectedComp ? 0.25 : 0.9,
         },
       });
     });
 
-    const cols = filtered.length <= 2 ? Math.max(1, filtered.length) : filtered.length <= 6 ? 2 : 3;
-    const colGap = 212;
+    const cols = graphCandidates.length <= 2 ? Math.max(1, graphCandidates.length) : graphCandidates.length <= 6 ? 2 : 3;
+    const colGap = 216;
 
-    filtered.forEach((cand, idx) => {
+    graphCandidates.forEach((cand, idx) => {
       const tier = classifyTier(cand);
       const col = idx % cols;
       const row = Math.floor(idx / cols);
-      const rowItems = Math.min(cols, filtered.length - row * cols);
+      const rowItems = Math.min(cols, graphCandidates.length - row * cols);
       const rowWidth = (rowItems - 1) * colGap;
       const x = centerX - rowWidth / 2 + col * colGap - 18;
 
       nList.push({
         id: cand.id,
         type: "partner",
-        position: { x, y: 248 + row * 102 },
-        data: { cand, tier, selected: selectedId === cand.id },
+        position: { x, y: 256 + row * 108 },
+        data: { cand, tier, selected: selectedId === cand.id, onActivate: () => onSelectCandidate(cand) },
       });
 
       eList.push({
@@ -229,8 +283,13 @@ export const OverlapNetwork: React.FC<OverlapProps> = ({
         source: "START",
         target: cand.id,
         style: {
-          stroke: tier === "red" ? "#FECDD3" : tier === "amber" ? "#FDE68A" : "#D5D2CB",
-          strokeWidth: 1.2,
+          stroke:
+            tier === "red"
+              ? "rgba(176, 42, 31, 0.55)"
+              : tier === "amber"
+              ? "rgba(180, 83, 9, 0.5)"
+              : "rgba(24, 22, 15, 0.24)",
+          strokeWidth: 1.4,
         },
       });
 
@@ -241,34 +300,35 @@ export const OverlapNetwork: React.FC<OverlapProps> = ({
             id: `e-${compId}-${cand.id}`,
             source: compId,
             target: cand.id,
-            style: { stroke: "#0D7A52", strokeWidth: 2 },
+            style: { stroke: "#0E7A5A", strokeWidth: 2.2 },
           });
         }
       });
     });
 
     return { nodes: nList, edges: eList };
-  }, [startupName, competitors, candidates, filtered, selectedId, selectedCompetitor, onSelectCompetitor]);
+  }, [startupName, competitors, candidates, graphCandidates, selectedId, selectedCompetitor, onSelectCompetitor, onSelectCandidate]);
 
   if (!candidates.length) {
     return (
-      <div className="h-[360px] rounded-md border border-dashed border-[#D5D2CB] bg-[#FAF9F7] flex flex-col items-center justify-center text-center p-6">
-        <p className="text-sm font-semibold text-[#161816]">No Channel Graph Yet</p>
-        <p className="text-xs text-[#5E625D] max-w-xs mt-1">
-          Click <strong>Run Audit</strong> above to crawl feeds and build the competitor overlap graph.
+      <div className="h-[360px] rounded-xl border border-dashed border-black/[0.14] bg-[#F7F4EC] flex flex-col items-center justify-center text-center p-6">
+        <p className="text-sm font-semibold text-[#18160F]">No Channel Graph Yet</p>
+        <p className="text-xs text-[#625C4F] max-w-xs mt-1">
+          Click <strong>Find verified partners</strong> above to crawl feeds and build the competitor overlap graph.
         </p>
       </div>
     );
   }
 
   return (
-    <div className="relative h-[460px] w-full rounded-md border border-[#E6E4DF] bg-[#FAF9F7] overflow-hidden">
+    <div className="relative h-[540px] w-full rounded-xl border border-black/[0.10] bg-[#F7F4EC] overflow-hidden shadow-[inset_0_0_24px_rgba(24,22,15,0.05)]">
       <ReactFlow
         nodes={nodes}
         edges={edges}
         nodeTypes={nodeTypes}
+        nodesFocusable={false}
         fitView
-        fitViewOptions={{ padding: 0.16 }}
+        fitViewOptions={{ padding: 0.1 }}
         onNodeClick={(_, node) => {
           if (node.id.startsWith("COMP:") && onSelectCompetitor) {
             const compName = node.id.slice(5);
@@ -284,21 +344,32 @@ export const OverlapNetwork: React.FC<OverlapProps> = ({
         }}
         proOptions={{ hideAttribution: true }}
       >
-        <Background color="rgba(22, 24, 22, 0.06)" gap={20} size={1} />
+        <Background color="rgba(24, 22, 15, 0.1)" gap={22} size={1} />
         <Controls showInteractive={false} />
       </ReactFlow>
 
-      <div className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-2.5 bg-white border border-[#E6E4DF] rounded-md px-2.5 py-1 text-[10.5px] font-medium text-[#5E625D]">
-        <span className="flex items-center gap-1 text-[#065F46]">
-          <span className="w-2 h-2 rounded-full bg-[#0D7A52]" /> Overlap
+      {filtered.length > 6 && (
+        <button
+          type="button"
+          onClick={() => setShowAll((v) => !v)}
+          aria-pressed={showAll}
+          className="btn-secondary absolute top-3 right-3 z-10 px-2.5 py-1 text-[11px] font-medium cursor-pointer backdrop-blur-md"
+        >
+          {showAll ? "Show top 6" : `Show all ${filtered.length}`}
+        </button>
+      )}
+
+      <div className="pointer-events-none absolute bottom-3 right-3 flex items-center gap-2.5 bg-[#FFFFFF]/90 backdrop-blur-md border border-black/[0.10] rounded-lg px-3 py-1.5 text-[10.5px] font-medium text-[#484337]">
+        <span className="flex items-center gap-1.5 text-[#0B6B4F]">
+          <span className="w-2 h-2 rounded-full bg-[#0E7A5A]" /> Overlap
         </span>
-        <span className="text-[#D5D2CB]">·</span>
-        <span className="flex items-center gap-1 text-[#92400E]">
-          <span className="w-2 h-2 rounded-full bg-[#B45309]" /> Adjacent
+        <span className="text-black/20">·</span>
+        <span className="flex items-center gap-1.5 text-[#2B56A0]">
+          <span className="w-2 h-2 rounded-full bg-[#1C3F7C]" /> Adjacent
         </span>
-        <span className="text-[#D5D2CB]">·</span>
-        <span className="flex items-center gap-1 text-[#9F1239]">
-          <span className="w-2 h-2 rounded-full bg-[#B91C3C]" /> Dropped
+        <span className="text-black/20">·</span>
+        <span className="flex items-center gap-1.5 text-[#9E2418]">
+          <span className="w-2 h-2 rounded-full bg-[#B02A1F]" /> Dropped
         </span>
       </div>
     </div>

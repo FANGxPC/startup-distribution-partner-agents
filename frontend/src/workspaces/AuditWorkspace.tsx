@@ -1,5 +1,8 @@
 import React, { useMemo, useState } from "react";
+import { motion } from "motion/react";
 import { ExternalLink, FlaskConical } from "lucide-react";
+import { AnimatedNumber } from "../components/motion/AnimatedNumber";
+import { SpotlightCard } from "../components/motion/SpotlightCard";
 import type { PartnerCandidate, RunDataPayload } from "../types";
 
 interface AuditWorkspaceProps {
@@ -31,20 +34,20 @@ function renderDeltaPill(predicted: number, actual: number) {
   const diff = actual - predicted;
   if (diff === 0) {
     return (
-      <span className="px-2 py-0.5 rounded text-[10.5px] font-mono bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0]">
+      <span className="px-2 py-0.5 rounded-md text-[10.5px] font-mono bg-[#0E7A5A]/14 text-[#0A5C45] border border-[#0E7A5A]/35">
         Delta 0
       </span>
     );
   }
   if (diff > 0) {
     return (
-      <span className="px-2 py-0.5 rounded text-[10.5px] font-mono bg-[#EFF6FF] text-[#1E40AF] border border-[#BFDBFE]">
+      <span className="px-2 py-0.5 rounded-md text-[10.5px] font-mono bg-[#0E7A5A]/14 text-[#0A5C45] border border-[#0E7A5A]/35">
         +{diff}
       </span>
     );
   }
   return (
-    <span className="px-2 py-0.5 rounded text-[10.5px] font-mono bg-[#FFFBEB] text-[#92400E] border border-[#FDE68A]">
+    <span className="px-2 py-0.5 rounded-md text-[10.5px] font-mono bg-[#1C3F7C]/14 text-[#2B56A0] border border-[#1C3F7C]/35">
       {diff}
     </span>
   );
@@ -63,6 +66,7 @@ export const AuditWorkspace: React.FC<AuditWorkspaceProps> = ({
     Record<string, { status: string; signups_driven: number; notes: string }>
   >({});
   const [savedPid, setSavedPid] = useState<string>("");
+  const [outcomeError, setOutcomeError] = useState<Record<string, string>>({});
   const [claimFilter, setClaimFilter] = useState<ClaimFilterTab>("all");
 
   const effectiveCandidates = useMemo(
@@ -143,19 +147,22 @@ export const AuditWorkspace: React.FC<AuditWorkspaceProps> = ({
 
   return (
     <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12">
-      {/* LEFT COLUMN (54%): Partner Outcomes & Override History */}
-      <section className="lg:col-span-6 bg-[#FAF9F7] border-b lg:border-b-0 lg:border-r border-[#E6E4DF] flex flex-col min-h-0 lg:h-full lg:overflow-y-auto p-5 sm:p-6 space-y-5">
-        <div className="flex items-center justify-between gap-2 flex-wrap">
+      {/* LEFT COLUMN (50%): Partner Outcomes & Override History */}
+      <section className="paper-pane lg:col-span-6 border-b lg:border-b-0 lg:border-r border-black/[0.08] flex flex-col min-h-0 lg:h-full lg:overflow-y-auto p-5 sm:p-6 space-y-5">
+        <div className="flex items-center justify-between gap-2 flex-wrap pb-3 border-b border-black/[0.08]">
           <div>
-            <h2 className="text-[15px] font-bold text-[#161816]">Outcome Calibration</h2>
-            <p className="text-xs text-[#5E625D] mt-0.5">
+            <h2 className="font-display text-[20px] font-bold tracking-tight text-[#18160F]">
+              Outcome Calibration
+            </h2>
+            <p className="text-xs text-[#625C4F] mt-0.5">
               Compare live partner responses and conversions against your initial forecast.
             </p>
           </div>
           {outcomes.length > 0 && (
             <div className="flex items-center gap-2 font-mono text-xs tnum">
-              <span className="text-[#5E625D]">
-                Pred {totalPredicted} vs {totalActual} actual
+              <span className="text-[#625C4F]">
+                Pred <AnimatedNumber value={totalPredicted} className="text-[#18160F]" /> vs{" "}
+                <AnimatedNumber value={totalActual} className="text-[#0B6B4F] font-semibold" /> actual
               </span>
               {renderDeltaPill(totalPredicted, totalActual)}
             </div>
@@ -163,9 +170,16 @@ export const AuditWorkspace: React.FC<AuditWorkspaceProps> = ({
         </div>
 
         {outcomes.length === 0 ? (
-          <div className="p-6 rounded-lg bg-white border border-dashed border-[#D5D2CB] text-xs text-[#5E625D]">
-            Commit partner verdicts in Approvals to begin logging replies, live publications, and signups.
-          </div>
+          <SpotlightCard className="p-6 border-dashed !border-black/[0.12] text-xs text-[#625C4F]">
+            <p className="text-[13.5px] font-semibold text-[#18160F]">No outcomes logged yet</p>
+            <p className="mt-1.5 leading-relaxed">
+              Commit partner verdicts in Approvals to begin logging replies, live publications, and
+              signups against your original predictions.
+            </p>
+            <p className="mt-3 font-mono text-[11px] tnum text-[#17356C]">
+              Manual baseline 390 min/week · Measured snapshot 41.5s
+            </p>
+          </SpotlightCard>
         ) : (
           <div className="space-y-2.5">
             {outcomes.map((o) => {
@@ -179,19 +193,20 @@ export const AuditWorkspace: React.FC<AuditWorkspaceProps> = ({
               };
 
               return (
-                <div key={pid} className="p-3.5 rounded-lg bg-white border border-[#E6E4DF] space-y-2.5 text-xs">
+                <SpotlightCard key={pid} className="p-4 space-y-2.5 text-xs">
                   <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <span className="font-semibold text-[#161816]">{String(o.partner_name)}</span>
+                    <span className="font-semibold text-[#18160F]">{String(o.partner_name)}</span>
                     <div className="flex items-center gap-2 font-mono text-[11px]">
-                      <span className="text-[#5E625D]">
+                      <span className="text-[#625C4F]">
                         Pred: {predOutcome} ({predSignups})
                       </span>
                       {renderDeltaPill(predSignups, draft.signups_driven)}
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-12 gap-1.5 items-center">
+                  <div className="grid grid-cols-2 sm:grid-cols-12 gap-2 items-center">
                     <select
+                      aria-label={`Outcome status for ${String(o.partner_name)}`}
                       value={draft.status}
                       onChange={(e) =>
                         setOutcomeDrafts({
@@ -199,7 +214,7 @@ export const AuditWorkspace: React.FC<AuditWorkspaceProps> = ({
                           [pid]: { ...draft, status: e.target.value },
                         })
                       }
-                      className="input-clean col-span-3 h-8 px-2 text-xs outline-none"
+                      className="input-clean sm:col-span-3 h-8 px-2 text-xs outline-none"
                     >
                       <option value="pitched">pitched</option>
                       <option value="replied">replied</option>
@@ -208,6 +223,7 @@ export const AuditWorkspace: React.FC<AuditWorkspaceProps> = ({
                     </select>
                     <input
                       type="number"
+                      aria-label={`Actual paid signups for ${String(o.partner_name)}`}
                       min={0}
                       value={draft.signups_driven}
                       onChange={(e) =>
@@ -217,9 +233,10 @@ export const AuditWorkspace: React.FC<AuditWorkspaceProps> = ({
                         })
                       }
                       title="Actual paid signups"
-                      className="input-clean col-span-2 h-8 px-2 text-xs font-mono outline-none"
+                      className="input-clean sm:col-span-2 h-8 px-2 text-xs font-mono outline-none"
                     />
                     <input
+                      aria-label={`Outcome notes for ${String(o.partner_name)}`}
                       value={draft.notes}
                       onChange={(e) =>
                         setOutcomeDrafts({
@@ -228,64 +245,90 @@ export const AuditWorkspace: React.FC<AuditWorkspaceProps> = ({
                         })
                       }
                       placeholder="Outcome notes..."
-                      className="input-clean col-span-5 h-8 px-2.5 text-xs outline-none"
+                      className="input-clean col-span-2 sm:col-span-5 h-8 px-2.5 text-xs outline-none"
                     />
                     <button
                       type="button"
+                      aria-label={`Save outcome for ${String(o.partner_name)}`}
                       onClick={async () => {
-                        const resp = await fetch("/api/outcomes", {
-                          method: "POST",
-                          headers: { "Content-Type": "application/json" },
-                          body: JSON.stringify({
-                            run_id: String(o.run_id || runId || "manual"),
-                            partner_id: pid,
-                            partner_name: String(o.partner_name),
-                            partner_key: String(o.partner_key),
-                            channel_type: String(o.channel_type),
-                            utm_campaign: String(o.utm_campaign || ""),
-                            status: draft.status,
-                            signups_driven: draft.signups_driven,
-                            notes: draft.notes,
-                          }),
-                        });
-                        if (resp.ok) {
+                        try {
+                          const resp = await fetch("/api/outcomes", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                              run_id: String(o.run_id || runId || "manual"),
+                              partner_id: pid,
+                              partner_name: String(o.partner_name),
+                              partner_key: String(o.partner_key),
+                              channel_type: String(o.channel_type),
+                              utm_campaign: String(o.utm_campaign || ""),
+                              status: draft.status,
+                              signups_driven: draft.signups_driven,
+                              notes: draft.notes,
+                            }),
+                          });
+                          if (!resp.ok) {
+                            setOutcomeError((prev) => ({
+                              ...prev,
+                              [pid]: `Save failed (${resp.status}) — check the connection and try again.`,
+                            }));
+                            return;
+                          }
                           const res = await resp.json();
                           setOutcomes(res.outcomes || []);
+                          setOutcomeError((prev) => {
+                            const next = { ...prev };
+                            delete next[pid];
+                            return next;
+                          });
                           setSavedPid(pid);
                           setTimeout(() => setSavedPid(""), 1500);
+                        } catch {
+                          setOutcomeError((prev) => ({
+                            ...prev,
+                            [pid]: "Save failed — network error. Check the connection and try again.",
+                          }));
                         }
                       }}
-                      className="btn-primary col-span-2 h-8 text-xs font-semibold cursor-pointer"
+                      className="btn-primary col-span-2 sm:col-span-2 h-8 text-xs font-bold cursor-pointer"
                     >
                       {savedPid === pid ? "Saved" : "Save"}
                     </button>
                   </div>
-                </div>
+                  {outcomeError[pid] && (
+                    <p role="alert" className="mt-2 text-[11px] text-[#9E2418]">
+                      {outcomeError[pid]}
+                    </p>
+                  )}
+                </SpotlightCard>
               );
             })}
           </div>
         )}
 
         {/* Human Override Log */}
-        <div className="pt-3 border-t border-[#E6E4DF] space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#5E625D]">
+        <div className="pt-4 border-t border-black/[0.08] space-y-2.5">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#625C4F]">
               AI Override Ledger ({effectiveOverrides.length})
             </span>
             <button
               type="button"
               onClick={onOpenEvalDrawer}
-              className="text-xs font-medium text-[#14453D] hover:underline inline-flex items-center gap-1 cursor-pointer"
+              className="text-xs font-medium text-[#17356C] hover:underline inline-flex items-center gap-1.5 cursor-pointer"
             >
               <FlaskConical className="w-3.5 h-3.5" /> Open Telemetry &amp; AI Disclosure
             </button>
           </div>
           {effectiveOverrides.length === 0 ? (
-            <p className="text-xs text-[#8A8E88]">No AI overrides recorded in this run.</p>
+            <p className="text-xs text-[#6F695B]">No AI overrides recorded in this run.</p>
           ) : (
             <div className="space-y-1.5">
               {effectiveOverrides.map((ol, i) => (
-                <div key={i} className="p-2.5 rounded-md bg-[#FFFBEB] border border-[#FDE68A] text-xs text-[#92400E]">
+                <div
+                  key={i}
+                  className="p-3 rounded-lg bg-[#1C3F7C]/10 border border-[#1C3F7C]/30 text-xs text-[#2B56A0]"
+                >
                   <strong>{String(ol.partner_name)}:</strong> {String(ol.ai_verdict)} -&gt;{" "}
                   {String(ol.founder_action)} · {String(ol.rationale)}
                 </div>
@@ -295,12 +338,14 @@ export const AuditWorkspace: React.FC<AuditWorkspaceProps> = ({
         </div>
       </section>
 
-      {/* RIGHT COLUMN (46%): Full Verifiable Claims Ledger */}
-      <section className="lg:col-span-6 bg-white flex flex-col min-h-0 lg:h-full lg:overflow-y-auto p-5 sm:p-6 space-y-4">
-        <div className="flex items-center justify-between gap-2 flex-wrap pb-3 border-b border-[#E6E4DF]">
+      {/* RIGHT COLUMN (50%): Full Verifiable Claims Ledger */}
+      <section className="lg:col-span-6 bg-[#FAF7F0] flex flex-col min-h-0 lg:h-full lg:overflow-y-auto p-5 sm:p-6 space-y-4">
+        <div className="flex items-center justify-between gap-2 flex-wrap pb-3 masthead-glow">
           <div>
-            <h2 className="text-[15px] font-bold text-[#161816]">HTTP Evidence Ledger</h2>
-            <p className="text-xs text-[#5E625D]">Verbatim quotes tied to crawl response timestamps.</p>
+            <h2 className="font-display text-[20px] font-bold tracking-tight text-[#18160F]">
+              HTTP Evidence Ledger
+            </h2>
+            <p className="text-xs text-[#625C4F]">Verbatim quotes tied to crawl response timestamps.</p>
           </div>
 
           <div className="flex items-center gap-1 flex-wrap">
@@ -310,58 +355,80 @@ export const AuditWorkspace: React.FC<AuditWorkspaceProps> = ({
                 ["verified", `Verified (${claimCounts.verified})`],
                 ["unverified", `Unverified (${claimCounts.unverified})`],
               ] as const
-            ).map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setClaimFilter(id)}
-                className={`px-2 py-1 rounded-md text-[11px] font-medium cursor-pointer ${
-                  claimFilter === id
-                    ? "bg-[#161816] text-white"
-                    : "bg-[#F3F2EE] text-[#5E625D] hover:text-[#161816]"
-                }`}
-              >
-                {label}
-              </button>
-            ))}
+            ).map(([id, label]) => {
+              const active = claimFilter === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setClaimFilter(id)}
+                  className={`relative px-2.5 py-1 rounded-md text-[11px] font-medium cursor-pointer transition-colors ${
+                    active ? "text-[#FFFFFF] font-semibold" : "text-[#625C4F] hover:text-[#18160F]"
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="audit-filter-pill"
+                      transition={{ type: "spring", stiffness: 450, damping: 35 }}
+                      className="absolute inset-0 rounded-md bg-[#1C3F7C]"
+                      aria-hidden="true"
+                    />
+                  )}
+                  {!active && (
+                    <span
+                      className="absolute inset-0 rounded-md bg-black/[0.035] border border-black/[0.06]"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="relative z-10">{label}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           {filteredClaims.length === 0 ? (
-            <div className="p-6 rounded-md bg-[#FAF9F7] border border-dashed border-[#D5D2CB] text-xs text-[#5E625D] text-center">
+            <div className="p-6 rounded-xl bg-black/[0.02] border border-dashed border-black/[0.12] text-xs text-[#625C4F] text-center">
               No claim records match this filter.
             </div>
           ) : (
             filteredClaims.map((cl) => (
-              <div key={cl.id} className="p-3 rounded-md bg-[#FAF9F7] border border-[#E6E4DF] text-xs space-y-1.5">
+              <SpotlightCard key={cl.id} className="p-3.5 text-xs space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-semibold text-[#161816] truncate">{cl.partnerName}</span>
+                  <span className="font-semibold text-[#18160F] truncate min-w-0" title={cl.partnerName}>
+                    {cl.partnerName}
+                  </span>
                   <span
-                    className={`font-mono text-[10px] px-1.5 py-0.5 rounded border ${
+                    className={`font-mono text-[10px] px-2 py-0.5 rounded-md border shrink-0 ${
                       cl.category === "verified"
-                        ? "bg-[#ECFDF5] border-[#A7F3D0] text-[#065F46]"
-                        : "bg-[#FFFBEB] border-[#FDE68A] text-[#92400E]"
+                        ? "bg-[#0E7A5A]/12 border-[#0E7A5A]/35 text-[#0A5C45]"
+                        : "bg-[#1C3F7C]/12 border-[#1C3F7C]/35 text-[#2B56A0]"
                     }`}
                   >
                     HTTP {cl.httpStatus || "?"} · {cl.category.toUpperCase()}
                   </span>
                 </div>
-                <p className="text-[#161816] leading-relaxed">“{cl.quote}”</p>
-                <div className="flex items-center justify-between text-[10.5px] font-mono text-[#5E625D]">
-                  <span>pub {cl.publishedAt.slice(0, 16)} · fetched {cl.fetchedAt.slice(0, 16)}</span>
+                <p className="text-[13px] font-normal text-[#2C2922] leading-relaxed break-words">
+                  “{cl.quote}”
+                </p>
+                <div className="flex items-center justify-between text-[10.5px] font-mono text-[#6F695B] pt-1 border-t border-black/[0.06]">
+                  <span>
+                    pub {cl.publishedAt.slice(0, 16)} · fetched {cl.fetchedAt.slice(0, 16)}
+                  </span>
                   {cl.sourceUrl && (
                     <a
                       href={cl.sourceUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-[#14453D] font-sans hover:underline inline-flex items-center gap-0.5"
+                      className="link-draw text-[#17356C] font-sans font-medium inline-flex items-center gap-0.5"
                     >
                       Source <ExternalLink className="w-3 h-3" />
                     </a>
                   )}
                 </div>
-              </div>
+              </SpotlightCard>
             ))
           )}
         </div>

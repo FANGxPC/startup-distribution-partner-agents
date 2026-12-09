@@ -1,0 +1,249 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-09T02:10:00Z",
+  "title": "Design System: ReachBridge",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Deep Cobalt",
+        "canonical": "#1c3f7c"
+      },
+      "primary-deep": {
+        "role": "primary",
+        "displayName": "Deep",
+        "canonical": "#142f5f"
+      },
+      "primary-ink": {
+        "role": "primary",
+        "displayName": "Ink",
+        "canonical": "#17356c"
+      },
+      "primary-bright": {
+        "role": "primary",
+        "displayName": "Bright",
+        "canonical": "#2b56a0"
+      },
+      "primary-tint": {
+        "role": "primary",
+        "displayName": "Tint",
+        "canonical": "#e9eef7"
+      },
+      "positive": {
+        "role": "secondary",
+        "displayName": "Verified Emerald",
+        "canonical": "#0e7a5a"
+      },
+      "positive-deep": {
+        "role": "secondary",
+        "displayName": "Emerald Text",
+        "canonical": "#0a5c45"
+      },
+      "warn": {
+        "role": "secondary",
+        "displayName": "Caution Amber",
+        "canonical": "#b45309"
+      },
+      "warn-deep": {
+        "role": "secondary",
+        "displayName": "Amber Text",
+        "canonical": "#7a4700"
+      },
+      "danger": {
+        "role": "secondary",
+        "displayName": "Blocked Crimson",
+        "canonical": "#b02a1f"
+      },
+      "danger-deep": {
+        "role": "secondary",
+        "displayName": "Crimson Text",
+        "canonical": "#9e2418"
+      },
+      "canvas": {
+        "role": "neutral",
+        "displayName": "Warm Paper Canvas",
+        "canonical": "#f3f0e8"
+      },
+      "canvas-light": {
+        "role": "neutral",
+        "displayName": "Panel Paper",
+        "canonical": "#faf7f0"
+      },
+      "canvas-lighter": {
+        "role": "neutral",
+        "displayName": "Header Paper",
+        "canonical": "#fbf8f2"
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Graph Paper",
+        "canonical": "#f7f4ec"
+      },
+      "rail": {
+        "role": "neutral",
+        "displayName": "White Rail",
+        "canonical": "#ffffff"
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface",
+        "canonical": "#ffffff"
+      },
+      "surface-elevated": {
+        "role": "neutral",
+        "displayName": "Selected Surface",
+        "canonical": "#f4f1e8"
+      },
+      "text-ink": {
+        "role": "neutral",
+        "displayName": "Text Ink",
+        "canonical": "#18160f"
+      },
+      "text-body": {
+        "role": "neutral",
+        "displayName": "Text Body",
+        "canonical": "#2c2922"
+      },
+      "text-secondary": {
+        "role": "neutral",
+        "displayName": "Text Secondary",
+        "canonical": "#625c4f"
+      },
+      "text-muted": {
+        "role": "neutral",
+        "displayName": "Text Muted",
+        "canonical": "#6f695b"
+      },
+      "text-label": {
+        "role": "neutral",
+        "displayName": "Text Label",
+        "canonical": "#484337"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "fontFamily": "Host Grotesk, -apple-system, BlinkMacSystemFont, sans-serif",
+        "fontSize": "1.625rem",
+        "fontWeight": 700,
+        "letterSpacing": "-0.02em"
+      },
+      "headline": {
+        "fontFamily": "Host Grotesk, -apple-system, BlinkMacSystemFont, sans-serif",
+        "fontSize": "1.25rem",
+        "fontWeight": 700,
+        "letterSpacing": "-0.02em"
+      },
+      "body": {
+        "fontFamily": "Host Grotesk, -apple-system, BlinkMacSystemFont, sans-serif",
+        "fontSize": "0.75rem",
+        "fontWeight": 400
+      },
+      "mono": {
+        "fontFamily": "JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace",
+        "fontSize": "0.6875rem",
+        "fontWeight": 500
+      }
+    },
+    "shadows": [
+      {
+        "name": "paper-card",
+        "value": "0 2px 6px rgba(24,22,15,0.06)",
+        "purpose": "Soft ambient depth on warm paper cards."
+      },
+      {
+        "name": "btn-primary",
+        "value": "none",
+        "purpose": "Flat deep-cobalt primary CTAs with no lift or sheen."
+      }
+    ],
+    "motion": [
+      {
+        "name": "view-transition-workspace",
+        "value": "180ms out / 280ms cubic-bezier(0.16, 1, 0.3, 1) in",
+        "purpose": "Native View Transitions cross-morph across workspace and List/Graph switches."
+      },
+      {
+        "name": "spring-layout-pill",
+        "value": "spring(stiffness: 420-450, damping: 34-35)",
+        "purpose": "Shared-element sliding indicator across SidebarNav, workflow strip, filters, tabs, and drawer."
+      },
+      {
+        "name": "spotlight-sheen",
+        "value": "220ms opacity ease, 60fps CSS variable tracking",
+        "purpose": "Cursor-following radial spotlight across warm paper cards."
+      },
+      {
+        "name": "animated-number",
+        "value": "460ms exponential ease-out rAF",
+        "purpose": "Smooth telemetry count-up on KPI readouts and break-even metrics."
+      },
+      {
+        "name": "chart-draw",
+        "value": "1150ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Profit curve stroke draw-in via pathLength=100."
+      },
+      {
+        "name": "drawer-spring",
+        "value": "spring(stiffness: 380, damping: 34)",
+        "purpose": "InspectorDrawer slide-over entrance and exit over blurred backdrop."
+      }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "btn-primary",
+      "description": "Flat deep-cobalt primary CTA (#142f5f), 10px radius, no gradient or sheen, cobalt text on hover.",
+      "html": "<button class=\"btn-primary\">Find verified partners</button>",
+      "css": ".btn-primary{background:#142f5f;color:#ffffff;border:1px solid rgba(24,22,15,0.12);border-radius:10px;}"
+    },
+    {
+      "name": "Spotlight Card",
+      "kind": "card",
+      "refersTo": "paper-card",
+      "description": "Warm paper card with hairline border and cursor-tracking radial spotlight; container stationary on hover.",
+      "html": "<div class=\"paper-card spotlight-card\"></div>",
+      "css": ".paper-card{background:#ffffff;border:1px solid rgba(24,22,15,0.08);border-radius:10px;box-shadow:0 2px 6px rgba(24,22,15,0.06);}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Whitish Cobalt Command",
+    "overview": "ReachBridge as a clean warm-paper verification desk combining Host Grotesk geometric clarity, JetBrains Mono tabular telemetry, flat cobalt buttons, hairline borders, and purposeful motion only.",
+    "keyCharacteristics": [
+      "Warm paper canvas (#F3F0E8) with lighter paper panels and hairline borders.",
+      "Flat deep-cobalt (#142f5f) primary buttons, 10px radius, no gradient or sheen.",
+      "Spring shared pills, View Transitions morphing, animated KPI counters, and cursor-tracking spotlight cards.",
+      "Complete prefers-reduced-motion compliance and WCAG AA contrast on light surfaces.",
+      "Semantic verdict triads (emerald/amber/crimson) always paired with explicit tier text."
+    ],
+    "rules": [
+      {
+        "name": "The Semantic Triad Rule",
+        "body": "Every verdict renders with explicit tier text alongside emerald/amber/crimson surface triads; never rely on color alone.",
+        "section": "colors"
+      },
+      {
+        "name": "The Motion Discipline Rule",
+        "body": "Motion serves state continuity, data legibility, and tactile acknowledgment while staying disabled/gentle under prefers-reduced-motion.",
+        "section": "motion"
+      }
+    ],
+    "dos": [
+      "Keep all numbers, HTTP codes, timestamps, and currencies in JetBrains Mono with tabular numerals (.tnum).",
+      "Keep SpotlightCard containers stationary on hover while child bars and radial CSS variables animate.",
+      "Keep primary buttons flat deep cobalt with no gradient or sheen."
+    ],
+    "donts": [
+      "Don't add violet/lavender accents or generic gradient slop.",
+      "Don't add decorative motion or template dashboard cards.",
+      "Don't fabricate reach figures or auto-approve pending human gate proposals."
+    ]
+  }
+}

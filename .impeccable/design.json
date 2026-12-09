@@ -4,10 +4,10 @@
   "title": "Design System: ReachBridge",
   "extensions": {
     "colorMeta": {
-      "primary": { "role": "primary", "displayName": "Deep Teal", "canonical": "#1f201f" },
+      "primary": { "role": "primary", "displayName": "Deep Teal", "canonical": "#05668d" },
       "primary-deep": { "role": "primary", "displayName": "Signal Deep", "canonical": "#0A5E6B" },
-      "primary-ink": { "role": "primary", "displayName": "Signal Ink", "canonical": "#1f201f" },
-      "primary-bright": { "role": "primary", "displayName": "Signal Bright", "canonical": "#585d59" },
+      "primary-ink": { "role": "primary", "displayName": "Signal Ink", "canonical": "#05668d" },
+      "primary-bright": { "role": "primary", "displayName": "Signal Bright", "canonical": "#33586e" },
       "positive": { "role": "secondary", "displayName": "Verified Emerald", "canonical": "#1FA36B" },
       "positive-deep": { "role": "secondary", "displayName": "Emerald Solid", "canonical": "#12855c" },
       "positive-text": { "role": "secondary", "displayName": "Emerald Text", "canonical": "#0B7A55" },
@@ -15,16 +15,16 @@
       "warn-text": { "role": "secondary", "displayName": "Amber Text", "canonical": "#8A551C" },
       "danger": { "role": "secondary", "displayName": "Blocked Red", "canonical": "#D63A2A" },
       "danger-text": { "role": "secondary", "displayName": "Red Text", "canonical": "#C22E1E" },
-      "canvas": { "role": "neutral", "displayName": "Graphite Canvas", "canonical": "#e3e3e2" },
-      "rail": { "role": "neutral", "displayName": "Rail", "canonical": "#e3e3e2" },
-      "surface": { "role": "neutral", "displayName": "Graphite Panel", "canonical": "#ececea" },
+      "canvas": { "role": "neutral", "displayName": "Graphite Canvas", "canonical": "#ebf2fa" },
+      "rail": { "role": "neutral", "displayName": "Rail", "canonical": "#ebf2fa" },
+      "surface": { "role": "neutral", "displayName": "Graphite Panel", "canonical": "#eef4fb" },
       "surface-elevated": { "role": "neutral", "displayName": "Elevated Panel", "canonical": "#DCE9E5" },
       "surface-inset": { "role": "neutral", "displayName": "Inset", "canonical": "#FFFFFF" },
-      "text-ink": { "role": "neutral", "displayName": "Text Ink", "canonical": "#1f201f" },
-      "text-body": { "role": "neutral", "displayName": "Text Body", "canonical": "#353736" },
-      "text-label": { "role": "neutral", "displayName": "Text Label", "canonical": "#585d59" },
-      "text-secondary": { "role": "neutral", "displayName": "Text Secondary", "canonical": "#585d59" },
-      "text-muted": { "role": "neutral", "displayName": "Text Muted", "canonical": "#585d59" }
+      "text-ink": { "role": "neutral", "displayName": "Text Ink", "canonical": "#05668d" },
+      "text-body": { "role": "neutral", "displayName": "Text Body", "canonical": "#054a68" },
+      "text-label": { "role": "neutral", "displayName": "Text Label", "canonical": "#33586e" },
+      "text-secondary": { "role": "neutral", "displayName": "Text Secondary", "canonical": "#33586e" },
+      "text-muted": { "role": "neutral", "displayName": "Text Muted", "canonical": "#33586e" }
     },
     "typographyMeta": {
       "display": { "fontFamily": "Manrope, Inter, -apple-system, sans-serif", "fontSize": "2rem", "fontWeight": 700, "letterSpacing": "-0.035em" },
@@ -52,16 +52,16 @@
     ]
   },
   "components": [
-    { "name": "Primary Pill", "kind": "button", "refersTo": "btn-primary", "description": "Signal-orange pill, the single primary action per screen region; white bold text on #1f201f (AA), graphite when disabled.", "html": "<button class=\"btn-primary\">Find verified partners</button>", "css": ".btn-primary{background:linear-gradient(180deg,#14919B,#1f201f);color:#ffffff;border:1px solid rgba(255,170,120,0.28);border-radius:999px;}" },
-    { "name": "Filter Pill (active)", "kind": "button", "refersTo": "graphite-panel", "description": "Active filter/tab: soft-white fill with dark text. Orange is reserved for primary actions, never filters.", "html": "<button class=\"filter-pill-active\">Viable 16</button>", "css": ".filter-pill-active{background:#1f201f;color:#FFFFFF;border-radius:8px;}" },
-    { "name": "Graphite Panel", "kind": "card", "refersTo": "graphite-panel", "description": "Smoked graphite panel, 16px radius, white/8 hairline, inset top specular; optional cursor spotlight via .spotlight-card.", "html": "<div class=\"vault-panel spotlight-card\"></div>", "css": ".vault-panel{background:linear-gradient(180deg,#e3e3e2,#fcfcfc);border:1px solid rgba(255,255,255,0.08);border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.055),0 16px 36px -26px rgba(0,0,0,0.9);}" }
+    { "name": "Primary Pill", "kind": "button", "refersTo": "btn-primary", "description": "Signal-orange pill, the single primary action per screen region; white bold text on #05668d (AA), graphite when disabled.", "html": "<button class=\"btn-primary\">Find verified partners</button>", "css": ".btn-primary{background:linear-gradient(180deg,#14919B,#05668d);color:#ffffff;border:1px solid rgba(255,170,120,0.28);border-radius:999px;}" },
+    { "name": "Filter Pill (active)", "kind": "button", "refersTo": "graphite-panel", "description": "Active filter/tab: soft-white fill with dark text. Orange is reserved for primary actions, never filters.", "html": "<button class=\"filter-pill-active\">Viable 16</button>", "css": ".filter-pill-active{background:#05668d;color:#FFFFFF;border-radius:8px;}" },
+    { "name": "Graphite Panel", "kind": "card", "refersTo": "graphite-panel", "description": "Smoked graphite panel, 16px radius, white/8 hairline, inset top specular; optional cursor spotlight via .spotlight-card.", "html": "<div class=\"vault-panel spotlight-card\"></div>", "css": ".vault-panel{background:linear-gradient(180deg,#ebf2fa,#ffffff);border:1px solid rgba(255,255,255,0.08);border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.055),0 16px 36px -26px rgba(0,0,0,0.9);}" }
   ],
   "narrative": {
     "northStar": "Vaulto Mist Command",
     "overview": "ReachBridge as a Vaulto-grade graphite verification desk: grouped rail, omnibox header, KPI band with real tier waffle, smoked panels, one deep-teal action per screen, luminous verdict triads with explicit words, still graph edges, and purposeful motion only.",
     "keyCharacteristics": [
-      "Near-black canvas (#e3e3e2) with smoked panels (#ececea→#E2EDEA), white/8 hairlines, inset specular.",
-      "Deep teal (#1f201f, AA with white text) only for the primary action; filters/tabs active = soft white pill.",
+      "Near-black canvas (#ebf2fa) with smoked panels (#eef4fb→#E2EDEA), white/8 hairlines, inset specular.",
+      "Deep teal (#05668d, AA with white text) only for the primary action; filters/tabs active = soft white pill.",
       "Emerald/amber/red verdicts are luminous on dark and always paired with tier words; solids deepen for white text.",
       "Real data only: KPI band, waffle, charts render verified counts and economics — no copied Vaulto finance widgets.",
       "Complete prefers-reduced-motion compliance; WCAG AA contrast verified per token on graphite."

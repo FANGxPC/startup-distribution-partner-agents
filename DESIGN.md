@@ -1,41 +1,36 @@
 ---
 name: ReachBridge
-description: "Distribution Partner Verification & Deal Workbench — Whitish Cobalt Command design system"
+description: "Distribution Partner Verification & Deal Workbench — Vaulto Graphite Command design system"
 colors:
-  primary: "#1C3F7C"
-  primary-deep: "#142F5F"
-  primary-ink: "#17356C"
-  primary-bright: "#2B56A0"
-  primary-tint: "#E9EEF7"
-  positive: "#0E7A5A"
-  positive-deep: "#0A5C45"
-  positive-bg: "rgba(14,122,90,0.10)"
-  warn: "#B45309"
-  warn-deep: "#7A4700"
-  warn-bg: "rgba(180,83,9,0.10)"
-  danger: "#B02A1F"
-  danger-deep: "#9E2418"
-  danger-bg: "rgba(176,42,31,0.10)"
-  canvas: "#F3F0E8"
-  canvas-light: "#FAF7F0"
-  canvas-lighter: "#FBF8F2"
-  paper: "#F7F4EC"
-  rail: "#FFFFFF"
-  surface: "#FFFFFF"
-  surface-elevated: "#F4F1E8"
-  border-hairline: "rgba(24,22,15,0.08)"
-  border-strong: "rgba(24,22,15,0.12)"
-  text-ink: "#18160F"
-  text-body: "#2C2922"
-  text-secondary: "#625C4F"
-  text-muted: "#6F695B"
-  text-label: "#484337"
+  primary: "#DE4209"
+  primary-deep: "#B93406"
+  primary-ink: "#FF7A45"
+  primary-bright: "#FF8A5C"
+  positive: "#2FBF71"
+  positive-deep: "#12855C"
+  positive-text: "#3ECF8E"
+  warn: "#EFB44F"
+  warn-text: "#F7C873"
+  danger: "#FF5A45"
+  danger-text: "#FF8A75"
+  canvas: "#0A0A0B"
+  rail: "#0C0C0E"
+  surface: "#141518"
+  surface-elevated: "#1A1B1E"
+  surface-inset: "#0D0D0F"
+  border-hairline: "rgba(255,255,255,0.08)"
+  border-strong: "rgba(255,255,255,0.14)"
+  text-ink: "#F5F3EE"
+  text-body: "#D8D5CF"
+  text-secondary: "#9D9A92"
+  text-muted: "#8F8C85"
+  text-label: "#A8A59C"
 typography:
   display:
     fontFamily: "Host Grotesk, -apple-system, BlinkMacSystemFont, sans-serif"
-    fontSize: "1.625rem"
-    fontWeight: 700
-    letterSpacing: "-0.02em"
+    fontSize: "2rem"
+    fontWeight: 740
+    letterSpacing: "-0.035em"
   headline:
     fontFamily: "Host Grotesk, -apple-system, BlinkMacSystemFont, sans-serif"
     fontSize: "1.25rem"
@@ -51,10 +46,6 @@ typography:
     fontWeight: 400
   label:
     fontFamily: "JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace"
-    fontSize: "0.65625rem"
-    fontWeight: 600
-  mono:
-    fontFamily: "JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace"
     fontSize: "0.6875rem"
     fontWeight: 500
 rounded:
@@ -63,6 +54,7 @@ rounded:
   md: "8px"
   lg: "10px"
   xl: "12px"
+  panel: "16px"
   full: "9999px"
 spacing:
   xs: "4px"
@@ -77,65 +69,69 @@ spacing:
 
 ## Overview
 
-**Creative North Star: "Whitish Cobalt Command"**
+**Creative North Star: "Vaulto Graphite Command"**
 
-ReachBridge is a clean, warm whitish partner-verification desk where startup founders and hackathon judges inspect verified distribution evidence, competitor citation networks, and break-even deal math in one high-craft telemetry workbench. The aesthetic is light paper (`#F3F0E8` warm canvas) under deep desaturated cobalt brand (`#1C3F7C`), with flat buttons, hairline borders, and purposeful motion only. **Host Grotesk** carries sharp geometric headlines and reading copy; **JetBrains Mono** carries every recomputable metric, HTTP status, timestamp, and CPA limit with tabular numerals.
+ReachBridge is a near-black graphite partner-verification desk modelled on the Vaulto reference dashboard: smoked panels over a deep canvas, a grouped navigation rail, a centred URL omnibox, large white headline numbers over sentence-case muted labels, and one signal-orange primary action per screen. Every number, quote, and verdict is ReachBridge's own verified evidence — the reference supplies the craft (density, panel rhythm, chart discipline), never invented finance widgets. **Host Grotesk** carries display and reading copy; **JetBrains Mono** carries only real telemetry (HTTP codes, CPA, timestamps, word counts) with tabular numerals.
 
 **Key Characteristics:**
-- Warm paper canvas (`#F3F0E8`), lighter paper panels (`#FAF7F0`), hairline hairline borders (`rgba(24,22,15,0.08)`), and flat deep-cobalt primary buttons (`#142F5F`, 10px radius, no gradient or sheen).
-- Deep cobalt (`#1C3F7C`) brand for active states, focus rings (`2px solid #1C3F7C`), and conduit/lift accents; brighter cobalt (`#2B56A0`) for hover links; cobalt ink (`#17356C`) for current-step labels.
-- Semantic verdict triads that never rely on color alone: Verified Emerald (`#0E7A5A` / `#0A5C45`), Caution Amber (`#B45309` / `#7A4700`), Blocked Crimson (`#B02A1F` / `#9E2418`), always paired with explicit tier words (`OVERLAP`, `ADJACENT`, `DROPPED`, `PASS`, `FLAGGED`).
-- Full `prefers-reduced-motion` parity via CSS overrides that disable spatial travel and continuous loops while preserving clear state transitions.
+- Graphite canvas (`#0A0A0B`) with a soft top-centre luminance; smoked panels (`#141518 → #1C1D20`, 16px radius, 1px `white/8` hairlines, inset top specular).
+- Signal orange (`#DE4209` solid — white bold text at AA 4.6:1; `#FF7A45` for text/accents on dark) reserved for the single primary action (`.btn-primary` pill). Active filters/tabs use soft white pills, never orange.
+- Semantic verdict triad, always with explicit tier words: Verified Emerald (`#3ECF8E`), Caution Amber (`#EFB44F` / `#F7C873` text), Blocked Crimson (`#FF5A45` / `#FF8A75` text); solid verdict fills deepen for white text (`#12855C`, `#B45309`, `#C02718`).
+- Full `prefers-reduced-motion` parity; graph edges stay still (layout is the information).
 
 ## Colors
 
-### Primary (Cobalt)
-- **Deep Cobalt** (`#1C3F7C`): Brand primary — active pills, focus rings, conduit accents, masthead brand marks, primary button fill.
-- **Deep** (`#142F5F`): Primary button fill (flat, no gradient/sheen), stronger accents.
-- **Ink** (`#17356C`): Current-step labels, selected graph nodes, active conduit state.
-- **Bright** (`#2B56A0`): Hover links, secondary calls to action.
-- **Tint** (`#E9EEF7`): Subtle filled backgrounds for active/selected states.
+### Primary (Signal Orange)
+- **Signal** (`#DE4209`): `.btn-primary` fill, brand marks, active conduit, slider thumbs, focus-adjacent accents.
+- **Deep** (`#B93406`): pressed/active orange, stronger borders.
+- **Ink** (`#FF7A45`): links and accent text on dark (7.1:1 on panel).
+- **Bright** (`#FF8A5C`): hover accents, selected graph nodes.
 
-### Neutral (Warm Paper)
-- **Canvas** (`#F3F0E8`): Root application background — warm paper, not stark white.
-- **Canvas Light** (`#FAF7F0`): Detail panels and side sections.
-- **Canvas Lighter** (`#FBF8F2`): Command headers and shrink-wrapped surfaces.
-- **Paper** (`#F7F4EC`): Graph and neutral card surfaces.
-- **Rail** (`#FFFFFF`): Navigation rail — white with hairline border + 2px cobalt left rule on active pill.
-- **Surface** (`#FFFFFF`): Cards and raised containers.
-- **Surface Elevated** (`#F4F1E8`): Selected state fills.
+### Neutral (Graphite Stack)
+- **Canvas** (`#0A0A0B`): root background; body adds faint top luminance, orange corner wash, emerald lower wash, fine grain (soft-light, 3%).
+- **Rail** (`#0C0C0E`): navigation rail and workflow strip.
+- **Surface / Elevated / Inset**: `#141518` panels, `#1A1B1E` raised/selected, `#0D0D0F` inputs and tracks.
+- **Ink hierarchy**: `#F5F3EE` primary, `#D8D5CF` body, `#A8A59C` labels, `#9D9A92` secondary, `#8F8C85` muted (all ≥5.4:1 on panel).
 
-### Semantic Verdict Triads
-- **Verified Emerald** (`#0E7A5A`, text `#0A5C45`, bg `rgba(14,122,90,0.10)`): Competitor overlap, critic pass, profitable break-even zone.
-- **Caution Amber** (`#B45309`, text `#7A4700`, bg `rgba(180,83,9,0.10)`): Adjacent fit channels, paused Decision Gate, critic warnings, unverified-claim gaps.
-- **Blocked Crimson** (`#B02A1F`, text `#9E2418`, bg `rgba(176,42,31,0.10)`): Eliminated/dropped channels, critic-flagged rejections, loss regions, validation alerts.
+### Semantic Verdicts
+- **Verified**: emerald text `#3ECF8E`, solid `#12855C`, bg `rgba(62,207,142,0.10–0.13)`.
+- **Adjacent / Gate-paused**: amber `#EFB44F`, text `#F7C873`, solid override `#B45309`, bg `rgba(240,178,74,0.10)`.
+- **Blocked / Dropped**: red `#FF5A45`, text `#FF8A75`, solid reject `#C02718`, bg `rgba(255,90,69,0.10)`.
 
-### Ink Hierarchy
-- **Text Ink** (`#18160F`): Primary headings and dossier titles.
-- **Text Body** (`#2C2922`): Reading copy.
-- **Text Secondary** (`#625C4F`): Sub-labels, timestamps, channel meta.
-- **Text Muted** (`#6F695B`): Kicker labels, secondary hints.
-- **Text Label** (`#484337`): Form field labels.
+### Chart Telemetry
+ProfitChart on graphite: white/emerald profit zones, signal-red net line, luminous cyan gross line (`#33C6D9`), grid `white/7`, axis labels muted mono (real values only, locale-formatted). OverlapNetwork: emerald overlap edges, amber adjacent, white/24 startup edges, red dropped; nodes are dark panels (`#151619`, startup `#1D1E22` with orange border).
 
 ## Typography
 
-- **Display & UI Sans:** `Host Grotesk` (weights 400–800, `-0.02em` tight display tracking on `20px–26px` dossier and workspace heads).
-- **Tabular Telemetry Mono:** `JetBrains Mono` (`.tnum` `font-variant-numeric: tabular-nums`) for all prices, CPA limits, HTTP status codes, timestamps, word counts, and durations.
+- **Display & UI Sans:** `Host Grotesk` (400–800). Headline numbers are large (`30–32px`, tight tracking, tabular) in near-white; labels above them are sentence-case 11px muted sans with a small icon — never tracked-caps kickers except true telemetry/status records (`HTTP 200`, `PAUSED AT HUMAN DECISION GATE`, serials).
+- **Telemetry Mono:** `JetBrains Mono` + `.tnum` for prices, CPA, HTTP status, timestamps, counts in chips/tables.
 
 ## Motion
 
-- **View Transitions API (`runWithViewTransition`)**: Morphs workspace switches (`Discovery`, `Calculator`, `Approvals`, `Outreach`, `Outcomes`) and Discovery `List / Graph` transitions. A module-level `transitionActive` guard commits rapid navigation directly instead of swallowing it; flag resets on `finished`.
-- **Spring Shared Pills (`motion/react` `layoutId`)**: `stiffness: 420–450, damping: 34–35` glides active indicators across `SidebarNav`, the 5-step workflow conduit, Discovery filter/view pills, Kits tabs, Audit filters, and drawer sub-tabs.
-- **Spotlight Cards (`SpotlightCard`)**: Cursor-following radial spotlight via `--spot-x` / `--spot-y` DOM refs at 60fps with zero React re-renders; containers stay stationary while subtle bars sweep on hover.
-- **Numeric Easing (`AnimatedNumber`)**: Exponential ease-out `requestAnimationFrame` interpolation on KPI counters and break-even outputs.
-- **Data Motion**: Profit curve stroke draw-in; ReactFlow network edges stay still (layout is the information, not motion); accordion and drawer spring disclosures.
-- **Reduced Motion:** `@media (prefers-reduced-motion: reduce)` disables spins, pulses, scans, lifts, edge flow, and sheens while keeping state clarity (aria-pressed, borders, fills).
+- **View Transitions API** with a `transitionActive` guard so rapid navigation commits directly; flag resets on `finished`.
+- **Spring shared pills** (`layoutId`, stiffness 420–450) for rail, workflow strip, filters, tabs.
+- **Spotlight cards** (`--spot-x/--spot-y` DOM refs, 60fps, no re-renders); containers stay put, hover lifts 2px with an orange top rule (`lift-card`).
+- **AnimatedNumber** exponential count-ups; **chart draw-in** 1150ms; graph edges still; accordion/drawer springs.
+- **Reduced motion:** CSS kills spins, pulses, scans, lifts, conduit flow, radar sweep, seal orbit; state still reads via fill/border/text.
+
+## Components
+
+- **Primary pill (`.btn-primary`)**: the one orange action per screen; height 36px (44px touch), bold 12–13px white, ≤1px lift on hover, `scale(0.985)` press, graphite disabled fill (`#26272A`). Never two primaries competing in one viewport region (repeated row actions like Save-per-outcome-card are row-local).
+- **Secondary pill (`.btn-secondary`)**: graphite `#1A1B1E`, white/12 border, near-white text; Fetch URL, Mark as Reviewed, Pitch Page.
+- **Filter/tab pills**: inactive = white/[0.035] fill + white/6 border, muted text; active = soft white (`#F5F3EE`) fill with `#111214` text (Discovery tiers, Audit claim filters, Kits tabs, drawer tabs). Active nav rail item = white/9 pill, white icon/label, badge right-aligned.
+- **Panels (`.vault-panel` / `.paper-card`)**: 14–16px radius, gradient `#17181B → #121315`, white/8 border, inset top specular, soft black drop. One panel per idea; never card-in-card.
+- **KPI cards (Calculator)**: icon + sentence-case muted label, 32px white value (`stat-number`), mono subline with the real constraint (GP/signup, rev cap, max bounty). "Needs reach" is an honest empty state, never `unknown` grey text.
+- **Verdict segmented control (Approvals)**: Approve emerald solid / Override AI amber solid / Reject red solid when chosen (white text), graphite segments when not; decision-missing hint is amber, rationale/minutes errors turn red only after a commit attempt or user input.
+- **Tier chips & KPI band (Discovery)**: 29 real candidates as waffle cells (emerald/amber/red-45) with per-cell titles; tier words (`OVERLAP`, `ADJACENT`, `DROPPED`, `PASS`, `FLAGGED`) always accompany color.
+- **Verification seal**: dark disc, tier-colored arc + dashed orbit, centre = count + "of N verified" (never color alone).
+- **Inputs (`.input-clean`)**: inset `#0D0D0F`, white/12 border, orange focus ring; sliders thin track + orange thumb; selects inherit `color-scheme: dark`.
 
 ## Do's and Don'ts
 
-- **Do** carry verdicts with explicit labels (`OVERLAP`, `ADJACENT`, `DROPPED`, `PASS`, `FLAGGED`) alongside semantic color triads; never rely on color alone.
-- **Do** label unverified data honestly (`unknown` reach, `AI synthesis from feed`, `Unverified / Stripped Records`).
-- **Do** maintain `@media (prefers-reduced-motion: reduce)` fallbacks on every animated surface.
-- **Do** keep primary buttons flat deep cobalt (`#142F5F`), 10px radius, no gradient or sheen.
-- **Don't** introduce purple/violet accents, generic gradient slop, template dashboard cards, or decorative motion.
-- **Don't** fabricate reach figures or auto-approve pending human gate proposals.
+- **Do** keep exactly one signal-orange primary action prominent per screen region; filters/tabs go white.
+- **Do** pair every verdict color with its word; label unverified data honestly (`unknown` reach shown as "Needs reach", stripped claims counted).
+- **Do** keep mono for measurement telemetry only; sentence-case sans for labels.
+- **Do** preserve reduced-motion fallbacks and AA contrast on every new surface (check orange text on panel, amber/red text on alpha fills).
+- **Don't** copy Vaulto finance widgets (balances, sparklines, fake % deltas) — translate the craft, keep ReachBridge facts.
+- **Don't** add violet/lavender, generic gradients, glow halos, or decorative motion (flowing edges, scanning sweeps beyond the dossier entrance).
+- **Don't** fabricate reach figures or auto-approve the human gate.

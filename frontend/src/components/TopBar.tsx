@@ -40,39 +40,39 @@ export const TopBar: React.FC<TopBarProps> = ({
     status === "running"
       ? {
           label: "Running Scan",
-          cls: "bg-[#0E7A5A]/12 text-[#0B6B4F] border-[#0E7A5A]/35",
-          dot: "bg-[#0E7A5A]",
+          cls: "bg-[#2FBF71]/12 text-[#34C98A] border-[#2FBF71]/35",
+          dot: "bg-[#2FBF71]",
           pulse: true,
           target: null,
         }
       : status === "awaiting_human"
       ? {
           label: "Review Required",
-          cls: "bg-[#B45309]/12 text-[#7A4700] border-[#B45309]/35 hover:bg-[#B45309]/18",
-          dot: "bg-[#B45309]",
+          cls: "bg-[#EFB44F]/12 text-[#F7C873] border-[#EFB44F]/35 hover:bg-[#EFB44F]/18",
+          dot: "bg-[#EFB44F]",
           pulse: true,
           target: "checkpoint" as WorkspaceId,
         }
       : status === "completed"
       ? {
           label: "Committed",
-          cls: "bg-[#0E7A5A]/12 text-[#0B6B4F] border-[#0E7A5A]/35 hover:bg-[#0E7A5A]/18",
-          dot: "bg-[#0E7A5A]",
+          cls: "bg-[#2FBF71]/12 text-[#34C98A] border-[#2FBF71]/35 hover:bg-[#2FBF71]/18",
+          dot: "bg-[#2FBF71]",
           pulse: false,
           target: "kits" as WorkspaceId,
         }
       : status === "failed"
       ? {
           label: "Failed",
-          cls: "bg-[#B02A1F]/14 text-[#9E2418] border-[#B02A1F]/35",
-          dot: "bg-[#B02A1F]",
+          cls: "bg-[#FF5A45]/14 text-[#FF8A75] border-[#FF5A45]/35",
+          dot: "bg-[#FF5A45]",
           pulse: false,
           target: null,
         }
       : {
           label: "Idle",
-          cls: "bg-black/[0.05] text-[#484337] border-black/[0.12]",
-          dot: "bg-[#6F695B]",
+          cls: "bg-white/[0.05] text-[#A8A59C] border-white/[0.12]",
+          dot: "bg-[#8F8C85]",
           pulse: false,
           target: null,
         };
@@ -84,11 +84,11 @@ export const TopBar: React.FC<TopBarProps> = ({
         <button
           type="button"
           onClick={onOpenGuardrails}
-          className="text-left group flex items-center gap-2 min-w-0 cursor-pointer rounded-md px-1 -ml-1 py-0.5 hover:bg-black/[0.035] transition-colors"
+          className="text-left group flex items-center gap-2 min-w-0 cursor-pointer rounded-md px-1 -ml-1 py-0.5 hover:bg-white/[0.035] transition-colors"
           aria-label={`${profile.name || "Untitled startup"} — edit startup profile, competitors and margin limits`}
           title="Edit startup profile, competitors & margin ceilings"
         >
-          <span className="font-display text-[20px] font-bold tracking-tight text-[#18160F] group-hover:text-[#17356C] transition-colors truncate max-w-[240px]">
+          <span className="font-display text-[20px] font-bold tracking-tight text-[#F5F3EE] group-hover:text-[#FF7A45] transition-colors truncate max-w-[240px]">
             {profile.name || "Untitled Startup"}
           </span>
         </button>
@@ -97,7 +97,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           <button
             type="button"
             onClick={() => onNavigateWorkspace(statusChip.target!)}
-            className={`px-2.5 py-1 rounded-md border text-[11px] font-medium cursor-pointer shrink-0 inline-flex items-center gap-1.5 transition-colors ${statusChip.cls}`}
+            className={`px-2.5 py-1 rounded-full border text-[11px] font-medium cursor-pointer shrink-0 inline-flex items-center gap-1.5 transition-colors ${statusChip.cls}`}
             title="Jump to active workflow step"
           >
             <span className="relative flex h-2 w-2" aria-hidden="true">
@@ -109,7 +109,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             {statusChip.label}
           </button>
         ) : (
-          <span className={`px-2.5 py-1 rounded-md border text-[11px] font-medium shrink-0 inline-flex items-center gap-1.5 ${statusChip.cls}`}>
+          <span className={`px-2.5 py-1 rounded-full border text-[11px] font-medium shrink-0 inline-flex items-center gap-1.5 ${statusChip.cls}`}>
             <span className="relative flex h-2 w-2" aria-hidden="true">
               {statusChip.pulse && (
                 <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${statusChip.dot}`} />
@@ -121,17 +121,17 @@ export const TopBar: React.FC<TopBarProps> = ({
         )}
 
         {totalCandidatesCount > 0 && (
-          <div className="hidden xl:inline-flex items-center gap-2 text-[11.5px] font-mono text-[#484337] tnum ml-1 px-2.5 py-1 rounded-md bg-black/[0.035] border border-black/[0.08]">
+          <div className="hidden lg:inline-flex items-center gap-2 text-[11.5px] font-mono text-[#A8A59C] tnum ml-1 px-2.5 py-1 rounded-md bg-white/[0.035] border border-white/[0.08]">
             <span>
-              <AnimatedNumber value={viableCount} className="text-[#18160F] font-semibold" />
-              <span className="text-[#6F695B]">/{totalCandidatesCount} viable</span>
+              <AnimatedNumber value={viableCount} className="text-[#F5F3EE] font-semibold" />
+              <span className="text-[#8F8C85]">/{totalCandidatesCount} viable</span>
             </span>
-            <span className="text-black/20">·</span>
+            <span className="text-white/20">·</span>
             <span>
-              Max CPA <AnimatedNumber value={maxSafeCpa} decimals={2} prefix="€" className="text-[#17356C] font-semibold" />
+              Max CPA <AnimatedNumber value={maxSafeCpa} decimals={2} prefix="€" className="text-[#FF7A45] font-semibold" />
             </span>
-            <span className="text-black/20">·</span>
-            <span className="text-[#0B6B4F] font-semibold">
+            <span className="text-white/20">·</span>
+            <span className="text-[#34C98A] font-semibold">
               <AnimatedNumber value={aiSpendUsd} decimals={2} prefix="$" /> AI
             </span>
           </div>
@@ -141,7 +141,7 @@ export const TopBar: React.FC<TopBarProps> = ({
       {/* Center: Command URL Input + Audit Trigger */}
       <div className="order-3 sm:order-none w-full sm:w-auto flex flex-wrap sm:flex-nowrap items-center gap-2 sm:flex-1 sm:max-w-lg min-w-0">
         <div className="relative w-full sm:w-auto sm:flex-1 min-w-0">
-          <Globe className="w-3.5 h-3.5 text-[#6F695B] absolute left-3 top-2.5 pointer-events-none" />
+          <Globe className="w-3.5 h-3.5 text-[#8F8C85] absolute left-3 top-2.5 pointer-events-none" />
           <input
             aria-label="Startup URL"
             value={profile.url}
@@ -159,7 +159,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             className="btn-secondary h-9 sm:h-8.5 px-3 disabled:opacity-45 text-xs font-medium shrink-0 flex items-center justify-center gap-1.5 cursor-pointer"
             title="Auto-extract positioning & capabilities from URL"
           >
-            {extracting && <Loader2 className="w-3 h-3 animate-spin text-[#1C3F7C]" />}
+            {extracting && <Loader2 className="w-3 h-3 animate-spin text-[#FF7A45]" />}
             Fetch URL
           </button>
 
@@ -181,7 +181,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             <button
               type="button"
               onClick={onStopStream}
-              className="h-9 sm:h-8.5 px-2.5 rounded-lg bg-[#B02A1F]/15 border border-[#B02A1F]/40 text-[#9E2418] hover:bg-[#B02A1F]/25 cursor-pointer shrink-0 transition-colors"
+              className="h-9 sm:h-8.5 px-2.5 rounded-full bg-[#FF5A45]/15 border border-[#FF5A45]/40 text-[#FF8A75] hover:bg-[#FF5A45]/25 cursor-pointer shrink-0 transition-colors"
               aria-label="Stop live scan"
               title="Stop live stream"
             >
@@ -199,7 +199,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           onClick={() => onOpenDemoEval("presets")}
           className="btn-secondary h-8.5 px-3 text-xs font-medium flex items-center gap-1.5 cursor-pointer"
         >
-          <FlaskConical className="w-3.5 h-3.5 text-[#1C3F7C]" />
+          <FlaskConical className="w-3.5 h-3.5 text-[#FF8A5C]" />
           <span>Judge mode</span>
         </button>
       </div>

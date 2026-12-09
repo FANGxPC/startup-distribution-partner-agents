@@ -622,13 +622,13 @@ export default function App() {
 
   const activeStepIdx = WORKSPACE_STEPS.findIndex(([id]) => id === workspace);
   const rawAgentSecs = Number(runData?.run_meta?.agent_duration_secs || 0);
-  const measuredSecs = rawAgentSecs > 0 ? rawAgentSecs : 41.5;
+  const measuredSecs = rawAgentSecs;
   const rawManualMins = Number(runData?.run_meta?.manual_baseline_mins || 0);
   const manualMins = rawManualMins > 0 ? rawManualMins : Number(runParams.manual_baseline_mins || 390);
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen lg:h-screen flex flex-col lg:flex-row bg-[#F6F3EB] text-[#18160F] lg:overflow-hidden">
+      <div className="min-h-screen lg:h-screen flex flex-col lg:flex-row text-[#F5F3EE] lg:overflow-hidden">
         <SidebarNav
           workspace={workspace}
           setWorkspace={navigateWorkspace}
@@ -665,7 +665,7 @@ export default function App() {
           {/* Kinetic Workflow Conduit Strip */}
           <nav
             aria-label="Workflow progress"
-            className="hidden lg:flex items-center gap-1.5 border-b border-black/[0.08] bg-[#FBF9F4]/90 px-5 py-2 shrink-0"
+            className="hidden lg:flex items-center gap-1.5 border-b border-white/[0.08] bg-[#0C0C0E]/90 px-5 py-2 shrink-0"
           >
             {WORKSPACE_STEPS.map(([id, label], i) => {
               const isCurrent = workspace === id;
@@ -673,10 +673,10 @@ export default function App() {
               return (
                 <React.Fragment key={id}>
                   {i > 0 && (
-                    <div className="w-7 h-[2px] rounded-full bg-black/[0.05] overflow-hidden shrink-0" aria-hidden="true">
+                    <div className="w-7 h-[2px] rounded-full bg-white/[0.08] overflow-hidden shrink-0" aria-hidden="true">
                       <div
-                        className={`h-full transition-all duration-300 ${
-                          isPassed || isCurrent ? "w-full conduit-active" : "w-0"
+                        className={`h-full w-full origin-left transition-transform duration-300 ${
+                          isPassed || isCurrent ? "scale-x-100 conduit-active" : "scale-x-0"
                         }`}
                       />
                     </div>
@@ -687,17 +687,17 @@ export default function App() {
                     aria-current={isCurrent ? "step" : undefined}
                     className={`relative px-2.5 py-1 rounded-md text-[11.5px] cursor-pointer transition-colors inline-flex items-center gap-1.5 ${
                       isCurrent
-                        ? "text-[#17356C] font-semibold"
+                        ? "text-[#F5F3EE] font-semibold"
                         : isPassed
-                        ? "text-[#484337] hover:text-[#18160F] font-medium"
-                        : "text-[#6F695B] hover:text-[#18160F] font-medium"
+                        ? "text-[#A8A59C] hover:text-[#F5F3EE] font-medium"
+                        : "text-[#8F8C85] hover:text-[#F5F3EE] font-medium"
                     }`}
                   >
                     {isCurrent && (
                       <motion.span
                         layoutId="workflow-step-pill"
                         transition={{ type: "spring", stiffness: 450, damping: 35 }}
-                        className="absolute inset-0 rounded-md bg-white border border-black/[0.09] shadow-[0_1px_2px_rgba(24,22,15,0.05)]"
+                        className="absolute inset-0 rounded-md bg-white/[0.09] border border-white/[0.10] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
                         aria-hidden="true"
                       />
                     )}
@@ -708,13 +708,21 @@ export default function App() {
               );
             })}
 
-            <div className="ml-auto hidden xl:flex items-center gap-3.5 font-mono text-[10.5px] text-[#625C4F] tnum">
+            <div className="ml-auto hidden xl:flex items-center gap-3.5 font-mono text-[10.5px] text-[#9D9A92] tnum">
               <LiveClock active={effectiveStatus === "running" || effectiveStatus === "awaiting_human"} />
-              <span className="text-black/15" aria-hidden="true">|</span>
+              <span className="text-white/15" aria-hidden="true">|</span>
               <span className="inline-flex items-center gap-1.5">
-                <Sparkles className="w-3 h-3 text-[#1C3F7C]" />
-                <AnimatedNumber value={manualMins} suffix="m" /> manual →{" "}
-                <AnimatedNumber value={measuredSecs} decimals={1} suffix="s" className="text-[#0B6B4F] font-semibold" /> verified
+                <Sparkles className="w-3 h-3 text-[#FF8A5C]" />
+                {measuredSecs > 0 ? (
+                  <>
+                    <AnimatedNumber value={manualMins} suffix="m" /> manual →{" "}
+                    <AnimatedNumber value={measuredSecs} decimals={1} suffix="s" className="text-[#34C98A] font-semibold" /> verified
+                  </>
+                ) : (
+                  <>
+                    <AnimatedNumber value={manualMins} suffix="m" /> manual baseline
+                  </>
+                )}
               </span>
             </div>
           </nav>
@@ -722,16 +730,16 @@ export default function App() {
           {runError && (
             <div
               role="alert"
-              className="bg-[#B02A1F]/12 border-b border-[#B02A1F]/35 px-4 py-2 text-xs text-[#9E2418] flex items-center justify-between gap-2 shrink-0"
+              className="bg-[#FF5A45]/12 border-b border-[#FF5A45]/35 px-4 py-2 text-xs text-[#FF8A75] flex items-center justify-between gap-2 shrink-0"
             >
               <div className="flex items-center gap-2">
-                <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-[#B02A1F]" />
+                <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-[#FF5A45]" />
                 <span>{runError}</span>
               </div>
               <button
                 type="button"
                 onClick={handleLaunchScan}
-                className="text-[#9E2418] font-semibold hover:underline cursor-pointer shrink-0"
+                className="text-[#FF8A75] font-semibold hover:underline cursor-pointer shrink-0"
               >
                 Retry
               </button>
@@ -739,7 +747,7 @@ export default function App() {
                 type="button"
                 onClick={() => setRunError("")}
                 aria-label="Dismiss error"
-                className="text-[#9E2418] hover:text-[#18160F] cursor-pointer"
+                className="text-[#FF8A75] hover:text-[#F5F3EE] cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -751,8 +759,8 @@ export default function App() {
             <div key={workspace} className="vt-workspace workspace-in flex-1 min-h-0 flex flex-col">
               <Suspense
                 fallback={
-                  <div className="flex-1 flex items-center justify-center gap-2 p-8 text-xs text-[#625C4F]">
-                    <Loader2 className="w-4 h-4 animate-spin text-[#1C3F7C] shrink-0" />
+                  <div className="flex-1 flex items-center justify-center gap-2 p-8 text-xs text-[#9D9A92]">
+                    <Loader2 className="w-4 h-4 animate-spin text-[#DE4209] shrink-0" />
                     Loading workspace…
                   </div>
                 }

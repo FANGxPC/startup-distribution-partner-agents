@@ -10,7 +10,7 @@ interface SpotlightCardProps extends React.HTMLAttributes<HTMLDivElement> {
  * Uses direct DOM style mutation on pointer move so hover never triggers React re-renders.
  */
 export const SpotlightCard: React.FC<SpotlightCardProps> = ({
-  spotColor = "rgba(28, 63, 124, 0.13)",
+  spotColor = "rgba(255, 90, 40, 0.13)",
   className = "",
   style,
   onMouseMove,

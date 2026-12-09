@@ -2,6 +2,7 @@ import React from "react";
 import { motion } from "motion/react";
 import {
   Calculator,
+  ChevronRight,
   ClipboardCheck,
   Compass,
   FlaskConical,
@@ -89,7 +90,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
     <>
       {/* Desktop Collapsible Obsidian Rail */}
       <aside
-        className={`paper-shell hidden lg:flex flex-col justify-between shrink-0 border-r border-black/[0.08] h-screen sticky top-0 transition-[width] duration-200 ease-out z-20 ${
+        className={`paper-shell hidden lg:flex flex-col justify-between shrink-0 border-r border-white/[0.08] h-screen sticky top-0 transition-[width] duration-200 ease-out z-20 ${
           expanded ? "w-[224px]" : "w-[64px]"
         }`}
       >
@@ -100,16 +101,16 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
               <div className="flex items-center gap-2.5 min-w-0">
                 <div
                   className="w-7 h-7 rounded-[7px] font-mono text-[11px] font-bold flex items-center justify-center shrink-0 text-[#FFFFFF]"
-                  style={{ background: "#1C3F7C" }}
+                  style={{ background: "#DE4209" }}
                 >
                   RB
                 </div>
                 <div className="flex flex-col leading-tight min-w-0">
-                  <span className="font-display text-[17px] font-bold tracking-tight text-[#18160F] truncate">
+                  <span className="font-display text-[17px] font-bold tracking-tight text-[#F5F3EE] truncate">
                     ReachBridge
                   </span>
-                  <span className="font-mono text-[9.5px] uppercase tracking-widest text-[#1C3F7C] truncate">
-                    Partner Desk
+                  <span className="text-[10px] text-[#8F8C85] truncate">
+                    Partner desk
                   </span>
                 </div>
               </div>
@@ -121,14 +122,14 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
               aria-expanded={expanded}
               title={expanded ? "Collapse navigation rail" : "Expand navigation rail (ReachBridge)"}
               aria-label={expanded ? "Collapse navigation rail" : "Expand navigation rail"}
-              className="w-8 h-8 rounded-lg flex items-center justify-center text-[#6F695B] hover:text-[#18160F] hover:bg-black/[0.05] transition-colors cursor-pointer"
+              className="w-8 h-8 rounded-lg flex items-center justify-center text-[#8F8C85] hover:text-[#F5F3EE] hover:bg-white/[0.05] transition-colors cursor-pointer"
             >
               {expanded ? (
                 <PanelLeft className="w-4 h-4" />
               ) : (
                 <div
                   className="w-7 h-7 rounded-[7px] font-mono text-[10.5px] font-bold flex items-center justify-center text-[#FFFFFF]"
-                  style={{ background: "#1C3F7C" }}
+                  style={{ background: "#DE4209" }}
                 >
                   RB
                 </div>
@@ -141,33 +142,37 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
             {items.map(({ id, label, Icon, badge, paused }, idx) => {
               const active = workspace === id;
               return (
+                <React.Fragment key={id}>
+                  {expanded && (idx === 0 || idx === 3) && (
+                    <div className={`px-2.5 pb-1 text-[10px] font-medium text-[#77746C] ${idx === 0 ? "pt-0" : "pt-3"}`}>
+                      {idx === 0 ? "Desk" : "Correspondence"}
+                    </div>
+                  )}
                 <button
                   key={id}
                   type="button"
                   onClick={() => setWorkspace(id)}
                   aria-current={active || undefined}
                   aria-label={`${label}${badge ? `, ${badge}` : ""}${paused ? ", pending verdict" : ""}${active ? ", current workspace" : ""}`}
-                  title={!expanded ? `${label}${badge ? ` (${badge})` : ""}${paused ? " · Pending verdict" : ""} [${idx + 1}]` : undefined}
+                  title={!expanded ? `${label}${badge ? ` (${badge})` : ""}${paused ? " · Pending verdict" : ""}` : undefined}
                   className={`group relative w-full h-10 rounded-lg flex items-center ${
                     expanded ? "justify-between px-2.5" : "justify-center"
                   } text-[13px] font-medium transition-colors cursor-pointer ${
-                    active ? "text-[#18160F]" : "text-[#625C4F] hover:text-[#18160F]"
+                    active ? "text-[#F5F3EE]" : "text-[#9D9A92] hover:text-[#F5F3EE]"
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="sidebar-active-pill"
                       transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                      className="absolute inset-0 rounded-lg bg-white border border-black/[0.09] shadow-[0_1px_2px_rgba(24,22,15,0.06)]"
+                      className="absolute inset-0 rounded-lg bg-white/[0.09] border border-white/[0.10] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
                       aria-hidden="true"
-                    >
-                      <span className="absolute left-0 top-2.5 bottom-2.5 w-[2px] rounded-r-full bg-[#1C3F7C]" />
-                    </motion.span>
+                    />
                   )}
 
                   {!active && (
                     <span
-                      className="absolute inset-0 rounded-lg bg-black/[0.035] opacity-0 group-hover:opacity-100 transition-opacity"
+                      className="absolute inset-0 rounded-lg bg-white/[0.035] opacity-0 group-hover:opacity-100 transition-opacity"
                       aria-hidden="true"
                     />
                   )}
@@ -175,29 +180,24 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
                   <div className="relative z-10 flex items-center gap-2.5 min-w-0">
                     <Icon
                       className={`w-4 h-4 shrink-0 transition-colors ${
-                        active
-                          ? "text-[#1C3F7C]"
-                          : paused
-                          ? "text-[#9A5B00]"
-                          : "text-[#6F695B] group-hover:text-[#18160F]"
+                        paused
+                          ? "text-[#EFB44F]"
+                          : active
+                          ? "text-[#F5F3EE]"
+                          : "text-[#8F8C85] group-hover:text-[#F5F3EE]"
                       }`}
                     />
-                    {expanded && (
-                      <span className="truncate font-medium">
-                        <span className="font-mono text-[10px] text-[#6F695B] mr-1.5 tnum">0{idx + 1}</span>
-                        {label}
-                      </span>
-                    )}
+                    {expanded && <span className="truncate">{label}</span>}
                   </div>
 
                   {expanded && badge !== undefined && badge > 0 && (
                     <span
                       className={`relative z-10 font-mono text-[10.5px] px-1.5 py-0.5 rounded-md border tnum ${
                         paused
-                          ? "bg-[#B45309]/12 border-[#B45309]/35 text-[#7A4700] font-semibold"
+                          ? "bg-[#EFB44F]/12 border-[#EFB44F]/35 text-[#F7C873] font-semibold"
                           : active
-                          ? "bg-black/[0.06] border-black/[0.14] text-[#18160F] font-semibold"
-                          : "bg-black/[0.03] border-black/[0.06] text-[#6F695B]"
+                          ? "bg-white/[0.06] border-white/[0.14] text-[#F5F3EE] font-semibold"
+                          : "bg-white/[0.03] border-white/[0.06] text-[#8F8C85]"
                       }`}
                     >
                       {badge}
@@ -205,7 +205,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
                   )}
 
                   {!expanded && badge !== undefined && badge > 0 && (
-                    <span className="z-10 absolute bottom-1 right-1 font-mono text-[9px] font-bold text-[#9A5B00] tnum">
+                    <span className="z-10 absolute bottom-1 right-1 font-mono text-[9px] font-bold text-[#EFB44F] tnum">
                       {badge}
                     </span>
                   )}
@@ -215,18 +215,19 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
                       className="z-10 absolute top-1.5 right-1.5 flex h-2 w-2"
                       aria-label="Awaiting human verdict"
                     >
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#B45309] opacity-75" />
-                      <span className="relative inline-flex rounded-full h-2 w-2 bg-[#B45309]" />
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#EFB44F] opacity-75" />
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-[#EFB44F]" />
                     </span>
                   )}
                 </button>
+                </React.Fragment>
               );
             })}
           </nav>
         </div>
 
         {/* Bottom Secondary Utilities */}
-        <div className="p-3 border-t border-black/[0.08] space-y-1">
+        <div className="p-3 border-t border-white/[0.08] space-y-1">
           <button
             type="button"
             onClick={onOpenGuardrails}
@@ -234,24 +235,41 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
             title={!expanded ? "Target & Guardrails" : undefined}
             className={`w-full h-9 rounded-lg flex items-center ${
               expanded ? "gap-2.5 px-2.5" : "justify-center"
-            } text-[12.5px] font-medium text-[#625C4F] hover:text-[#18160F] hover:bg-black/[0.04] transition-colors cursor-pointer`}
+            } text-[12.5px] font-medium text-[#9D9A92] hover:text-[#F5F3EE] hover:bg-white/[0.04] transition-colors cursor-pointer`}
           >
-            <SlidersHorizontal className="w-4 h-4 shrink-0 text-[#6F695B]" />
+            <SlidersHorizontal className="w-4 h-4 shrink-0 text-[#8F8C85]" />
             {expanded && <span className="truncate">Target &amp; Limits</span>}
           </button>
 
-          <button
-            type="button"
-            onClick={() => onOpenDemoEval("presets")}
-            aria-label="Demo and Eval"
-            title={!expanded ? "Demo, Pipeline Trace & Evaluation" : undefined}
-            className={`w-full h-9 rounded-lg flex items-center ${
-              expanded ? "gap-2.5 px-2.5" : "justify-center"
-            } text-[12.5px] font-medium text-[#625C4F] hover:text-[#18160F] hover:bg-black/[0.04] transition-colors cursor-pointer`}
-          >
-            <FlaskConical className="w-4 h-4 shrink-0 text-[#1C3F7C]" />
-            {expanded && <span className="truncate">Judge mode</span>}
-          </button>
+          {expanded ? (
+            <button
+              type="button"
+              onClick={() => onOpenDemoEval("presets")}
+              aria-label="Judge mode — demo snapshot, pipeline trace and evaluation"
+              className="lift-card w-full text-left rounded-2xl border border-white/[0.10] bg-gradient-to-b from-white/[0.07] to-white/[0.03] p-3 flex items-center gap-2.5 hover:border-white/[0.18] transition-colors cursor-pointer"
+            >
+              <span className="w-8 h-8 rounded-lg bg-[#DE4209]/15 border border-[#DE4209]/30 flex items-center justify-center shrink-0">
+                <FlaskConical className="w-4 h-4 text-[#FF8A5C]" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[12.5px] font-semibold text-[#F5F3EE]">Judge mode</span>
+                <span className="block text-[10.5px] leading-snug text-[#9D9A92] mt-0.5">
+                  Demo snapshot, pipeline trace, eval — $0.00 AI spend
+                </span>
+              </span>
+              <ChevronRight className="w-4 h-4 shrink-0 text-[#8F8C85]" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => onOpenDemoEval("presets")}
+              aria-label="Demo and Eval"
+              title="Demo, Pipeline Trace & Evaluation"
+              className="w-full h-9 rounded-lg flex items-center justify-center text-[#9D9A92] hover:text-[#F5F3EE] hover:bg-white/[0.04] transition-colors cursor-pointer"
+            >
+              <FlaskConical className="w-4 h-4 shrink-0 text-[#FF8A5C]" />
+            </button>
+          )}
 
           <button
             type="button"
@@ -260,17 +278,17 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
             title={!expanded ? `Provider Keys (${isZeroKey ? "Zero-Key Mode" : availableProviders.join(", ")})` : undefined}
             className={`relative w-full h-9 rounded-lg flex items-center ${
               expanded ? "justify-between px-2.5" : "justify-center"
-            } text-[12.5px] font-medium text-[#625C4F] hover:text-[#18160F] hover:bg-black/[0.04] transition-colors cursor-pointer`}
+            } text-[12.5px] font-medium text-[#9D9A92] hover:text-[#F5F3EE] hover:bg-white/[0.04] transition-colors cursor-pointer`}
           >
             <div className="flex items-center gap-2.5 min-w-0">
-              <KeyRound className="w-4 h-4 shrink-0 text-[#6F695B]" />
+              <KeyRound className="w-4 h-4 shrink-0 text-[#8F8C85]" />
               {expanded && <span className="truncate">Model Keys</span>}
             </div>
             <span
               className={`w-2 h-2 rounded-full ${
                 isZeroKey
-                  ? "bg-[#B45309] shadow-[0_0_8px_rgba(180,83,9,0.4)]"
-                  : "bg-[#0E7A5A] shadow-[0_0_8px_rgba(14,122,90,0.75)]"
+                  ? "bg-[#EFB44F] shadow-[0_0_8px_rgba(240, 178, 74,0.4)]"
+                  : "bg-[#2FBF71] shadow-[0_0_8px_rgba(62, 207, 142,0.75)]"
               } ${expanded ? "" : "absolute top-2 right-2"}`}
             />
           </button>
@@ -278,16 +296,16 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
       </aside>
 
       {/* Mobile Compact Top Nav Strip (< lg) */}
-      <div className="paper-shell lg:hidden border-b border-black/[0.08] px-3 py-2.5 space-y-2.5 z-20">
+      <div className="paper-shell lg:hidden border-b border-white/[0.08] px-3 py-2.5 space-y-2.5 z-20">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <div
               className="w-6 h-6 rounded-[6px] font-mono text-[10px] font-bold flex items-center justify-center text-[#FFFFFF]"
-              style={{ background: "#1C3F7C" }}
+              style={{ background: "#DE4209" }}
             >
               RB
             </div>
-            <span className="font-display text-base font-bold tracking-tight text-[#18160F]">ReachBridge</span>
+            <span className="font-display text-base font-bold tracking-tight text-[#F5F3EE]">ReachBridge</span>
           </div>
           <div className="flex items-center gap-1.5">
             <button
@@ -302,12 +320,12 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
               onClick={() => onOpenDemoEval("presets")}
               className="btn-secondary px-2.5 py-1.5 text-[11px] font-medium flex items-center gap-1 cursor-pointer"
             >
-              <FlaskConical className="w-3 h-3 text-[#1C3F7C]" /> Judge mode
+              <FlaskConical className="w-3 h-3 text-[#DE4209]" /> Judge mode
             </button>
           </div>
         </div>
 
-        <nav className="flex flex-wrap gap-1">
+        <nav className="flex flex-nowrap gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden -mx-3 px-3 [mask-image:linear-gradient(to_right,black_85%,transparent_100%)]">
           {items.map(({ id, label, badge, paused }) => {
             const active = workspace === id;
             return (
@@ -316,15 +334,15 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
                 type="button"
                 aria-current={active || undefined}
                 onClick={() => setWorkspace(id)}
-                className={`relative px-2.5 py-1.5 rounded-lg text-[11.5px] font-medium cursor-pointer flex items-center gap-1.5 transition-colors ${
-                  active ? "text-[#18160F] font-semibold" : "text-[#625C4F]"
+                className={`relative shrink-0 whitespace-nowrap min-h-[36px] px-3 py-1.5 rounded-full text-[11.5px] font-medium cursor-pointer flex items-center gap-1.5 transition-colors ${
+                  active ? "text-[#F5F3EE] font-semibold" : "text-[#9D9A92]"
                 }`}
               >
                 {active && (
                   <motion.span
                     layoutId="mobile-nav-pill"
                     transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                    className="absolute inset-0 rounded-lg bg-black/[0.06] border border-black/[0.14]"
+                    className="absolute inset-0 rounded-full bg-white/[0.09] border border-white/[0.12]"
                     aria-hidden="true"
                   />
                 )}
@@ -332,7 +350,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
                 {badge !== undefined && badge > 0 && (
                   <span
                     className={`relative z-10 font-mono text-[10px] tnum ${
-                      paused ? "text-[#9A5B00] font-bold" : "text-[#6F695B]"
+                      paused ? "text-[#EFB44F] font-bold" : "text-[#8F8C85]"
                     }`}
                   >
                     {badge}

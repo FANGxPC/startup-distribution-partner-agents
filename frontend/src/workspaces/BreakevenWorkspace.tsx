@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Calculator, Check, ChevronDown, Copy, Euro, Loader2, Percent, Users, X } from "lucide-react";
+import { BarChart3, Calculator, Check, ChevronDown, Copy, Euro, Loader2, Percent, Users, X } from "lucide-react";
 import { ProfitChart } from "../components/ProfitChart";
 import { AnimatedNumber } from "../components/motion/AnimatedNumber";
 import { SpotlightCard } from "../components/motion/SpotlightCard";
@@ -191,6 +191,32 @@ export const BreakevenWorkspace: React.FC<BreakevenWorkspaceProps> = ({
     }
     return map;
   }, [activeResult.sensitivity_table]);
+
+  // Paired bar panel: per-conversion bars beside the frontier curve.
+  // Known reach -> net EUR from the sensitivity matrix at the nearest CTR axis.
+  // Unknown reach -> break-even reach required at each conversion (current CTR).
+  const nearestCtrAxis = CTR_AXES.reduce(
+    (best, c) => (Math.abs(c - negCtr) < Math.abs(best - negCtr) ? c : best),
+    CTR_AXES[0]
+  );
+  const pairedBars = CONV_AXES.map((conv) => ({
+    conv,
+    net: matrixLookup.get(`${nearestCtrAxis}-${conv}`)?.net_profit_eur ?? 0,
+    reqReach:
+      negCtr > 0 && conv > 0
+        ? activeResult.required_break_even_signups / ((negCtr / 100) * (conv / 100))
+        : 0,
+  }));
+  const pairedActiveIdx = CONV_AXES.reduce(
+    (bestIdx, conv, i) => (Math.abs(conv - negConv) < Math.abs(CONV_AXES[bestIdx] - negConv) ? i : bestIdx),
+    0
+  );
+  const pairedMax = Math.max(
+    1,
+    ...pairedBars.map((b) => (activeResult.reach_known ? Math.abs(b.net) : b.reqReach))
+  );
+  const formatReach = (v: number) =>
+    v >= 1000 ? `${(v / 1000).toFixed(1).replace(/\.0$/, "")}k` : `${Math.round(v)}`;
 
   const handleReachChange = (rawVal: string) => {
     setNegReach(rawVal);
@@ -522,20 +548,99 @@ export const BreakevenWorkspace: React.FC<BreakevenWorkspaceProps> = ({
             <p className="max-w-[88ch]">{activeResult.recommendation}</p>
           </div>
 
-          <ProfitChart
-            reach={parsedNegReach ?? 0}
-            ctrPct={negCtr}
-            ltvEur={profile.ltv_eur}
-            marginPct={profile.gross_margin_pct}
-            askedFee={negFee}
-            maxSafeFee={activeResult.max_safe_flat_fee_eur ?? 0}
-            assumedConvPct={negConv}
-            askedRevPct={negRev}
-            maxSafeRevPct={marginLimits.max_safe_rev_share_pct}
-            gpPerSignupEur={activeResult.gp_per_signup_eur}
-            riskBuffer={runParams.risk_buffer}
-            reachKnown={activeResult.reach_known}
-          />
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-5 items-stretch">
+            <div className="xl:col-span-2 min-w-0">
+              <ProfitChart
+                reach={parsedNegReach ?? 0}
+                ctrPct={negCtr}
+                ltvEur={profile.ltv_eur}
+                marginPct={profile.gross_margin_pct}
+                askedFee={negFee}
+                maxSafeFee={activeResult.max_safe_flat_fee_eur ?? 0}
+                assumedConvPct={negConv}
+                askedRevPct={negRev}
+                maxSafeRevPct={marginLimits.max_safe_rev_share_pct}
+                gpPerSignupEur={activeResult.gp_per_signup_eur}
+                riskBuffer={runParams.risk_buffer}
+                reachKnown={activeResult.reach_known}
+              />
+            </div>
+
+            <SpotlightCard className="p-4 flex flex-col">
+              <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#8F8C85]">
+                <BarChart3 className="w-3.5 h-3.5" aria-hidden="true" />
+                {activeResult.reach_known ? "Net profit by conversion" : "Break-even reach by conversion"}
+              </div>
+              <div className="mt-1.5 flex items-baseline flex-wrap gap-x-2">
+                <span className="font-display text-[24px] leading-none font-bold text-[#F5F3EE] tnum">
+                  {activeResult.reach_known
+                    ? `${pairedBars[pairedActiveIdx].net < 0 ? "-" : ""}€${Math.abs(pairedBars[pairedActiveIdx].net).toFixed(0)}`
+                    : formatReach(pairedBars[pairedActiveIdx].reqReach)}
+                </span>
+                <span className="text-[11px] text-[#8F8C85]">
+                  {activeResult.reach_known
+                    ? `at ${CONV_AXES[pairedActiveIdx]}% conv · ${nearestCtrAxis}% CTR`
+                    : `reach needed at ${CONV_AXES[pairedActiveIdx]}% conv`}
+                </span>
+              </div>
+
+              <div
+                className="mt-4 flex flex-1 items-end gap-3"
+                role="img"
+                aria-label={
+                  activeResult.reach_known
+                    ? `Net profit at the asked fee across conversion rates 1, 2, 3 and 5 percent, at ${nearestCtrAxis}% CTR.`
+                    : `Break-even reach needed at conversion rates 1, 2, 3 and 5 percent, at your current ${negCtr}% CTR.`
+                }
+              >
+                {pairedBars.map((b, i) => {
+                  const known = activeResult.reach_known;
+                  const val = known ? Math.abs(b.net) : b.reqReach;
+                  const hPct = Math.max(6, Math.round((val / pairedMax) * 100));
+                  const isActive = i === pairedActiveIdx;
+                  const color = known
+                    ? b.net >= 0
+                      ? "#2FBF71"
+                      : "#FF5A45"
+                    : isActive
+                    ? "#DE4209"
+                    : "#43444A";
+                  return (
+                    <div key={b.conv} className="flex flex-1 flex-col items-center gap-1.5 min-w-0">
+                      <span
+                        className={`font-mono text-[10px] tnum ${
+                          isActive ? "text-[#F5F3EE] font-semibold" : "text-[#8F8C85]"
+                        }`}
+                      >
+                        {known
+                          ? `${b.net < 0 ? "-" : ""}€${Math.abs(b.net).toFixed(0)}`
+                          : formatReach(b.reqReach)}
+                      </span>
+                      <div className="flex h-[124px] w-full items-end justify-center">
+                        <div
+                          className={`w-full max-w-[30px] rounded-t-md ${isActive ? "ring-1 ring-white/50" : ""}`}
+                          style={{ height: `${hPct}%`, background: color, opacity: isActive ? 1 : 0.65 }}
+                        />
+                      </div>
+                      <span
+                        className={`text-[10.5px] ${
+                          isActive ? "text-[#F5F3EE] font-semibold" : "text-[#8F8C85]"
+                        }`}
+                      >
+                        {b.conv}%
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <p className="mt-3 text-[10.5px] leading-snug text-[#8F8C85]">
+                {activeResult.reach_known
+                  ? "Net EUR at the asked fee across conversion rates (nearest CTR axis)."
+                  : "Reach needed to break even at each conversion rate, at your current CTR. Higher conversion lowers the bar."}
+              </p>
+            </SpotlightCard>
+          </div>
 
           {activeResult.sensitivity_table && activeResult.sensitivity_table.length > 0 && (
             <SpotlightCard className="p-4 space-y-3">

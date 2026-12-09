@@ -91,7 +91,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
       {/* Desktop Collapsible Obsidian Rail */}
       <aside
         className={`paper-shell hidden lg:flex flex-col justify-between shrink-0 border-r border-white/[0.08] h-screen sticky top-0 transition-[width] duration-200 ease-out z-20 ${
-          expanded ? "w-[224px]" : "w-[64px]"
+          expanded ? "w-[216px]" : "w-[64px]"
         }`}
       >
         <div className="p-3 space-y-5">
@@ -144,7 +144,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
               return (
                 <React.Fragment key={id}>
                   {expanded && (idx === 0 || idx === 3) && (
-                    <div className={`px-2.5 pb-1 text-[10px] font-medium text-[#77746C] ${idx === 0 ? "pt-0" : "pt-3"}`}>
+                    <div className={`px-2.5 pb-1 text-[10.5px] font-medium text-[#8F8C85] ${idx === 0 ? "pt-0" : "pt-3"}`}>
                       {idx === 0 ? "Desk" : "Correspondence"}
                     </div>
                   )}
@@ -228,6 +228,9 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
 
         {/* Bottom Secondary Utilities */}
         <div className="p-3 border-t border-white/[0.08] space-y-1">
+          {expanded && (
+            <div className="px-2.5 pb-1 text-[10.5px] font-medium text-[#8F8C85]">System</div>
+          )}
           <button
             type="button"
             onClick={onOpenGuardrails}

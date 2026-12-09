@@ -2,6 +2,7 @@ import React, { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowRight,
+  Ban,
   ChevronDown,
   ExternalLink,
   Gauge,
@@ -13,7 +14,9 @@ import {
   Radio,
   Search,
   ShieldAlert,
+  Shuffle,
   Sparkles,
+  Target,
   X,
 } from "lucide-react";
 import {
@@ -300,36 +303,57 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
           <div className="flex items-baseline gap-1.5 mt-0.5">
             <AnimatedNumber
               value={counts.viable}
-              className="font-display text-[30px] leading-none font-bold tracking-tight text-[#F5F3EE]"
+              className="font-display text-[34px] leading-none font-bold tracking-tight text-[#F5F3EE]"
             />
             <span className="text-sm text-[#8F8C85] tnum">/ {counts.all} found</span>
           </div>
         </div>
         <div className="hidden md:block w-px self-stretch bg-white/[0.08]" aria-hidden="true" />
-        <div>
-          <div className="flex items-center gap-1.5 text-[11px] text-[#8F8C85]">
-            <span className="w-2 h-2 rounded-[3px] bg-[#2FBF71]" aria-hidden="true" /> Overlap
-          </div>
-          <div className="mt-1 font-display text-[20px] leading-none font-semibold text-[#F5F3EE] tnum">
-            {counts.green}
-          </div>
-        </div>
-        <div>
-          <div className="flex items-center gap-1.5 text-[11px] text-[#8F8C85]">
-            <span className="w-2 h-2 rounded-[3px] bg-[#EFB44F]" aria-hidden="true" /> Adjacent
-          </div>
-          <div className="mt-1 font-display text-[20px] leading-none font-semibold text-[#F5F3EE] tnum">
-            {counts.amber}
-          </div>
-        </div>
-        <div>
-          <div className="flex items-center gap-1.5 text-[11px] text-[#8F8C85]">
-            <span className="w-2 h-2 rounded-[3px] bg-[#FF5A45]/60" aria-hidden="true" /> Dropped
-          </div>
-          <div className="mt-1 font-display text-[20px] leading-none font-semibold text-[#F5F3EE] tnum">
-            {counts.red}
-          </div>
-        </div>
+        {[
+          {
+            label: "Overlap",
+            Icon: Target,
+            iconCls: "text-[#3ECF8E]",
+            barCls: "bg-[#2FBF71]",
+            value: counts.green,
+            sub: "with competitor citation",
+          },
+          {
+            label: "Adjacent",
+            Icon: Shuffle,
+            iconCls: "text-[#F2C572]",
+            barCls: "bg-[#EFB44F]",
+            value: counts.amber,
+            sub: "fit is your call",
+          },
+          {
+            label: "Dropped",
+            Icon: Ban,
+            iconCls: "text-[#FF8A75]",
+            barCls: "bg-[#FF5A45]/70",
+            value: counts.red,
+            sub: "inactive or critic-killed",
+          },
+        ].map(({ label, Icon, iconCls, barCls, value, sub }) => {
+          const pct = counts.all > 0 ? Math.round((value / counts.all) * 100) : 0;
+          return (
+            <div key={label} className="vault-panel lift-card px-3.5 py-3 min-w-[128px]">
+              <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#A8A59C]">
+                <Icon className={`w-3.5 h-3.5 ${iconCls}`} aria-hidden="true" /> {label}
+              </div>
+              <div className="mt-1.5 flex items-baseline gap-1.5">
+                <span className="font-display text-[22px] leading-none font-bold text-[#F5F3EE] tnum">
+                  {value}
+                </span>
+                <span className="text-[10.5px] text-[#8F8C85] tnum">{pct}% of found</span>
+              </div>
+              <div className="mt-2 h-1 rounded-full bg-white/[0.06] overflow-hidden" aria-hidden="true">
+                <div className={`h-full rounded-full ${barCls}`} style={{ width: `${pct}%` }} />
+              </div>
+              <div className="mt-1.5 text-[10.5px] leading-snug text-[#8F8C85]">{sub}</div>
+            </div>
+          );
+        })}
         {counts.all > 0 && (
           <div
             className="ml-auto hidden xl:block"
@@ -354,7 +378,7 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
                 );
               })}
             </div>
-            <div className="mt-1.5 text-right text-[10px] text-[#77746C]">Every channel found this run</div>
+            <div className="mt-1.5 text-right text-[10.5px] text-[#8F8C85]">Every channel found this run</div>
           </div>
         )}
       </div>

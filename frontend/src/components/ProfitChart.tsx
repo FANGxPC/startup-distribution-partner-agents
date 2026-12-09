@@ -218,7 +218,7 @@ export const ProfitChart: React.FC<ProfitChartProps> = ({
               y={zeroY + 3}
               textAnchor="end"
               fill="#A8A59C"
-              fontSize="9.5"
+              fontSize="10"
               fontFamily="JetBrains Mono, monospace"
             >
               €0
@@ -228,7 +228,7 @@ export const ProfitChart: React.FC<ProfitChartProps> = ({
               y={padT + 8}
               textAnchor="end"
               fill="#9D9A92"
-              fontSize="9.5"
+              fontSize="10"
               fontFamily="JetBrains Mono, monospace"
             >
               €{Math.round(maxY).toLocaleString("en-US")}
@@ -238,7 +238,7 @@ export const ProfitChart: React.FC<ProfitChartProps> = ({
               y={h - padB}
               textAnchor="end"
               fill="#9D9A92"
-              fontSize="9.5"
+              fontSize="10"
               fontFamily="JetBrains Mono, monospace"
             >
               {minY < 0 ? "-" : ""}€{Math.abs(Math.round(minY)).toLocaleString("en-US")}
@@ -260,7 +260,7 @@ export const ProfitChart: React.FC<ProfitChartProps> = ({
                     y={h - 10}
                     textAnchor="middle"
                     fill="#8F8C85"
-                    fontSize="9.5"
+                    fontSize="10"
                     fontFamily="JetBrains Mono, monospace"
                   >
                     {p.reach >= 1000 ? `${(p.reach / 1000).toFixed(1).replace(/\.0$/, "")}k` : p.reach}
@@ -304,7 +304,7 @@ export const ProfitChart: React.FC<ProfitChartProps> = ({
                   y={padT + 12}
                   textAnchor={beX > w - 135 ? "end" : "start"}
                   fill="#FF8A5C"
-                  fontSize="9.5"
+                  fontSize="10"
                   fontWeight="700"
                   fontFamily="JetBrains Mono, monospace"
                   style={{ paintOrder: "stroke", stroke: "#101112", strokeWidth: 3.5 }}
@@ -330,7 +330,7 @@ export const ProfitChart: React.FC<ProfitChartProps> = ({
                   y={labelsClose ? padT + 26 : padT + 12}
                   textAnchor={sfX > w - 135 ? "end" : "start"}
                   fill="#34C98A"
-                  fontSize="9.5"
+                  fontSize="10"
                   fontWeight="700"
                   fontFamily="JetBrains Mono, monospace"
                   style={{ paintOrder: "stroke", stroke: "#101112", strokeWidth: 3.5 }}
@@ -554,7 +554,7 @@ export const ProfitChart: React.FC<ProfitChartProps> = ({
             y={zeroY + 3}
             textAnchor="end"
             fill="#A8A59C"
-            fontSize="9.5"
+            fontSize="10"
             fontFamily="JetBrains Mono, monospace"
           >
             €0
@@ -564,7 +564,7 @@ export const ProfitChart: React.FC<ProfitChartProps> = ({
             y={padT + 8}
             textAnchor="end"
             fill="#9D9A92"
-            fontSize="9.5"
+            fontSize="10"
             fontFamily="JetBrains Mono, monospace"
           >
             €{Math.round(maxY).toLocaleString("en-US")}
@@ -574,7 +574,7 @@ export const ProfitChart: React.FC<ProfitChartProps> = ({
             y={h - padB}
             textAnchor="end"
             fill="#9D9A92"
-            fontSize="9.5"
+            fontSize="10"
             fontFamily="JetBrains Mono, monospace"
           >
             {minY < 0 ? "-" : ""}€{Math.abs(Math.round(minY)).toLocaleString("en-US")}
@@ -588,7 +588,7 @@ export const ProfitChart: React.FC<ProfitChartProps> = ({
                 y={h - 10}
                 textAnchor="middle"
                 fill="#8F8C85"
-                fontSize="9.5"
+                fontSize="10"
                 fontFamily="JetBrains Mono, monospace"
               >
                 €{f.toLocaleString("en-US")}
@@ -632,7 +632,7 @@ export const ProfitChart: React.FC<ProfitChartProps> = ({
                 y={padT + 12}
                 textAnchor={safeX > w - 120 ? "end" : "start"}
                 fill="#34C98A"
-                fontSize="9.5"
+                fontSize="10"
                 fontWeight="700"
                 fontFamily="JetBrains Mono, monospace"
                 style={{ paintOrder: "stroke", stroke: "#101112", strokeWidth: 3.5 }}
@@ -651,7 +651,7 @@ export const ProfitChart: React.FC<ProfitChartProps> = ({
                 y={labelsClose ? padT + 26 : padT + 12}
                 textAnchor={askX < 130 ? "start" : "end"}
                 fill="#FF8A75"
-                fontSize="9.5"
+                fontSize="10"
                 fontWeight="700"
                 fontFamily="JetBrains Mono, monospace"
                 style={{ paintOrder: "stroke", stroke: "#101112", strokeWidth: 3.5 }}

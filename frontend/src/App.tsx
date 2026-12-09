@@ -660,6 +660,7 @@ export default function App() {
             onOpenGuardrails={openGuardrailsDrawer}
             onOpenDemoEval={openDemoDrawer}
             onNavigateWorkspace={navigateWorkspace}
+            workspaceLabel={workspaceHeading[workspace] ?? workspace}
           />
 
           {/* Kinetic Workflow Conduit Strip */}

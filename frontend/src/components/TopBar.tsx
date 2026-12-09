@@ -1,5 +1,5 @@
 import React from "react";
-import { FlaskConical, Globe, Loader2, Play, Square } from "lucide-react";
+import { FlaskConical, Globe, KeyRound, Loader2, Play, SlidersHorizontal, Square } from "lucide-react";
 import { AnimatedNumber } from "./motion/AnimatedNumber";
 import type { StartupProfile, WorkspaceId } from "../types";
 
@@ -18,6 +18,7 @@ export interface TopBarProps {
   onOpenGuardrails: () => void;
   onOpenDemoEval: (tab?: "presets" | "trace" | "eval" | "keys") => void;
   onNavigateWorkspace: (w: WorkspaceId) => void;
+  workspaceLabel?: string;
 }
 
 export const TopBar: React.FC<TopBarProps> = ({
@@ -35,6 +36,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   onOpenGuardrails,
   onOpenDemoEval,
   onNavigateWorkspace,
+  workspaceLabel = "Discovery",
 }) => {
   const statusChip =
     status === "running"
@@ -79,8 +81,14 @@ export const TopBar: React.FC<TopBarProps> = ({
 
   return (
     <header className="paper-shell masthead-glow min-h-[60px] px-4 sm:px-5 py-2.5 flex items-center justify-between gap-3 flex-wrap shrink-0 z-10">
-      {/* Left: Target Title + Live Status Pill + Animated Telemetry */}
-      <div className="flex items-center gap-2.5 min-w-0">
+      {/* Left: Breadcrumb + Target Title + Live Status Pill + Animated Telemetry */}
+      <div className="flex flex-col gap-0.5 min-w-0">
+        <div className="hidden sm:flex items-center gap-1.5 text-[10.5px] text-[#8F8C85] px-1" aria-hidden="true">
+          <span>Partner desk</span>
+          <span className="text-white/25">/</span>
+          <span className="text-[#A8A59C]">{workspaceLabel}</span>
+        </div>
+        <div className="flex items-center gap-2.5 min-w-0">
         <button
           type="button"
           onClick={onOpenGuardrails}
@@ -136,6 +144,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             </span>
           </div>
         )}
+        </div>
       </div>
 
       {/* Center: Command URL Input + Audit Trigger */}
@@ -191,8 +200,26 @@ export const TopBar: React.FC<TopBarProps> = ({
         </div>
       </div>
 
-      {/* Right: Judge Mode Trigger */}
+      {/* Right: Utility Icons + Judge Mode Trigger */}
       <div className="hidden sm:flex items-center gap-1.5 shrink-0">
+        <button
+          type="button"
+          onClick={onOpenGuardrails}
+          aria-label="Target and Limits"
+          title="Target & Limits"
+          className="btn-secondary w-9 h-9 p-0 flex items-center justify-center cursor-pointer"
+        >
+          <SlidersHorizontal className="w-4 h-4 text-[#A8A59C]" />
+        </button>
+        <button
+          type="button"
+          onClick={() => onOpenDemoEval("keys")}
+          aria-label="Model Keys"
+          title="Model Keys"
+          className="btn-secondary w-9 h-9 p-0 flex items-center justify-center cursor-pointer"
+        >
+          <KeyRound className="w-4 h-4 text-[#A8A59C]" />
+        </button>
         <button
           type="button"
           title="Pipeline trace, evaluation scores and AI disclosure"

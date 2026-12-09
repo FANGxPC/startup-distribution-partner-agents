@@ -15,7 +15,7 @@ export const LiveClock: React.FC<{ active?: boolean }> = ({ active = false }) =>
   const clock = now.toISOString().slice(11, 19);
 
   return (
-    <span className="inline-flex items-center gap-2 font-mono text-[10.5px] text-[#9D9A92] tnum">
+    <span className="inline-flex items-center gap-2 font-mono text-[10.5px] text-[#93ABA3] tnum">
       <span
         className={`signal-bars ${active ? "is-live" : ""}`}
         aria-hidden="true"
@@ -26,11 +26,11 @@ export const LiveClock: React.FC<{ active?: boolean }> = ({ active = false }) =>
         <i />
         <i />
       </span>
-      <span className={active ? "text-[#34C98A]" : "text-[#8F8C85]"}>
+      <span className={active ? "text-[#34C98A]" : "text-[#7F9A92]"}>
         {active ? "LIVE" : "DESK"}
       </span>
-      <span className="text-[#D8D5CF]">{clock}</span>
-      <span className="text-[#8F8C85]">UTC</span>
+      <span className="text-[#D3E0DC]">{clock}</span>
+      <span className="text-[#7F9A92]">UTC</span>
     </span>
   );
 };

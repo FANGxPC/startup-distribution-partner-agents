@@ -16,7 +16,7 @@ interface ProfitChartProps {
   reachKnown?: boolean;
 }
 
-const BASE_PALETTE = ["#33C6D9", "#EFB44F", "#C98AE0", "#8F8C85"];
+const BASE_PALETTE = ["#5ED3CF", "#F0B87E", "#C98AE0", "#7F9A92"];
 
 export const ProfitChart: React.FC<ProfitChartProps> = ({
   reach,
@@ -119,23 +119,23 @@ export const ProfitChart: React.FC<ProfitChartProps> = ({
 
     return (
       <div className="paper-card p-4">
-        <div className="flex items-center justify-between text-xs text-[#9D9A92] mb-3 flex-wrap gap-2">
+        <div className="flex items-center justify-between text-xs text-[#93ABA3] mb-3 flex-wrap gap-2">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-mono font-bold uppercase tracking-wider text-[11px] text-[#F5F3EE]">
+            <span className="font-mono font-bold uppercase tracking-wider text-[11px] text-[#EFF6F4]">
               Minimum-Viable-Reach Frontier (Unknown Reach)
             </span>
-            <span className="px-2 py-0.5 rounded-md font-mono text-[10px] font-bold bg-[#DE4209]/15 text-[#FF8A5C] border border-[#DE4209]/30">
+            <span className="px-2 py-0.5 rounded-md font-mono text-[10px] font-bold bg-[#0E7C86]/15 text-[#7FE3DC] border border-[#0E7C86]/30">
               CTR {ctrPct}% · Conv {activeConv ?? 2.5}%
             </span>
             {renderRevBadge()}
           </div>
-          <div className="flex items-center gap-3 font-mono text-[10.5px] font-semibold text-[#D8D5CF]">
+          <div className="flex items-center gap-3 font-mono text-[10.5px] font-semibold text-[#D3E0DC]">
             <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-sm bg-[#DE4209] inline-block" />
+              <span className="w-2.5 h-2.5 rounded-sm bg-[#F0A868] inline-block" />
               Net Profit vs. Ask
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-0.5 bg-[#33C6D9] inline-block" />
+              <span className="w-2.5 h-0.5 bg-[#5ED3CF] inline-block" />
               Gross Profit
             </span>
           </div>
@@ -166,8 +166,8 @@ export const ProfitChart: React.FC<ProfitChartProps> = ({
                 <stop offset="100%" stopColor="#FF5A45" stopOpacity="0.06" />
               </linearGradient>
               <linearGradient id="netAmberArea" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#DE4209" stopOpacity="0.09" />
-                <stop offset="100%" stopColor="#DE4209" stopOpacity="0.02" />
+                <stop offset="0%" stopColor="#F0A868" stopOpacity="0.09" />
+                <stop offset="100%" stopColor="#F0A868" stopOpacity="0.02" />
               </linearGradient>
             </defs>
 
@@ -217,7 +217,7 @@ export const ProfitChart: React.FC<ProfitChartProps> = ({
               x={padL - 8}
               y={zeroY + 3}
               textAnchor="end"
-              fill="#A8A59C"
+              fill="#A7BDB6"
               fontSize="10"
               fontFamily="JetBrains Mono, monospace"
             >
@@ -227,7 +227,7 @@ export const ProfitChart: React.FC<ProfitChartProps> = ({
               x={padL - 8}
               y={padT + 8}
               textAnchor="end"
-              fill="#9D9A92"
+              fill="#93ABA3"
               fontSize="10"
               fontFamily="JetBrains Mono, monospace"
             >
@@ -237,7 +237,7 @@ export const ProfitChart: React.FC<ProfitChartProps> = ({
               x={padL - 8}
               y={h - padB}
               textAnchor="end"
-              fill="#9D9A92"
+              fill="#93ABA3"
               fontSize="10"
               fontFamily="JetBrains Mono, monospace"
             >
@@ -259,7 +259,7 @@ export const ProfitChart: React.FC<ProfitChartProps> = ({
                     x={xScale(p.reach)}
                     y={h - 10}
                     textAnchor="middle"
-                    fill="#8F8C85"
+                    fill="#7F9A92"
                     fontSize="10"
                     fontFamily="JetBrains Mono, monospace"
                   >
@@ -271,7 +271,7 @@ export const ProfitChart: React.FC<ProfitChartProps> = ({
 
             <polyline
               fill="none"
-              stroke="#33C6D9"
+              stroke="#5ED3CF"
               strokeWidth="1.9"
               strokeDasharray="4 3"
               strokeLinecap="round"
@@ -281,7 +281,7 @@ export const ProfitChart: React.FC<ProfitChartProps> = ({
               fill="none"
               pathLength={100}
               className="chart-line"
-              stroke="#DE4209"
+              stroke="#F0A868"
               strokeWidth="2.8"
               strokeLinecap="round"
               points={netPts}
@@ -294,16 +294,16 @@ export const ProfitChart: React.FC<ProfitChartProps> = ({
                   y1={padT}
                   x2={beX}
                   y2={h - padB}
-                  stroke="#FF7A45"
+                  stroke="#F0B87E"
                   strokeWidth="1.6"
                   strokeDasharray="3 3"
                 />
-                <circle cx={beX} cy={zeroY} r={4} fill="#FF7A45" stroke="#FFFFFF" strokeWidth="1.5" />
+                <circle cx={beX} cy={zeroY} r={4} fill="#F0B87E" stroke="#FFFFFF" strokeWidth="1.5" />
                 <text
                   x={beX + (beX > w - 135 ? -6 : 6)}
                   y={padT + 12}
                   textAnchor={beX > w - 135 ? "end" : "start"}
-                  fill="#FF8A5C"
+                  fill="#F6C79B"
                   fontSize="10"
                   fontWeight="700"
                   fontFamily="JetBrains Mono, monospace"
@@ -373,7 +373,7 @@ export const ProfitChart: React.FC<ProfitChartProps> = ({
                       cx={xScale(p.reach)}
                       cy={yScale(p.expectedGpEur)}
                       r={4}
-                      fill="#33C6D9"
+                      fill="#5ED3CF"
                       stroke="#FFFFFF"
                       strokeWidth="1.5"
                     />
@@ -381,7 +381,7 @@ export const ProfitChart: React.FC<ProfitChartProps> = ({
                       cx={xScale(p.reach)}
                       cy={yScale(p.netProfitEur)}
                       r={4.5}
-                      fill="#DE4209"
+                      fill="#F0A868"
                       stroke="#FFFFFF"
                       strokeWidth="1.5"
                     />
@@ -391,10 +391,10 @@ export const ProfitChart: React.FC<ProfitChartProps> = ({
             ))}
           </svg>
 
-          <div className="mt-2 flex items-center justify-between gap-2 flex-wrap text-[11px] font-mono text-[#9D9A92]">
+          <div className="mt-2 flex items-center justify-between gap-2 flex-wrap text-[11px] font-mono text-[#93ABA3]">
             <span>
               Break-Even Threshold:{" "}
-              <strong className="text-[#FF8A5C]">
+              <strong className="text-[#F6C79B]">
                 {beReach !== null ? `${beReach.toLocaleString("en-US")} listeners/readers` : "N/A (0% yield)"}
               </strong>
             </span>
@@ -407,12 +407,12 @@ export const ProfitChart: React.FC<ProfitChartProps> = ({
           </div>
 
           {hoveredPt && (
-            <div className="mt-2.5 px-3.5 py-2 rounded-lg bg-[#17181B] border border-[#DE4209]/35 text-[#F5F3EE] text-[11px] font-mono flex items-center justify-between gap-3 flex-wrap tnum">
-              <span className="font-bold text-[#FF7A45]">
+            <div className="mt-2.5 px-3.5 py-2 rounded-lg bg-[#142228] border border-[#0E7C86]/35 text-[#EFF6F4] text-[11px] font-mono flex items-center justify-between gap-3 flex-wrap tnum">
+              <span className="font-bold text-[#5ED3CF]">
                 At {hoveredPt.reach.toLocaleString("en-US")} reach:
               </span>
               <span>Signups: {hoveredPt.expectedSignups}</span>
-              <span className="text-[#33C6D9]">GP: €{hoveredPt.expectedGpEur}</span>
+              <span className="text-[#5ED3CF]">GP: €{hoveredPt.expectedGpEur}</span>
               <span className={hoveredPt.netProfitEur >= 0 ? "text-[#34C98A]" : "text-[#FF8A75]"}>
                 Net vs Ask: €{hoveredPt.netProfitEur}
               </span>
@@ -452,7 +452,7 @@ export const ProfitChart: React.FC<ProfitChartProps> = ({
 
   const getColor = (conv: number, idx: number) => {
     if (activeConv !== null && Math.abs(conv - activeConv) < 0.001) {
-      return "#DE4209";
+      return "#0E7C86";
     }
     return BASE_PALETTE[idx % BASE_PALETTE.length];
   };
@@ -463,9 +463,9 @@ export const ProfitChart: React.FC<ProfitChartProps> = ({
 
   return (
     <div className="paper-card p-4">
-      <div className="flex items-center justify-between text-xs text-[#9D9A92] mb-3 flex-wrap gap-2">
+      <div className="flex items-center justify-between text-xs text-[#93ABA3] mb-3 flex-wrap gap-2">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="font-mono font-bold uppercase tracking-wider text-[11px] text-[#F5F3EE]">
+          <span className="font-mono font-bold uppercase tracking-wider text-[11px] text-[#EFF6F4]">
             Break-Even Margin Curve (Fee vs. Net Profit EUR)
           </span>
           {renderRevBadge()}
@@ -479,8 +479,8 @@ export const ProfitChart: React.FC<ProfitChartProps> = ({
                 key={c}
                 className={`flex items-center gap-1.5 font-mono text-[10.5px] rounded px-1.5 py-0.5 ${
                   isActive
-                    ? "font-bold text-[#FF8A5C] bg-[#DE4209]/15 border border-[#DE4209]/40"
-                    : "font-medium text-[#9D9A92]"
+                    ? "font-bold text-[#7FE3DC] bg-[#0E7C86]/15 border border-[#0E7C86]/40"
+                    : "font-medium text-[#93ABA3]"
                 }`}
               >
                 <span className="w-2.5 h-2.5 rounded-sm inline-block" style={{ background: color }} />
@@ -553,7 +553,7 @@ export const ProfitChart: React.FC<ProfitChartProps> = ({
             x={padL - 8}
             y={zeroY + 3}
             textAnchor="end"
-            fill="#A8A59C"
+            fill="#A7BDB6"
             fontSize="10"
             fontFamily="JetBrains Mono, monospace"
           >
@@ -563,7 +563,7 @@ export const ProfitChart: React.FC<ProfitChartProps> = ({
             x={padL - 8}
             y={padT + 8}
             textAnchor="end"
-            fill="#9D9A92"
+            fill="#93ABA3"
             fontSize="10"
             fontFamily="JetBrains Mono, monospace"
           >
@@ -573,7 +573,7 @@ export const ProfitChart: React.FC<ProfitChartProps> = ({
             x={padL - 8}
             y={h - padB}
             textAnchor="end"
-            fill="#9D9A92"
+            fill="#93ABA3"
             fontSize="10"
             fontFamily="JetBrains Mono, monospace"
           >
@@ -587,7 +587,7 @@ export const ProfitChart: React.FC<ProfitChartProps> = ({
                 x={xScale(f)}
                 y={h - 10}
                 textAnchor="middle"
-                fill="#8F8C85"
+                fill="#7F9A92"
                 fontSize="10"
                 fontFamily="JetBrains Mono, monospace"
               >
@@ -702,15 +702,15 @@ export const ProfitChart: React.FC<ProfitChartProps> = ({
         </svg>
 
         {hoverFee !== null && (
-          <div className="mt-2.5 px-3.5 py-2 rounded-lg bg-[#17181B] border border-[#DE4209]/35 text-[#F5F3EE] text-[11px] font-mono flex items-center justify-between gap-3 flex-wrap tnum">
-            <span className="font-bold text-[#FF7A45]">At €{hoverFee} fee:</span>
+          <div className="mt-2.5 px-3.5 py-2 rounded-lg bg-[#142228] border border-[#0E7C86]/35 text-[#EFF6F4] text-[11px] font-mono flex items-center justify-between gap-3 flex-wrap tnum">
+            <span className="font-bold text-[#5ED3CF]">At €{hoverFee} fee:</span>
             {convRates.map((conv) => (
               <span
                 key={`hover-${conv}`}
                 className={
                   activeConv !== null && Math.abs(conv - activeConv) < 0.001
-                    ? "font-bold text-[#FF8A5C]"
-                    : "text-[#A8A59C]"
+                    ? "font-bold text-[#7FE3DC]"
+                    : "text-[#A7BDB6]"
                 }
               >
                 {conv}% conv -&gt; €{Math.round(calcProfit(conv, hoverFee))}

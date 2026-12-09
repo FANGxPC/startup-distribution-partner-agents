@@ -1,5 +1,5 @@
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { AnimatePresence, MotionConfig } from "motion/react";
 import { AlertTriangle, Loader2, X } from "lucide-react";
 import { SidebarNav } from "./components/SidebarNav";
 import { TopBar } from "./components/TopBar";
@@ -614,10 +614,9 @@ export default function App() {
     audit: "Outcome Calibration",
   };
 
-  const activeStepIdx = WORKSPACE_STEPS.findIndex(([id]) => id === workspace);
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen lg:h-screen flex flex-col lg:flex-row text-[#F5F3EE] lg:overflow-hidden">
+      <div className="min-h-screen lg:h-screen flex flex-col lg:flex-row text-[#EFF6F4] lg:overflow-hidden">
         <SidebarNav
           workspace={workspace}
           setWorkspace={navigateWorkspace}
@@ -652,53 +651,6 @@ export default function App() {
             workspaceLabel={workspaceHeading[workspace] ?? workspace}
           />
 
-          {/* Kinetic Workflow Conduit Strip */}
-          <nav
-            aria-label="Workflow progress"
-            className="hidden lg:flex items-center gap-1.5 border-b border-white/[0.08] bg-[#0C0C0E]/90 px-5 py-2 shrink-0"
-          >
-            {WORKSPACE_STEPS.map(([id, label], i) => {
-              const isCurrent = workspace === id;
-              const isPassed = i < activeStepIdx;
-              return (
-                <React.Fragment key={id}>
-                  {i > 0 && (
-                    <div className="w-7 h-[2px] rounded-full bg-white/[0.08] overflow-hidden shrink-0" aria-hidden="true">
-                      <div
-                        className={`h-full w-full origin-left transition-transform duration-300 ${
-                          isPassed || isCurrent ? "scale-x-100 conduit-active" : "scale-x-0"
-                        }`}
-                      />
-                    </div>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => navigateWorkspace(id)}
-                    aria-current={isCurrent ? "step" : undefined}
-                    className={`relative px-3 py-1.5 rounded-md text-[12px] cursor-pointer transition-colors inline-flex items-center gap-1.5 ${
-                      isCurrent
-                        ? "text-[#F5F3EE] font-semibold"
-                        : isPassed
-                        ? "text-[#A8A59C] hover:text-[#F5F3EE] font-medium"
-                        : "text-[#8F8C85] hover:text-[#F5F3EE] font-medium"
-                    }`}
-                  >
-                    {isCurrent && (
-                      <motion.span
-                        layoutId="workflow-step-pill"
-                        transition={{ type: "spring", stiffness: 450, damping: 35 }}
-                        className="absolute inset-0 rounded-md bg-white/[0.09] border border-white/[0.10] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
-                        aria-hidden="true"
-                      />
-                    )}
-                    <span className="relative z-10">{label}</span>
-                  </button>
-                </React.Fragment>
-              );
-            })}
-
-          </nav>
-
           {runError && (
             <div
               role="alert"
@@ -719,7 +671,7 @@ export default function App() {
                 type="button"
                 onClick={() => setRunError("")}
                 aria-label="Dismiss error"
-                className="text-[#FF8A75] hover:text-[#F5F3EE] cursor-pointer"
+                className="text-[#FF8A75] hover:text-[#EFF6F4] cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -731,8 +683,8 @@ export default function App() {
             <div key={workspace} className="vt-workspace workspace-in flex-1 min-h-0 flex flex-col">
               <Suspense
                 fallback={
-                  <div className="flex-1 flex items-center justify-center gap-2 p-8 text-xs text-[#9D9A92]">
-                    <Loader2 className="w-4 h-4 animate-spin text-[#DE4209] shrink-0" />
+                  <div className="flex-1 flex items-center justify-center gap-2 p-8 text-xs text-[#93ABA3]">
+                    <Loader2 className="w-4 h-4 animate-spin text-[#0E7C86] shrink-0" />
                     Loading workspace…
                   </div>
                 }

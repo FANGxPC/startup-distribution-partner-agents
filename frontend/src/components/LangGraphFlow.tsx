@@ -69,9 +69,9 @@ export const LangGraphFlow: React.FC<DagProps> = ({
 
   return (
     <div className="space-y-2.5">
-      <div className="flex items-center justify-between text-[11px] font-mono text-[#9D9A92]">
+      <div className="flex items-center justify-between text-[11px] font-mono text-[#93ABA3]">
         <span>Select any stage to inspect execution trace</span>
-        <span className="tnum text-[#FF7A45]">Critic revisions: {revisionCount}</span>
+        <span className="tnum text-[#5ED3CF]">Critic revisions: {revisionCount}</span>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -82,12 +82,12 @@ export const LangGraphFlow: React.FC<DagProps> = ({
             state === "done"
               ? "text-[#3ECF8E] bg-[#2FBF71]/10 border-[#2FBF71]/35"
               : state === "running"
-              ? "text-[#FF8A5C] bg-[#DE4209]/16 border-[#DE4209]"
+              ? "text-[#7FE3DC] bg-[#0E7C86]/16 border-[#0E7C86]"
               : state === "paused"
-              ? "text-[#FF8A5C] bg-[#DE4209]/12 border-[#DE4209]/45"
+              ? "text-[#7FE3DC] bg-[#0E7C86]/12 border-[#0E7C86]/45"
               : state === "failed"
               ? "text-[#FF8A75] bg-[#FF5A45]/12 border-[#FF5A45]/40"
-              : "text-[#8F8C85] bg-white/[0.03] border-white/[0.08]";
+              : "text-[#7F9A92] bg-white/[0.03] border-white/[0.08]";
 
           let countTag = "";
           if (m.id === "scout" && candidatesCount) countTag = `${candidatesCount}`;
@@ -98,23 +98,23 @@ export const LangGraphFlow: React.FC<DagProps> = ({
               key={m.id}
               type="button"
               onClick={() => handleNodeClick(m)}
-              className={`relative text-left px-3 py-2.5 rounded-xl border cursor-pointer transition-[border-color,background-color,box-shadow,transform,opacity] hover:border-[#DE4209]/60 ${badge} ${
-                isSelected ? "ring-2 ring-[#DE4209] shadow-[0_0_16px_-4px_rgba(255, 90, 40, 0.5)]" : ""
+              className={`relative text-left px-3 py-2.5 rounded-xl border cursor-pointer transition-[border-color,background-color,box-shadow,transform,opacity] hover:border-[#0E7C86]/60 ${badge} ${
+                isSelected ? "ring-2 ring-[#0E7C86] shadow-[0_0_16px_-4px_rgba(20, 164, 178, 0.5)]" : ""
               }`}
             >
               <div className="flex items-center justify-between font-mono text-[10px]">
                 <span className="font-semibold flex items-center gap-1.5">
                   {(state === "running" || state === "paused") && (
                     <span className="relative flex h-1.5 w-1.5" aria-hidden="true">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#DE4209] opacity-75" />
-                      <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-[#DE4209]" />
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#0E7C86] opacity-75" />
+                      <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-[#0E7C86]" />
                     </span>
                   )}
                   {m.step}
                 </span>
                 {countTag && <span className="font-bold tnum">{countTag}</span>}
               </div>
-              <div className="text-xs font-semibold text-[#F5F3EE] truncate mt-0.5">{m.title}</div>
+              <div className="text-xs font-semibold text-[#EFF6F4] truncate mt-0.5">{m.title}</div>
               <div className="text-[10px] opacity-80 truncate">{m.sub}</div>
             </button>
           );

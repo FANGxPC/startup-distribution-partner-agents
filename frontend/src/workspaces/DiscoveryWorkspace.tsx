@@ -293,17 +293,17 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
   return (
     <div className="flex-1 min-h-0 flex flex-col">
       {/* KPI band: headline verified count + real tier split + evidence waffle */}
-      <div className="shrink-0 border-b border-white/[0.08] bg-[#0C0C0E]/70 px-4 sm:px-6 py-5 grid grid-cols-2 gap-x-5 gap-y-4 sm:flex sm:flex-wrap sm:items-center sm:gap-x-8">
+      <div className="shrink-0 border-b border-white/[0.08] bg-[#0A1519]/70 px-4 sm:px-6 py-5 grid grid-cols-2 gap-x-5 gap-y-4 sm:flex sm:flex-wrap sm:items-center sm:gap-x-8">
         <div className="min-w-0">
-          <div className="text-[11px] text-[#8F8C85]">Verified channels</div>
+          <div className="text-[11px] text-[#7F9A92]">Verified channels</div>
           <div className="flex items-baseline gap-1.5 mt-0.5">
             <AnimatedNumber
               value={counts.viable}
-              className="font-display text-[40px] leading-none font-bold tracking-tight text-[#F5F3EE]"
+              className="font-display text-[40px] leading-none font-bold tracking-tight text-[#EFF6F4]"
             />
-            <span className="text-sm text-[#8F8C85] tnum">/ {counts.all} found</span>
+            <span className="text-sm text-[#7F9A92] tnum">/ {counts.all} found</span>
           </div>
-          <p className="mt-2 max-w-[330px] text-[12px] leading-relaxed text-[#8F8C85]">
+          <p className="mt-2 max-w-[330px] text-[12px] leading-relaxed text-[#7F9A92]">
             Pick a channel to read its evidence. Nothing is sent until you decide in Approvals.
           </p>
         </div>
@@ -320,8 +320,8 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
           {
             label: "Adjacent",
             Icon: Shuffle,
-            iconCls: "text-[#F2C572]",
-            barCls: "bg-[#EFB44F]",
+            iconCls: "text-[#F2BE8C]",
+            barCls: "bg-[#F0B87E]",
             value: counts.amber,
             sub: "fit is your call",
           },
@@ -336,13 +336,13 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
         ].map(({ label, Icon, iconCls, value, sub }) => {
           return (
             <div key={label} className="vault-panel lift-card px-4 py-3.5 min-w-[128px]">
-              <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#A8A59C]">
+              <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#A7BDB6]">
                 <Icon className={`w-3.5 h-3.5 ${iconCls}`} aria-hidden="true" /> {label}
               </div>
-              <div className="mt-1 font-display text-[24px] leading-none font-bold text-[#F5F3EE] tnum">
+              <div className="mt-1 font-display text-[24px] leading-none font-bold text-[#EFF6F4] tnum">
                 {value}
               </div>
-              <div className="mt-1 text-[10.5px] leading-snug text-[#8F8C85]">{sub}</div>
+              <div className="mt-1 text-[10.5px] leading-snug text-[#7F9A92]">{sub}</div>
             </div>
           );
         })}
@@ -352,12 +352,12 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
       {/* LEFT COLUMN (42%): Smoked-Obsidian Index & Overlap Graph */}
       <section ref={listSectionRef} className="paper-pane lg:col-span-5 border-b lg:border-b-0 lg:border-r border-white/[0.08] flex flex-col min-h-0 lg:h-full">
         {/* Command Filter Header */}
-        <div className="px-5 py-5 border-b border-white/[0.08] bg-[#121315]/90 space-y-3.5 shrink-0">
+        <div className="px-5 py-5 border-b border-white/[0.08] bg-[#0F1B20]/90 space-y-3.5 shrink-0">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="font-display text-[20px] font-bold tracking-tight text-[#F5F3EE]">
+            <h2 className="font-display text-[20px] font-bold tracking-tight text-[#EFF6F4]">
               Verified Channels
             </h2>
-            <div className="inline-flex rounded-lg border border-white/[0.10] bg-[#17181B] p-0.5">
+            <div className="inline-flex rounded-lg border border-white/[0.10] bg-[#142228] p-0.5">
               {(
                 [
                   { id: "list", label: "List", Icon: List },
@@ -372,7 +372,7 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
                     aria-pressed={active}
                     onClick={() => handleViewModeChange(id)}
                     className={`relative inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium cursor-pointer transition-colors ${
-                      active ? "text-[#F5F3EE]" : "text-[#8F8C85] hover:text-[#D8D5CF]"
+                      active ? "text-[#EFF6F4]" : "text-[#7F9A92] hover:text-[#D3E0DC]"
                     }`}
                   >
                     {active && (
@@ -383,7 +383,7 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
                         aria-hidden="true"
                       />
                     )}
-                    <Icon className={`relative z-10 w-3 h-3 ${active ? "text-[#DE4209]" : ""}`} />
+                    <Icon className={`relative z-10 w-3 h-3 ${active ? "text-[#0E7C86]" : ""}`} />
                     <span className="relative z-10">{label}</span>
                   </button>
                 );
@@ -392,16 +392,16 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
           </div>
 
           {competitors.length > 0 && maxSafeCpa !== undefined && (
-            <p className="font-mono text-[10.5px] text-[#9D9A92] tnum truncate">
-              {startupName} vs <span className="text-[#D8D5CF]">{competitors.join(" · ")}</span> · Max CPA{" "}
-              <span className="text-[#FF7A45] font-semibold">€{maxSafeCpa}</span>
+            <p className="font-mono text-[10.5px] text-[#93ABA3] tnum truncate">
+              {startupName} vs <span className="text-[#D3E0DC]">{competitors.join(" · ")}</span> · Max CPA{" "}
+              <span className="text-[#5ED3CF] font-semibold">€{maxSafeCpa}</span>
             </p>
           )}
 
           {/* Search & Sort Controls */}
           <div className="flex items-center gap-2">
             <div className="relative flex-1 min-w-0">
-              <Search className="w-3.5 h-3.5 text-[#8F8C85] absolute left-2.5 top-2 pointer-events-none" />
+              <Search className="w-3.5 h-3.5 text-[#7F9A92] absolute left-2.5 top-2 pointer-events-none" />
               <input
                 type="search"
                 aria-label="Filter channels by name or competitor"
@@ -415,7 +415,7 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
                   type="button"
                   onClick={() => setSearchQuery("")}
                   aria-label="Clear search"
-                  className="absolute right-2 top-1.5 text-[#8F8C85] hover:text-[#F5F3EE] cursor-pointer"
+                  className="absolute right-2 top-1.5 text-[#7F9A92] hover:text-[#EFF6F4] cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -453,14 +453,14 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
                   aria-pressed={active}
                   onClick={() => handleSelectFilter(f.id)}
                   className={`relative px-2.5 py-1 rounded-md text-[11px] font-medium cursor-pointer tnum transition-colors ${
-                    active ? "text-[#111214] font-semibold" : "text-[#9D9A92] hover:text-[#F5F3EE]"
+                    active ? "text-[#0D181D] font-semibold" : "text-[#93ABA3] hover:text-[#EFF6F4]"
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="discovery-filter-pill"
                       transition={{ type: "spring", stiffness: 450, damping: 35 }}
-                      className="absolute inset-0 rounded-md bg-[#F5F3EE] shadow-[0_4px_14px_-6px_rgba(0,0,0,0.55)]"
+                      className="absolute inset-0 rounded-md bg-[#EFF6F4] shadow-[0_4px_14px_-6px_rgba(0,0,0,0.55)]"
                       aria-hidden="true"
                     />
                   )}
@@ -479,7 +479,7 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
           {/* Competitor quick-filter pills when overlap hits exist */}
           {matrixEntries.some(([, m]) => (m.podcast || 0) + (m.newsletter || 0) > 0) && (
             <div className="flex items-center gap-1.5 flex-wrap pt-0.5 text-[11px]">
-              <span className="text-[#8F8C85]">Competitor hits:</span>
+              <span className="text-[#7F9A92]">Competitor hits:</span>
               {matrixEntries.map(([comp, mat]) => {
                 const count = (mat.podcast || 0) + (mat.newsletter || 0);
                 if (count === 0) return null;
@@ -493,7 +493,7 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
                     className={`px-2 py-0.5 rounded-md border text-[11px] font-medium cursor-pointer transition-colors ${
                       active
                         ? "bg-[#2FBF71]/20 border-[#2FBF71]/50 text-[#3ECF8E]"
-                        : "bg-white/[0.035] border-white/[0.10] text-[#A8A59C] hover:border-[#DE4209]/50 hover:text-[#F5F3EE]"
+                        : "bg-white/[0.035] border-white/[0.10] text-[#A7BDB6] hover:border-[#0E7C86]/50 hover:text-[#EFF6F4]"
                     }`}
                   >
                     {comp} ({count})
@@ -509,8 +509,8 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
           {viewMode === "map" ? (
             <Suspense
               fallback={
-                <div className="h-[540px] rounded-xl border border-white/[0.10] bg-[#141518] flex items-center justify-center gap-2 text-xs text-[#9D9A92]">
-                  <Loader2 className="w-4 h-4 animate-spin text-[#DE4209]" />
+                <div className="h-[540px] rounded-xl border border-white/[0.10] bg-[#102027] flex items-center justify-center gap-2 text-xs text-[#93ABA3]">
+                  <Loader2 className="w-4 h-4 animate-spin text-[#0E7C86]" />
                   Loading overlap graph…
                 </div>
               }
@@ -527,7 +527,7 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
               />
             </Suspense>
           ) : visibleCandidates.length === 0 ? (
-            <div className="p-8 rounded-xl border border-dashed border-white/[0.12] bg-white/[0.02] text-center text-xs text-[#9D9A92]">
+            <div className="p-8 rounded-xl border border-dashed border-white/[0.12] bg-white/[0.02] text-center text-xs text-[#93ABA3]">
               {activeCandidates.length === 0
                 ? "Enter a startup URL above and click Find verified partners to verify live feeds."
                 : "No channels match the selected filters."}
@@ -543,7 +543,7 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
                   tier === "green"
                     ? "bg-[#2FBF71] shadow-[0_0_8px_rgba(62, 207, 142,0.75)]"
                     : tier === "amber"
-                    ? "bg-[#EFB44F] shadow-[0_0_8px_rgba(240, 178, 74,0.4)]"
+                    ? "bg-[#F0B87E] shadow-[0_0_8px_rgba(240, 184, 126,0.4)]"
                     : "bg-[#FF5A45]";
 
                 return (
@@ -554,12 +554,12 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
                         ? "rgba(62, 207, 142, 0.1)"
                         : tier === "red"
                         ? "rgba(255, 90, 69, 0.1)"
-                        : "rgba(240, 178, 74, 0.1)"
+                        : "rgba(240, 184, 126, 0.1)"
                     }
                     style={{ animationDelay: `${Math.min(idx, 8) * 38}ms` }}
                     className={`rise-in lift-card ${
                       isSelected
-                        ? "!border-[#DE4209]/40 !bg-[#17181B] shadow-[inset_2px_0_0_#DE4209]"
+                        ? "!border-[#0E7C86]/40 !bg-[#142228] shadow-[inset_2px_0_0_#0E7C86]"
                         : "hover:!border-white/[0.18]"
                     }`}
                   >
@@ -574,13 +574,13 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-2 min-w-0">
                           <span className={`w-2 h-2 rounded-full shrink-0 ${dotColor}`} />
-                          <span className="text-[13.5px] font-semibold text-[#F5F3EE] truncate">
+                          <span className="text-[13.5px] font-semibold text-[#EFF6F4] truncate">
                             {cand.name}
                           </span>
                         </div>
                       </div>
 
-                      <div className="mt-2 pl-4 flex items-center justify-between gap-2 text-[11px] text-[#9D9A92] font-mono tnum">
+                      <div className="mt-2 pl-4 flex items-center justify-between gap-2 text-[11px] text-[#93ABA3] font-mono tnum">
                         <span className="truncate">
                           {cand.channel_type} ·{" "}
                           {cand.days_inactive !== null && cand.days_inactive !== undefined
@@ -593,7 +593,7 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
                             Overlap{cand.competitor_overlap?.length ? ` · ${cand.competitor_overlap.join(", ")}` : ""}
                           </span>
                         ) : tier === "amber" ? (
-                          <span className="text-[#EFB44F] font-semibold shrink-0 uppercase">
+                          <span className="text-[#F0B87E] font-semibold shrink-0 uppercase">
                             Adjacent{effReach ? ` · ${effReach.toLocaleString()}` : ""}
                           </span>
                         ) : (
@@ -611,18 +611,18 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
 
           {/* Live Execution Stream shown ONLY during active crawl */}
           {status === "running" && logs.length > 0 && (
-            <div className="mt-3 p-3.5 rounded-xl paper-card border-[#DE4209]/35 space-y-2">
-              <div className="flex items-center justify-between text-[11px] font-semibold text-[#FF7A45]">
+            <div className="mt-3 p-3.5 rounded-xl paper-card border-[#0E7C86]/35 space-y-2">
+              <div className="flex items-center justify-between text-[11px] font-semibold text-[#5ED3CF]">
                 <span>Live Crawl Telemetry</span>
                 <span className="font-mono text-[10px] uppercase tracking-wider text-[#34C98A]">Active</span>
               </div>
               <div className="h-1.5 rounded-full bg-white/[0.05] overflow-hidden" aria-hidden="true">
-                <div className="scan-bar h-full w-1/3 rounded-full bg-[#DE4209]" />
+                <div className="scan-bar h-full w-1/3 rounded-full bg-[#0E7C86]" />
               </div>
-              <div className="max-h-36 overflow-y-auto space-y-1 text-[11px] font-mono text-[#A8A59C]">
+              <div className="max-h-36 overflow-y-auto space-y-1 text-[11px] font-mono text-[#A7BDB6]">
                 {logs.slice(-6).map((l, i) => (
                   <div key={i} className="truncate">
-                    <span className="text-[#DE4209]">[{l.stage}]</span> {l.message}
+                    <span className="text-[#0E7C86]">[{l.stage}]</span> {l.message}
                   </div>
                 ))}
               </div>
@@ -639,31 +639,31 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
         <button
           type="button"
           onClick={backToChannels}
-          className="lg:hidden self-start mb-3 inline-flex items-center gap-1 text-[11px] font-semibold text-[#FF7A45] cursor-pointer"
+          className="lg:hidden self-start mb-3 inline-flex items-center gap-1 text-[11px] font-semibold text-[#5ED3CF] cursor-pointer"
         >
           ← All channels
         </button>
 
         {status === "awaiting_human" && onOpenCheckpoint && (
           <SpotlightCard
-            spotColor="rgba(240, 178, 74, 0.14)"
-            className="mb-5 p-4 border-[#EFB44F]/35 bg-gradient-to-r from-[#211A12] via-[#211A12] to-[#121315] shrink-0"
+            spotColor="rgba(240, 184, 126, 0.14)"
+            className="mb-5 p-4 border-[#F0B87E]/35 bg-gradient-to-r from-[#211A12] via-[#211A12] to-[#0F1B20] shrink-0"
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="min-w-0 flex-1">
-                <div className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#F7C873]">
+                <div className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#F6C79B]">
                   <span className="relative flex h-2 w-2" aria-hidden="true">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#EFB44F] opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-[#EFB44F]" />
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#F0B87E] opacity-75" />
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-[#F0B87E]" />
                   </span>
                   Paused at Human Decision Gate
                 </div>
-                <div className="text-sm font-semibold text-[#F5F3EE] mt-1 tnum">
+                <div className="text-sm font-semibold text-[#EFF6F4] mt-1 tnum">
                   <AnimatedNumber value={counts.viable} /> viable channels verified ·{" "}
                   <AnimatedNumber value={counts.green} className="text-[#34C98A]" /> with competitor overlap
                   {strippedTotal > 0 ? ` · ${strippedTotal} unverified claims stripped` : ""}
                 </div>
-                <div className="text-xs text-[#A8A59C] mt-0.5">
+                <div className="text-xs text-[#A7BDB6] mt-0.5">
                   Nothing is sent until you decide.
                 </div>
               </div>
@@ -679,8 +679,8 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
         )}
 
         {!selectedCand ? (
-          <div className="flex-1 flex flex-col items-center justify-center text-center p-8 text-[#9D9A92]">
-            <p className="font-display text-[22px] font-bold tracking-tight text-[#F5F3EE]">
+          <div className="flex-1 flex flex-col items-center justify-center text-center p-8 text-[#93ABA3]">
+            <p className="font-display text-[22px] font-bold tracking-tight text-[#EFF6F4]">
               Select a Channel
             </p>
             <p className="text-xs max-w-xs mt-1.5 leading-relaxed">
@@ -693,8 +693,8 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
                   <strong>Overlap</strong> — competitor cited in verified content
                 </span>
               </div>
-              <div className="flex items-center gap-2.5 p-3 rounded-xl border bg-[#EFB44F]/10 border-[#EFB44F]/30 text-[#F7C873] text-xs">
-                <span className="w-2 h-2 rounded-full bg-[#EFB44F] shrink-0" />
+              <div className="flex items-center gap-2.5 p-3 rounded-xl border bg-[#F0B87E]/10 border-[#F0B87E]/30 text-[#F6C79B] text-xs">
+                <span className="w-2 h-2 rounded-full bg-[#F0B87E] shrink-0" />
                 <span>
                   <strong>Adjacent</strong> — active channel, fit is your call
                 </span>
@@ -723,12 +723,12 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
                   />
 
                   <div className="min-w-0">
-                    <h2 className="font-display text-[clamp(28px,2.6vw,42px)] leading-[1.01] font-bold tracking-[-0.035em] text-[#F5F3EE] text-balance">
+                    <h2 className="font-display text-[clamp(28px,2.6vw,42px)] leading-[1.01] font-bold tracking-[-0.035em] text-[#EFF6F4] text-balance">
                       {selectedCand.name}
                     </h2>
 
-                    <div className="flex items-center gap-2 flex-wrap text-[11px] font-mono text-[#9D9A92] tnum mt-2.5">
-                      <span className="px-1.5 py-0.5 rounded bg-white/[0.045] border border-white/[0.08] text-[#D8D5CF]">
+                    <div className="flex items-center gap-2 flex-wrap text-[11px] font-mono text-[#93ABA3] tnum mt-2.5">
+                      <span className="px-1.5 py-0.5 rounded bg-white/[0.045] border border-white/[0.08] text-[#D3E0DC]">
                         HTTP {selectedCand.http_status || "?"}
                       </span>
                       <span className="text-white/20">·</span>
@@ -744,7 +744,7 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
                             href={selectedCand.feed_url}
                             target="_blank"
                             rel="noreferrer"
-                            className="link-draw inline-flex items-center gap-1 text-[#FF7A45] hover:text-[#FF8A5C]"
+                            className="link-draw inline-flex items-center gap-1 text-[#5ED3CF] hover:text-[#7FE3DC]"
                           >
                             <Radio className="w-3 h-3" /> Feed
                           </a>
@@ -801,8 +801,8 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
                 </span>
               </div>
             ) : classifyTier(selectedCand) === "amber" ? (
-              <div className="p-3.5 rounded-xl bg-[#EFB44F]/10 border border-[#EFB44F]/30 text-[#F7C873] flex items-center gap-2.5 flex-wrap">
-                <span className="font-mono text-[10.5px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#EFB44F]/20 shrink-0">
+              <div className="p-3.5 rounded-xl bg-[#F0B87E]/10 border border-[#F0B87E]/30 text-[#F6C79B] flex items-center gap-2.5 flex-wrap">
+                <span className="font-mono text-[10.5px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#F0B87E]/20 shrink-0">
                   Adjacent
                 </span>
                 <span className="text-xs leading-relaxed">
@@ -824,8 +824,8 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
             <SpotlightCard className="p-4">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-0 text-xs">
                 <div className="sm:pr-4">
-                  <div className="text-[11px] font-medium text-[#8F8C85]">Competitor Overlap</div>
-                  <div className="font-semibold text-[#F5F3EE] mt-1 truncate">
+                  <div className="text-[11px] font-medium text-[#7F9A92]">Competitor Overlap</div>
+                  <div className="font-semibold text-[#EFF6F4] mt-1 truncate">
                     {selectedCand.competitor_overlap.length > 0
                       ? selectedCand.competitor_overlap.join(", ")
                       : "Adjacent Fit"}
@@ -833,17 +833,17 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
                 </div>
 
                 <div className="sm:px-4 sm:border-l sm:border-white/[0.08]">
-                  <div className="text-[11px] font-medium text-[#8F8C85]">Verified Claims</div>
-                  <div className="font-mono font-semibold text-[#F5F3EE] mt-1 tnum">
+                  <div className="text-[11px] font-medium text-[#7F9A92]">Verified Claims</div>
+                  <div className="font-mono font-semibold text-[#EFF6F4] mt-1 tnum">
                     <AnimatedNumber value={dossierClaims.verified.length} className="text-[#34C98A]" /> verified ·{" "}
-                    <span className="text-[#9D9A92]">{selectedCand.stripped_claims_count ?? 0} stripped</span>
+                    <span className="text-[#93ABA3]">{selectedCand.stripped_claims_count ?? 0} stripped</span>
                   </div>
                 </div>
 
                 <div className="sm:pl-4 sm:border-l sm:border-white/[0.08]">
                   <label
                     htmlFor="dossier-reach-input"
-                    className="block text-[11px] font-medium text-[#8F8C85] mb-1"
+                    className="block text-[11px] font-medium text-[#7F9A92] mb-1"
                   >
                     Audience Reach ({selectedCandEffectiveReach ? selectedCandEffectiveReach.toLocaleString() : "unknown"})
                   </label>
@@ -873,13 +873,13 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
             {/* Verified Verbatim Excerpts */}
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-[11.5px] font-semibold uppercase tracking-wider text-[#9D9A92]">
+                <h3 className="text-[11.5px] font-semibold uppercase tracking-wider text-[#93ABA3]">
                   Verified Feed Excerpts ({dossierClaims.verified.length})
                 </h3>
               </div>
 
               {dossierClaims.verified.length === 0 ? (
-                <div className="p-5 rounded-xl bg-white/[0.02] border border-dashed border-white/[0.12] text-xs text-[#9D9A92]">
+                <div className="p-5 rounded-xl bg-white/[0.02] border border-dashed border-white/[0.12] text-xs text-[#93ABA3]">
                   No verified verbatim claims stored for this channel.
                 </div>
               ) : (
@@ -897,10 +897,10 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
                         style={{ animationDelay: `${Math.min(i, 6) * 55}ms` }}
                         className="excerpt-in p-4 space-y-2.5 text-xs"
                       >
-                        <blockquote className="text-[14.5px] font-normal text-[#F5F3EE] leading-relaxed">
+                        <blockquote className="text-[14.5px] font-normal text-[#EFF6F4] leading-relaxed">
                           “{renderHighlightedQuote(cl.quote, highlightTerms)}”
                         </blockquote>
-                        <div className="flex items-center justify-between gap-2 flex-wrap text-[11px] font-mono text-[#8F8C85] pt-1 border-t border-white/[0.06]">
+                        <div className="flex items-center justify-between gap-2 flex-wrap text-[11px] font-mono text-[#7F9A92] pt-1 border-t border-white/[0.06]">
                           <div className="flex items-center gap-3 flex-wrap">
                             <span className="text-[#34C98A]">HTTP {cl.http_status || selectedCand.http_status || "?"}</span>
                             <span>pub {formatTimestamp(cl.published_at)}</span>
@@ -911,7 +911,7 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
                               href={cl.source_url}
                               target="_blank"
                               rel="noreferrer"
-                              className="link-draw text-[#FF7A45] font-sans font-medium inline-flex items-center gap-1"
+                              className="link-draw text-[#5ED3CF] font-sans font-medium inline-flex items-center gap-1"
                             >
                               Source <ExternalLink className="w-3 h-3" />
                             </a>
@@ -928,19 +928,19 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
             {(selectedCand.audience_summary || (selectedCand.topic_gaps && selectedCand.topic_gaps.length > 0)) && (
               <div className="p-4 rounded-xl bg-white/[0.03] border border-white/[0.08] space-y-2 text-xs">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#9D9A92]">
-                    <Sparkles className="w-3 h-3 text-[#DE4209]" />
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#93ABA3]">
+                    <Sparkles className="w-3 h-3 text-[#0E7C86]" />
                     Audience &amp; Editorial Angle
                   </span>
-                  <span className="font-mono text-[10px] text-[#8F8C85]">AI synthesis from feed</span>
+                  <span className="font-mono text-[10px] text-[#7F9A92]">AI synthesis from feed</span>
                 </div>
                 {selectedCand.audience_summary && (
-                  <p className="text-[13px] text-[#D8D5CF] leading-relaxed">
+                  <p className="text-[13px] text-[#D3E0DC] leading-relaxed">
                     {selectedCand.audience_summary}
                   </p>
                 )}
                 {selectedCand.topic_gaps && selectedCand.topic_gaps.length > 0 && (
-                  <p className="text-[12.5px] text-[#A8A59C] leading-relaxed pt-1">
+                  <p className="text-[12.5px] text-[#A7BDB6] leading-relaxed pt-1">
                     {selectedCand.topic_gaps.join(" · ")}
                   </p>
                 )}
@@ -954,7 +954,7 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
                   type="button"
                   aria-expanded={showUnverifiedDrawer}
                   onClick={() => setShowUnverifiedDrawer((p) => !p)}
-                  className="w-full px-4 py-2.5 flex items-center justify-between text-xs font-medium text-[#A8A59C] hover:text-[#F5F3EE] cursor-pointer transition-colors"
+                  className="w-full px-4 py-2.5 flex items-center justify-between text-xs font-medium text-[#A7BDB6] hover:text-[#EFF6F4] cursor-pointer transition-colors"
                 >
                   <span className="flex items-center gap-2">
                     <motion.span
@@ -962,7 +962,7 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
                       transition={{ duration: 0.2 }}
                       className="inline-flex"
                     >
-                      <ChevronDown className="w-3.5 h-3.5 text-[#DE4209]" />
+                      <ChevronDown className="w-3.5 h-3.5 text-[#0E7C86]" />
                     </motion.span>
                     Unverified / Stripped Records
                   </span>
@@ -985,7 +985,7 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
                             key={idx}
                             className="p-3 rounded-lg bg-[#FF5A45]/10 border border-[#FF5A45]/30 text-xs space-y-1"
                           >
-                            <div className="text-[#F5F3EE]">“{cl.quote}”</div>
+                            <div className="text-[#EFF6F4]">“{cl.quote}”</div>
                             <div className="font-mono text-[10.5px] text-[#FF8A75]">
                               HTTP {cl.http_status || "?"} · {cl.verification_note}
                             </div>

@@ -11,28 +11,28 @@
 @layer base {
   :root {
     color-scheme: dark;
-    --bg-canvas: #0a0a0b;
-    --bg-rail: #0c0c0e;
-    --bg-surface: #141518;
-    --bg-surface-elevated: #1a1b1e;
-    --bg-surface-hover: #202126;
+    --bg-canvas: #081114;
+    --bg-rail: #0A1519;
+    --bg-surface: #102027;
+    --bg-surface-elevated: #16242B;
+    --bg-surface-hover: #1B2A31;
 
-    --ink: #f5f3ee;
-    --ink-secondary: #a8a59c;
-    --ink-muted: #8f8c85;
+    --ink: #EFF6F4;
+    --ink-secondary: #A7BDB6;
+    --ink-muted: #7F9A92;
 
     --border-subtle: rgba(255, 255, 255, 0.08);
     --border-strong: rgba(255, 255, 255, 0.14);
 
     /* Signal orange: the single primary action colour (Vaulto's Add Funds).
-       Solid #DE4209 keeps white bold text at AA; text uses the brighter ink tint. */
-    --accent-brand: #de4209;
-    --accent-brand-deep: #b93406;
-    --accent-brand-ink: #ff7a45;
-    --accent-brand-bright: #ff8a5c;
-    --accent-brand-tint: rgba(255, 90, 40, 0.12);
+       Solid #0E7C86 keeps white bold text at AA; text uses the brighter ink tint. */
+    --accent-brand: #0E7C86;
+    --accent-brand-deep: #0A5E6B;
+    --accent-brand-ink: #5ED3CF;
+    --accent-brand-bright: #7FE3DC;
+    --accent-brand-tint: rgba(20, 164, 178, 0.12);
     --accent-emerald: #2fbf71;
-    --accent-amber: #efb44f;
+    --accent-amber: #F0B87E;
     --accent-danger: #ff5a45;
     --accent-cyan: #33c6d9;
   }
@@ -46,10 +46,10 @@
     font-family: "Satoshi", -apple-system, BlinkMacSystemFont, sans-serif;
     background-image:
       radial-gradient(ellipse 72% 48% at 50% -18%, rgba(255, 255, 255, 0.12), transparent 64%),
-      radial-gradient(ellipse 48% 38% at 86% -10%, rgba(255, 90, 40, 0.18), transparent 62%),
+      radial-gradient(ellipse 48% 38% at 86% -10%, rgba(20, 164, 178, 0.18), transparent 62%),
       radial-gradient(ellipse 42% 32% at 4% 108%, rgba(62, 207, 142, 0.09), transparent 64%),
-      radial-gradient(ellipse 55% 40% at 50% 115%, rgba(255, 140, 70, 0.06), transparent 66%),
-      linear-gradient(178deg, #0d0d0f 0%, #080809 100%);
+      radial-gradient(ellipse 55% 40% at 50% 115%, rgba(240, 184, 126, 0.06), transparent 66%),
+      linear-gradient(178deg, #0A1418 0%, #060C0F 100%);
     background-attachment: fixed;
     color: var(--ink);
     -webkit-font-smoothing: antialiased;
@@ -84,7 +84,7 @@
   }
 
   ::selection {
-    background: rgba(255, 90, 40, 0.38);
+    background: rgba(20, 164, 178, 0.38);
     color: #fff7f2;
   }
 }
@@ -130,7 +130,7 @@
 
 .paper-pane {
   background:
-    radial-gradient(ellipse 64% 32% at 100% 0%, rgba(255, 90, 40, 0.06), transparent 64%),
+    radial-gradient(ellipse 64% 32% at 100% 0%, rgba(20, 164, 178, 0.06), transparent 64%),
     linear-gradient(180deg, rgba(16, 17, 19, 0.74) 0%, rgba(11, 11, 13, 0.82) 100%);
   backdrop-filter: blur(12px) saturate(1.12);
   -webkit-backdrop-filter: blur(12px) saturate(1.12);
@@ -140,7 +140,7 @@
 .dossier-stage {
   background:
     radial-gradient(ellipse 64% 40% at 96% -8%, rgba(255, 255, 255, 0.055), transparent 64%),
-    radial-gradient(ellipse 46% 36% at 0% 102%, rgba(255, 90, 40, 0.05), transparent 64%),
+    radial-gradient(ellipse 46% 36% at 0% 102%, rgba(20, 164, 178, 0.05), transparent 64%),
     linear-gradient(180deg, rgba(19, 20, 23, 0.72) 0%, rgba(13, 13, 15, 0.82) 100%);
   backdrop-filter: blur(10px) saturate(1.1);
   -webkit-backdrop-filter: blur(10px) saturate(1.1);
@@ -227,9 +227,9 @@
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(255, 122, 69, 0.45) 30%,
-    rgba(255, 122, 69, 0.6) 50%,
-    rgba(255, 122, 69, 0.45) 70%,
+    rgba(94, 211, 207, 0.45) 30%,
+    rgba(94, 211, 207, 0.6) 50%,
+    rgba(94, 211, 207, 0.45) 70%,
     transparent 100%
   );
   pointer-events: none;
@@ -237,9 +237,9 @@
 
 /* Highlighted competitor keyword inside verbatim quotes */
 mark.competitor-mark {
-  background: rgba(240, 178, 74, 0.18);
-  color: #f7c873;
-  border-bottom: 1.5px solid #efb44f;
+  background: rgba(240, 184, 126, 0.18);
+  color: #F6C79B;
+  border-bottom: 1.5px solid #F0B87E;
   border-radius: 3px;
   padding: 0 4px;
   font-weight: 600;
@@ -253,9 +253,9 @@ mark.competitor-mark {
 }
 
 .heatmap-cell-warn {
-  background: rgba(240, 178, 74, 0.13);
-  color: #f7c873;
-  border-color: rgba(240, 178, 74, 0.38);
+  background: rgba(240, 184, 126, 0.13);
+  color: #F6C79B;
+  border-color: rgba(240, 184, 126, 0.38);
 }
 
 .heatmap-cell-danger {
@@ -269,7 +269,7 @@ mark.competitor-mark {
   background-color: rgba(9, 9, 11, 0.62);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 10px;
-  color: #f5f3ee;
+  color: #EFF6F4;
   box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
@@ -286,20 +286,20 @@ mark.competitor-mark {
 }
 
 .input-clean:focus {
-  border-color: #ff7a45;
+  border-color: #5ED3CF;
   box-shadow:
     inset 0 1px 3px rgba(0, 0, 0, 0.5),
-    0 0 0 3px rgba(255, 90, 40, 0.2);
+    0 0 0 3px rgba(20, 164, 178, 0.2);
 }
 
 .input-clean option {
-  background-color: #17181b;
-  color: #f5f3ee;
+  background-color: #142228;
+  color: #EFF6F4;
 }
 
 .input-clean:disabled {
-  background-color: #17181b;
-  color: #8a877f;
+  background-color: #142228;
+  color: #7A9189;
 }
 
 /* Range sliders: thin graphite track, signal-orange thumb */
@@ -309,7 +309,7 @@ input[type="range"] {
   height: 4px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.14);
-  accent-color: #de4209;
+  accent-color: #0E7C86;
   cursor: pointer;
 }
 
@@ -319,8 +319,8 @@ input[type="range"]::-webkit-slider-thumb {
   width: 16px;
   height: 16px;
   border-radius: 999px;
-  background: #ff5a26;
-  border: 2px solid #0a0a0b;
+  background: #2BB3B1;
+  border: 2px solid #081114;
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.18),
     0 4px 10px -4px rgba(0, 0, 0, 0.8);
@@ -335,8 +335,8 @@ input[type="range"]::-moz-range-thumb {
   width: 14px;
   height: 14px;
   border-radius: 999px;
-  background: #ff5a26;
-  border: 2px solid #0a0a0b;
+  background: #2BB3B1;
+  border: 2px solid #081114;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
 }
 
@@ -348,32 +348,32 @@ input[type="range"]::-moz-range-track {
 
 /* Primary pill — the single signal-orange action on any screen (Vaulto "Add Funds"). */
 .btn-primary {
-  background: linear-gradient(180deg, #f0510f 0%, #de4209 55%, #cf3d07 100%);
+  background: linear-gradient(180deg, #14919B 0%, #0E7C86 55%, #0B6B78 100%);
   color: #ffffff;
   border: 1px solid rgba(255, 170, 120, 0.32);
   border-radius: 999px;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.26),
-    0 12px 28px -10px rgba(255, 90, 40, 0.55);
+    0 12px 28px -10px rgba(20, 164, 178, 0.55);
   transition: background-color 150ms ease, transform 140ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms ease;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #ff5a1a;
+  background: #17A2AD;
   transform: translateY(-1px);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    0 16px 34px -10px rgba(255, 90, 40, 0.65);
+    0 16px 34px -10px rgba(20, 164, 178, 0.65);
 }
 
 .btn-primary:active:not(:disabled) {
   transform: translateY(0) scale(0.985);
-  background: #b93406;
+  background: #0A5E6B;
 }
 
 .btn-primary:disabled {
-  background: #26272a;
-  color: #8a877f;
+  background: #22313A;
+  color: #7A9189;
   border-color: rgba(255, 255, 255, 0.08);
   box-shadow: none;
   transform: none;
@@ -492,7 +492,7 @@ input[type="range"]::-moz-range-track {
 }
 
 .conduit-active {
-  background: linear-gradient(90deg, rgba(255, 90, 40, 0.25), #de4209, #ff7a45, rgba(255, 90, 40, 0.25));
+  background: linear-gradient(90deg, rgba(20, 164, 178, 0.25), #0E7C86, #5ED3CF, rgba(20, 164, 178, 0.25));
   background-size: 200% 100%;
   animation: conduit-flow 2.6s linear infinite;
 }
@@ -515,7 +515,7 @@ input[type="range"]::-moz-range-track {
   right: 10%;
   height: 2px;
   border-radius: 999px;
-  background: linear-gradient(90deg, transparent, rgba(255, 122, 69, 0.85), transparent);
+  background: linear-gradient(90deg, transparent, rgba(94, 211, 207, 0.85), transparent);
   transform: scaleX(0);
   transform-origin: center;
   transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
@@ -602,7 +602,7 @@ input[type="range"]::-moz-range-track {
 
 .intro-aurora {
   background:
-    radial-gradient(ellipse 55% 45% at 16% 8%, rgba(255, 90, 40, 0.2), transparent 62%),
+    radial-gradient(ellipse 55% 45% at 16% 8%, rgba(20, 164, 178, 0.2), transparent 62%),
     radial-gradient(ellipse 44% 38% at 86% 88%, rgba(62, 207, 142, 0.1), transparent 62%),
     radial-gradient(ellipse 60% 45% at 50% 118%, rgba(255, 255, 255, 0.07), transparent 62%);
   animation: intro-drift 9s ease-in-out infinite alternate;
@@ -637,8 +637,8 @@ input[type="range"]::-moz-range-track {
   right: 0;
   height: 1px;
   top: 0;
-  background: linear-gradient(90deg, transparent, rgba(255, 122, 69, 0.6), rgba(62, 207, 142, 0.4), transparent);
-  box-shadow: 0 0 26px 3px rgba(255, 90, 40, 0.14);
+  background: linear-gradient(90deg, transparent, rgba(94, 211, 207, 0.6), rgba(62, 207, 142, 0.4), transparent);
+  box-shadow: 0 0 26px 3px rgba(20, 164, 178, 0.14);
   animation: intro-scan 2.1s cubic-bezier(0.4, 0, 0.2, 1) both;
   pointer-events: none;
 }
@@ -728,7 +728,7 @@ input[type="range"]::-moz-range-track {
   bottom: 0;
   width: 36%;
   left: 0;
-  background: linear-gradient(90deg, transparent, rgba(255, 90, 40, 0.07), transparent);
+  background: linear-gradient(90deg, transparent, rgba(20, 164, 178, 0.07), transparent);
   transform: translateX(-160%) skewX(-10deg);
   animation: dossier-scan 1.35s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
   pointer-events: none;
@@ -746,7 +746,7 @@ input[type="range"]::-moz-range-track {
   align-items: flex-end;
   gap: 2px;
   height: 10px;
-  color: #8f8c85;
+  color: #7F9A92;
 }
 
 .signal-bars i {
@@ -819,7 +819,7 @@ input[type="range"]::-moz-range-track {
 
 .radar-deck {
   background:
-    radial-gradient(circle at 50% 18%, rgba(255, 90, 40, 0.06), transparent 52%),
+    radial-gradient(circle at 50% 18%, rgba(20, 164, 178, 0.06), transparent 52%),
     repeating-radial-gradient(
       circle at 50% 18%,
       rgba(255, 255, 255, 0.07) 0,
@@ -839,8 +839,8 @@ input[type="range"]::-moz-range-track {
   border-radius: 50%;
   background: conic-gradient(
     from 0deg,
-    rgba(255, 90, 40, 0.13) 0deg,
-    rgba(255, 90, 40, 0.03) 26deg,
+    rgba(20, 164, 178, 0.13) 0deg,
+    rgba(20, 164, 178, 0.03) 26deg,
     transparent 52deg,
     transparent 360deg
   );
@@ -880,13 +880,13 @@ input[type="range"]::-moz-range-track {
 .react-flow__controls button {
   background: rgba(23, 24, 27, 0.95) !important;
   border-color: rgba(255, 255, 255, 0.1) !important;
-  color: #d8d5cf !important;
-  fill: #d8d5cf !important;
+  color: #D3E0DC !important;
+  fill: #D3E0DC !important;
 }
 
 .react-flow__controls button:hover {
   background: #222328 !important;
-  color: #ff7a45 !important;
+  color: #5ED3CF !important;
 }
 
 /* Custom graphite scrollbars */
@@ -905,7 +905,7 @@ input[type="range"]::-moz-range-track {
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 90, 40, 0.55);
+  background: rgba(20, 164, 178, 0.55);
 }
 
 /* Coarse pointer touch target expansion */

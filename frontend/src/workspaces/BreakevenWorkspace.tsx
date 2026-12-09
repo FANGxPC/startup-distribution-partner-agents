@@ -234,12 +234,12 @@ export const BreakevenWorkspace: React.FC<BreakevenWorkspaceProps> = ({
       {/* LEFT COLUMN (36%): Quote Controls */}
       <section className="paper-pane lg:col-span-4 border-b lg:border-b-0 lg:border-r border-white/[0.08] flex flex-col min-h-0 lg:h-full lg:overflow-y-auto p-6 space-y-5">
         <div className="pb-3 border-b border-white/[0.08]">
-          <h2 className="font-display text-[20px] font-bold tracking-tight text-[#F5F3EE]">
+          <h2 className="font-display text-[20px] font-bold tracking-tight text-[#EFF6F4]">
             Deal Break-Even Calculator
           </h2>
-          <p className="font-mono text-[11px] text-[#9D9A92] mt-1 tnum">
+          <p className="font-mono text-[11px] text-[#93ABA3] mt-1 tnum">
             €{marginLimits.gp_per_signup_eur.toFixed(2)} GP/signup · Max CPA{" "}
-            <span className="text-[#FF7A45] font-semibold">€{marginLimits.max_safe_cpa_eur.toFixed(2)}</span>
+            <span className="text-[#5ED3CF] font-semibold">€{marginLimits.max_safe_cpa_eur.toFixed(2)}</span>
           </p>
         </div>
 
@@ -301,7 +301,7 @@ export const BreakevenWorkspace: React.FC<BreakevenWorkspaceProps> = ({
 
         <div className="space-y-3.5 text-xs pt-2 border-t border-white/[0.08]">
           <div>
-            <label htmlFor="calc-partner" className="block text-[11px] font-medium text-[#A8A59C] mb-1">
+            <label htmlFor="calc-partner" className="block text-[11px] font-medium text-[#A7BDB6] mb-1">
               Partner Channel
             </label>
             <input
@@ -315,7 +315,7 @@ export const BreakevenWorkspace: React.FC<BreakevenWorkspaceProps> = ({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="calc-fee" className="block text-[11px] font-medium text-[#A8A59C] mb-1">
+              <label htmlFor="calc-fee" className="block text-[11px] font-medium text-[#A7BDB6] mb-1">
                 Flat Fee Ask (€)
               </label>
               <input
@@ -335,12 +335,12 @@ export const BreakevenWorkspace: React.FC<BreakevenWorkspaceProps> = ({
                 step={50}
                 value={Math.min(2500, Math.max(0, negFee))}
                 onChange={(e) => setNegFee(Number(e.target.value))}
-                className="w-full mt-2 accent-[#DE4209] cursor-pointer"
+                className="w-full mt-2 accent-[#0E7C86] cursor-pointer"
               />
             </div>
 
             <div>
-              <label htmlFor="calc-rev" className="block text-[11px] font-medium text-[#A8A59C] mb-1">
+              <label htmlFor="calc-rev" className="block text-[11px] font-medium text-[#A7BDB6] mb-1">
                 Rev-Share (%)
               </label>
               <input
@@ -362,14 +362,14 @@ export const BreakevenWorkspace: React.FC<BreakevenWorkspaceProps> = ({
                 step={1}
                 value={Math.min(50, Math.max(0, negRev))}
                 onChange={(e) => setNegRev(Number(e.target.value))}
-                className="w-full mt-2 accent-[#DE4209] cursor-pointer"
+                className="w-full mt-2 accent-[#0E7C86] cursor-pointer"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="calc-reach" className="block text-[11px] font-medium text-[#A8A59C] mb-1">
+              <label htmlFor="calc-reach" className="block text-[11px] font-medium text-[#A7BDB6] mb-1">
                 Reach (blank = unknown)
               </label>
               <input
@@ -390,7 +390,7 @@ export const BreakevenWorkspace: React.FC<BreakevenWorkspaceProps> = ({
                     type="button"
                     onClick={() => handleReachChange("")}
                     aria-label="Clear reach"
-                    className="inline-flex items-center gap-0.5 text-[#FF7A45] hover:underline cursor-pointer"
+                    className="inline-flex items-center gap-0.5 text-[#5ED3CF] hover:underline cursor-pointer"
                   >
                     <X className="w-3 h-3" /> Clear
                   </button>
@@ -399,7 +399,7 @@ export const BreakevenWorkspace: React.FC<BreakevenWorkspaceProps> = ({
             </div>
 
             <div>
-              <label htmlFor="calc-ctr" className="block text-[11px] font-medium text-[#A8A59C] mb-1">
+              <label htmlFor="calc-ctr" className="block text-[11px] font-medium text-[#A7BDB6] mb-1">
                 CTR ({negCtr}%)
               </label>
               <input
@@ -416,9 +416,9 @@ export const BreakevenWorkspace: React.FC<BreakevenWorkspaceProps> = ({
           </div>
 
           <div>
-            <div className="flex justify-between text-[11px] text-[#A8A59C] mb-1">
+            <div className="flex justify-between text-[11px] text-[#A7BDB6] mb-1">
               <span>Click-to-Paid Conv (%)</span>
-              <span className="font-mono font-semibold text-[#FF7A45] tnum">{negConv}%</span>
+              <span className="font-mono font-semibold text-[#5ED3CF] tnum">{negConv}%</span>
             </div>
             <div className="flex items-center gap-2">
               <input
@@ -429,7 +429,7 @@ export const BreakevenWorkspace: React.FC<BreakevenWorkspaceProps> = ({
                 step={0.25}
                 value={Math.min(8, Math.max(0.5, negConv))}
                 onChange={(e) => setNegConv(Number(e.target.value))}
-                className="flex-1 accent-[#DE4209] cursor-pointer"
+                className="flex-1 accent-[#0E7C86] cursor-pointer"
               />
               <input
                 type="number"
@@ -444,7 +444,7 @@ export const BreakevenWorkspace: React.FC<BreakevenWorkspaceProps> = ({
           </div>
 
           <div>
-            <label htmlFor="calc-reply" className="block text-[11px] font-medium text-[#A8A59C] mb-1">
+            <label htmlFor="calc-reply" className="block text-[11px] font-medium text-[#A7BDB6] mb-1">
               Partner Quote Note
             </label>
             <textarea
@@ -481,32 +481,32 @@ export const BreakevenWorkspace: React.FC<BreakevenWorkspaceProps> = ({
           {/* 3-Metric Animated Verdict Strip */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
             <SpotlightCard className="p-4">
-              <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#8F8C85]">
+              <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#7F9A92]">
                 <Users className="w-3.5 h-3.5" aria-hidden="true" /> Break-even signups
               </div>
-              <div className="stat-number text-[#F5F3EE] mt-1.5">
+              <div className="stat-number text-[#EFF6F4] mt-1.5">
                 <AnimatedNumber value={activeResult.required_break_even_signups} decimals={2} />
               </div>
-              <div className="font-mono text-[10.5px] text-[#8F8C85] mt-0.5">
+              <div className="font-mono text-[10.5px] text-[#7F9A92] mt-0.5">
                 GP €{activeResult.gp_per_signup_eur.toFixed(2)} / signup
               </div>
             </SpotlightCard>
 
             <SpotlightCard className="p-4">
-              <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#8F8C85]">
+              <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#7F9A92]">
                 <Percent className="w-3.5 h-3.5" aria-hidden="true" /> Required conversion
               </div>
-              <div className="stat-number text-[#FF7A45] mt-1.5 tnum">
+              <div className="stat-number text-[#5ED3CF] mt-1.5 tnum">
                 {activeResult.required_break_even_conv_pct !== null &&
                 activeResult.required_break_even_conv_pct !== undefined ? (
                   <AnimatedNumber value={activeResult.required_break_even_conv_pct} decimals={2} suffix="%" />
                 ) : (
-                  <span className="font-display text-[17px] font-semibold tracking-tight text-[#8F8C85]">
+                  <span className="font-display text-[17px] font-semibold tracking-tight text-[#7F9A92]">
                     Needs reach
                   </span>
                 )}
               </div>
-              <div className="font-mono text-[10.5px] text-[#8F8C85] mt-0.5">
+              <div className="font-mono text-[10.5px] text-[#7F9A92] mt-0.5">
                 {activeResult.required_safe_conv_pct
                   ? `Safe w/ buffer: ${activeResult.required_safe_conv_pct}%`
                   : `Rev cap <= ${marginLimits.max_safe_rev_share_pct}%`}
@@ -525,7 +525,7 @@ export const BreakevenWorkspace: React.FC<BreakevenWorkspaceProps> = ({
                 activeResult.max_safe_flat_fee_eur !== undefined ? (
                   <AnimatedNumber value={activeResult.max_safe_flat_fee_eur} prefix="€" />
                 ) : (
-                  <span className="font-display text-[17px] font-semibold tracking-tight text-[#8F8C85]">
+                  <span className="font-display text-[17px] font-semibold tracking-tight text-[#7F9A92]">
                     Needs reach
                   </span>
                 )}
@@ -539,7 +539,7 @@ export const BreakevenWorkspace: React.FC<BreakevenWorkspaceProps> = ({
           <div
             className={`p-3.5 rounded-xl border text-[12.5px] font-medium leading-relaxed ${
               !activeResult.reach_known
-                ? "bg-[#EFB44F]/[0.07] border-[#EFB44F]/30 text-[#F7C873]"
+                ? "bg-[#F0B87E]/[0.07] border-[#F0B87E]/30 text-[#F6C79B]"
                 : activeResult.is_profitable_at_ask
                 ? "bg-[#2FBF71]/10 border-[#2FBF71]/35 text-[#3ECF8E]"
                 : "bg-[#FF5A45]/10 border-[#FF5A45]/35 text-[#FF8A75]"
@@ -567,17 +567,17 @@ export const BreakevenWorkspace: React.FC<BreakevenWorkspaceProps> = ({
             </div>
 
             <SpotlightCard className="p-4 flex flex-col">
-              <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#8F8C85]">
+              <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#7F9A92]">
                 <BarChart3 className="w-3.5 h-3.5" aria-hidden="true" />
                 {activeResult.reach_known ? "Net profit by conversion" : "Break-even reach by conversion"}
               </div>
               <div className="mt-1.5 flex items-baseline flex-wrap gap-x-2">
-                <span className="font-display text-[24px] leading-none font-bold text-[#F5F3EE] tnum">
+                <span className="font-display text-[24px] leading-none font-bold text-[#EFF6F4] tnum">
                   {activeResult.reach_known
                     ? `${pairedBars[pairedActiveIdx].net < 0 ? "-" : ""}€${Math.abs(pairedBars[pairedActiveIdx].net).toFixed(0)}`
                     : formatReach(pairedBars[pairedActiveIdx].reqReach)}
                 </span>
-                <span className="text-[11px] text-[#8F8C85]">
+                <span className="text-[11px] text-[#7F9A92]">
                   {activeResult.reach_known
                     ? `at ${CONV_AXES[pairedActiveIdx]}% conv · ${nearestCtrAxis}% CTR`
                     : `reach needed at ${CONV_AXES[pairedActiveIdx]}% conv`}
@@ -603,13 +603,13 @@ export const BreakevenWorkspace: React.FC<BreakevenWorkspaceProps> = ({
                       ? "#2FBF71"
                       : "#FF5A45"
                     : isActive
-                    ? "#DE4209"
+                    ? "#0E7C86"
                     : "#43444A";
                   return (
                     <div key={b.conv} className="flex flex-1 flex-col items-center gap-1.5 min-w-0">
                       <span
                         className={`font-mono text-[10px] tnum ${
-                          isActive ? "text-[#F5F3EE] font-semibold" : "text-[#8F8C85]"
+                          isActive ? "text-[#EFF6F4] font-semibold" : "text-[#7F9A92]"
                         }`}
                       >
                         {known
@@ -624,7 +624,7 @@ export const BreakevenWorkspace: React.FC<BreakevenWorkspaceProps> = ({
                       </div>
                       <span
                         className={`text-[10.5px] ${
-                          isActive ? "text-[#F5F3EE] font-semibold" : "text-[#8F8C85]"
+                          isActive ? "text-[#EFF6F4] font-semibold" : "text-[#7F9A92]"
                         }`}
                       >
                         {b.conv}%
@@ -634,7 +634,7 @@ export const BreakevenWorkspace: React.FC<BreakevenWorkspaceProps> = ({
                 })}
               </div>
 
-              <p className="mt-3 text-[10.5px] leading-snug text-[#8F8C85]">
+              <p className="mt-3 text-[10.5px] leading-snug text-[#7F9A92]">
                 {activeResult.reach_known
                   ? "Net EUR at the asked fee across conversion rates (nearest CTR axis)."
                   : "Reach needed to break even at each conversion rate, at your current CTR. Higher conversion lowers the bar."}
@@ -645,7 +645,7 @@ export const BreakevenWorkspace: React.FC<BreakevenWorkspaceProps> = ({
           {activeResult.sensitivity_table && activeResult.sensitivity_table.length > 0 && (
             <SpotlightCard className="p-4 space-y-3">
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <div className="text-xs font-semibold text-[#F5F3EE]">
+                <div className="text-xs font-semibold text-[#EFF6F4]">
                   CTR x Conversion Sensitivity
                 </div>
                 <button
@@ -659,7 +659,7 @@ export const BreakevenWorkspace: React.FC<BreakevenWorkspaceProps> = ({
                     transition={{ duration: 0.2 }}
                     className="inline-flex"
                   >
-                    <ChevronDown className="w-3 h-3 text-[#DE4209]" />
+                    <ChevronDown className="w-3 h-3 text-[#0E7C86]" />
                   </motion.span>
                   {showAllRows ? "Hide 16-Row Table" : "16-Row Table"}
                 </button>
@@ -668,7 +668,7 @@ export const BreakevenWorkspace: React.FC<BreakevenWorkspaceProps> = ({
               <div className="overflow-x-auto">
                 <table className="w-full border-separate border-spacing-1.5 text-[11px]">
                   <thead>
-                    <tr className="text-[#9D9A92] font-mono">
+                    <tr className="text-[#93ABA3] font-mono">
                       <th className="text-left px-2 py-1">CTR \ Conv</th>
                       {CONV_AXES.map((conv) => (
                         <th key={conv} className="text-center px-2 py-1">
@@ -680,7 +680,7 @@ export const BreakevenWorkspace: React.FC<BreakevenWorkspaceProps> = ({
                   <tbody>
                     {CTR_AXES.map((ctr) => (
                       <tr key={ctr}>
-                        <td className="px-2 py-1 font-mono font-semibold text-[#D8D5CF] whitespace-nowrap">
+                        <td className="px-2 py-1 font-mono font-semibold text-[#D3E0DC] whitespace-nowrap">
                           {ctr}% CTR
                         </td>
                         {CONV_AXES.map((conv) => {
@@ -696,7 +696,7 @@ export const BreakevenWorkspace: React.FC<BreakevenWorkspaceProps> = ({
                             <td
                               key={conv}
                               className={`rounded-lg border px-2 py-1.5 text-center font-mono tnum transition-transform ${cls} ${
-                                isNear ? "ring-2 ring-[#DE4209] shadow-[0_0_12px_rgba(255, 90, 40, 0.3)]" : ""
+                                isNear ? "ring-2 ring-[#0E7C86] shadow-[0_0_12px_rgba(20, 164, 178, 0.3)]" : ""
                               }`}
                             >
                               <div className="font-semibold">
@@ -729,9 +729,9 @@ export const BreakevenWorkspace: React.FC<BreakevenWorkspaceProps> = ({
                     transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
                     className="overflow-hidden"
                   >
-                    <div className="rounded-lg border border-white/[0.10] overflow-x-auto bg-[#17181B]">
+                    <div className="rounded-lg border border-white/[0.10] overflow-x-auto bg-[#142228]">
                       <table className="w-full text-[11px] text-left font-mono">
-                        <thead className="bg-white/[0.035] border-b border-white/[0.08] text-[#9D9A92]">
+                        <thead className="bg-white/[0.035] border-b border-white/[0.08] text-[#93ABA3]">
                           <tr>
                             <th className="px-2.5 py-2">CTR</th>
                             <th className="px-2.5 py-2">Conv</th>
@@ -741,7 +741,7 @@ export const BreakevenWorkspace: React.FC<BreakevenWorkspaceProps> = ({
                             <th className="px-2.5 py-2">Net</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-white/[0.06] text-[#D8D5CF]">
+                        <tbody className="divide-y divide-white/[0.06] text-[#D3E0DC]">
                           {activeResult.sensitivity_table.map((r, i) => (
                             <tr key={i} className="hover:bg-white/[0.03]">
                               <td className="px-2.5 py-1.5">{r.ctr_pct}%</td>
@@ -765,11 +765,11 @@ export const BreakevenWorkspace: React.FC<BreakevenWorkspaceProps> = ({
 
           {displayedCounter && (
             <SpotlightCard
-              spotColor="rgba(255, 90, 40, 0.2)"
-              className="p-4 !border-[#DE4209]/35 space-y-2.5 text-xs"
+              spotColor="rgba(20, 164, 178, 0.2)"
+              className="p-4 !border-[#0E7C86]/35 space-y-2.5 text-xs"
             >
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <span className="font-mono text-[11px] text-[#FF7A45] font-semibold">
+                <span className="font-mono text-[11px] text-[#5ED3CF] font-semibold">
                   {displayedCounter.counter_offer_summary}
                 </span>
                 <button
@@ -786,7 +786,7 @@ export const BreakevenWorkspace: React.FC<BreakevenWorkspaceProps> = ({
                   {copiedId === "counter-draft" ? "Copied" : "Copy Counter"}
                 </button>
               </div>
-              <div className="font-semibold text-[#F5F3EE] max-w-[80ch]">{displayedCounter.reply_subject}</div>
+              <div className="font-semibold text-[#EFF6F4] max-w-[80ch]">{displayedCounter.reply_subject}</div>
               <p className="text-[#B0ACA2] leading-relaxed max-w-[74ch]">{displayedCounter.reply_body}</p>
             </SpotlightCard>
           )}

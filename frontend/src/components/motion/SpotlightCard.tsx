@@ -6,7 +6,7 @@ interface SpotlightCardProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * Smoked-glass obsidian card with 60fps cursor-tracking radial sheen via CSS variables.
+ * Solid mist card with 60fps cursor-tracking radial sheen via CSS variables.
  * Uses direct DOM style mutation on pointer move so hover never triggers React re-renders.
  */
 export const SpotlightCard: React.FC<SpotlightCardProps> = ({
@@ -39,7 +39,7 @@ export const SpotlightCard: React.FC<SpotlightCardProps> = ({
           ...style,
         } as React.CSSProperties
       }
-      className={`glass-panel paper-card spotlight-card ${className}`}
+      className={`paper-card spotlight-card ${className}`}
       {...rest}
     >
       {children}

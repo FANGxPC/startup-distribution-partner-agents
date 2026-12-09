@@ -60,7 +60,7 @@ export const IntroSequence: React.FC<IntroSequenceProps> = ({ onDone }) => {
       aria-label="ReachBridge — verified distribution intelligence"
       className="fixed inset-0 z-[200] overflow-hidden bg-[#EAF2F0] flex items-center justify-center cursor-pointer"
       initial={{ opacity: 1 }}
-      exit={{ opacity: 0, filter: "blur(8px)", scale: 1.015 }}
+      exit={{ opacity: 0, scale: 1.015 }}
       transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
       onClick={onDone}
       onMouseMove={handleParallax}

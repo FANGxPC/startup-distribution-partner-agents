@@ -232,7 +232,7 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
 
   if (queueIds.length === 0) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center p-8 text-center bg-white/55 backdrop-blur-xl">
+      <div className="flex-1 flex flex-col items-center justify-center p-8 text-center bg-[#F8FBFA]">
         <p className="font-display text-[20px] font-bold text-[#102E33]">No Proposals Awaiting Approval</p>
         <p className="text-xs text-[#56726B] max-w-sm mt-1.5 leading-relaxed">
           Run a partner audit in Discovery to pause at the human Decision Gate with verified partner briefs and drafts.
@@ -309,7 +309,7 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
     <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12">
       {/* LEFT COLUMN (35%): Queue + Pinned Weekly Cap & Commit Footer */}
       <section ref={queueSectionRef} className="paper-pane lg:col-span-4 border-b lg:border-b-0 lg:border-r border-slate-700/[0.15] flex flex-col min-h-0 lg:h-full">
-        <div className="px-5 py-4 border-b border-slate-700/[0.15] bg-white/45 backdrop-blur-md flex items-center justify-between gap-2 shrink-0 flex-wrap">
+        <div className="px-5 py-4 border-b border-slate-700/[0.15] bg-[#F7FBFA] flex items-center justify-between gap-2 shrink-0 flex-wrap">
           <div className="flex items-center gap-2">
             <h2 className="font-display text-[20px] font-bold tracking-tight text-[#102E33]">
               Approvals ({queueIds.length})
@@ -421,7 +421,7 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
         </div>
 
         {/* Pinned Weekly Budget + Commit Footer */}
-        <div className="p-4 border-t border-slate-700/[0.15] bg-white/50 backdrop-blur-md space-y-3 shrink-0">
+        <div className="p-4 border-t border-slate-700/[0.15] bg-[#F7FBFA] space-y-3 shrink-0">
           <div className="flex items-center justify-between text-xs">
             <span className="font-medium text-[#4E6B66]">Weekly Focus Cap</span>
             <span className={`font-mono font-semibold tnum ${overBudget ? "text-[#C22E1E]" : "text-[#102E33]"}`}>

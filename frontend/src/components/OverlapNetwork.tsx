@@ -134,7 +134,7 @@ function PartnerFlowNode({
       aria-pressed={selected}
       aria-label={`${cand.name}, ${tier} tier ${cand.channel_type}${tier === "red" ? `, dropped: ${cand.status}` : ""}${selected ? ", selected" : ""}`}
       onKeyDown={handleKeyDown}
-      className={`lift-card px-3 py-2.5 rounded-xl border w-[198px] cursor-pointer transition-[border-color,background-color,box-shadow,transform,opacity] duration-200 outline-none backdrop-blur-md shadow-[0_8px_20px_-12px_rgba(14,42,46,0.25)] focus-visible:ring-2 focus-visible:ring-[#0B6B78] ${palette} ${
+      className={`lift-card px-3 py-2.5 rounded-xl border w-[198px] cursor-pointer transition-[border-color,background-color,box-shadow,transform,opacity] duration-200 outline-none shadow-[0_8px_20px_-12px_rgba(14,42,46,0.25)] focus-visible:ring-2 focus-visible:ring-[#0B6B78] ${palette} ${
         selected
           ? "ring-1 ring-[#0E7C86]/60 bg-[#E2EDEA] shadow-[0_6px_18px_-14px_rgba(0,0,0,0.55)]"
           : "hover:bg-[#E2EDEA]/90"
@@ -321,7 +321,7 @@ export const OverlapNetwork: React.FC<OverlapProps> = ({
   }
 
   return (
-    <div className="relative h-[540px] w-full rounded-xl border border-slate-700/[0.19] bg-[#E3EFEC]/80 backdrop-blur-md overflow-hidden shadow-[inset_0_0_24px_rgba(0,0,0,0.35)]">
+    <div className="relative h-[540px] w-full rounded-xl border border-slate-700/[0.19] bg-[#E3EFEC] overflow-hidden shadow-[inset_0_0_24px_rgba(0,0,0,0.35)]">
       <ReactFlow
         nodes={nodes}
         edges={edges}
@@ -353,13 +353,13 @@ export const OverlapNetwork: React.FC<OverlapProps> = ({
           type="button"
           onClick={() => setShowAll((v) => !v)}
           aria-pressed={showAll}
-          className="btn-secondary absolute top-3 right-3 z-10 px-2.5 py-1 text-[11px] font-medium cursor-pointer backdrop-blur-md"
+          className="btn-secondary absolute top-3 right-3 z-10 px-2.5 py-1 text-[11px] font-medium cursor-pointer"
         >
           {showAll ? "Show top 6" : `Show all ${filtered.length}`}
         </button>
       )}
 
-      <div className="pointer-events-none absolute top-3 left-3 flex items-center gap-2.5 bg-[#FFFFFF]/90 backdrop-blur-md border border-slate-700/[0.19] rounded-lg px-3 py-1.5 text-[11.5px] font-medium text-[#4E6B66]">
+      <div className="pointer-events-none absolute top-3 left-3 flex items-center gap-2.5 bg-white border border-slate-700/[0.19] rounded-lg px-3 py-1.5 text-[11.5px] font-medium text-[#4E6B66]">
         <span className="flex items-center gap-1.5 text-[#0E7A52]">
           <span className="w-2 h-2 rounded-full bg-[#1FA36B]" /> Overlap
         </span>

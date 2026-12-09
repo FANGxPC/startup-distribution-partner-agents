@@ -644,39 +644,6 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
           ← All channels
         </button>
 
-        {status === "awaiting_human" && onOpenCheckpoint && (
-          <SpotlightCard
-            spotColor="rgba(240, 184, 126, 0.14)"
-            className="mb-5 p-4 border-[#9A621F]/35 bg-gradient-to-r from-[#211A12] via-[#211A12] to-[#F7FBFA] shrink-0"
-          >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="min-w-0 flex-1">
-                <div className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[#8A551C]">
-                  <span className="relative flex h-2 w-2" aria-hidden="true">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#9A621F] opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-[#9A621F]" />
-                  </span>
-                  Paused at Human Decision Gate
-                </div>
-                <div className="text-sm font-semibold text-[#102E33] mt-1 tnum">
-                  <AnimatedNumber value={counts.viable} /> viable channels verified ·{" "}
-                  <AnimatedNumber value={counts.green} className="text-[#0E7A52]" /> with competitor overlap
-                  {strippedTotal > 0 ? ` · ${strippedTotal} unverified claims stripped` : ""}
-                </div>
-                <div className="text-xs text-[#4E6B66] mt-0.5">
-                  Nothing is sent until you decide.
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={onOpenCheckpoint}
-                className="btn-secondary h-9 px-4 text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
-              >
-                Open Decision Gate <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </SpotlightCard>
-        )}
 
         {!selectedCand ? (
           <div className="flex-1 flex flex-col items-center justify-center text-center p-8 text-[#56726B]">
@@ -684,7 +651,7 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
               Select a Channel
             </p>
             <p className="text-xs max-w-xs mt-1.5 leading-relaxed">
-              Click any channel on the left to inspect verified episode quotes, HTTP fetch timestamps, and sponsorship paths.
+              Click any channel on the left to inspect its verified episode quotes and sponsorship paths.
             </p>
             <div className="mt-6 w-full max-w-sm space-y-2 text-left">
               <div className="flex items-center gap-2.5 p-3 rounded-xl border bg-[#1FA36B]/10 border-[#1FA36B]/30 text-[#0B7A55] text-xs">
@@ -789,6 +756,40 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
                 </div>
               </div>
             </div>
+
+        {status === "awaiting_human" && onOpenCheckpoint && (
+          <SpotlightCard
+            spotColor="rgba(240, 184, 126, 0.14)"
+            className="p-4 border-[#9A621F]/35 bg-gradient-to-r from-[#211A12] via-[#211A12] to-[#F7FBFA] shrink-0"
+          >
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="min-w-0 flex-1">
+                <div className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[#8A551C]">
+                  <span className="relative flex h-2 w-2" aria-hidden="true">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#9A621F] opacity-75" />
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-[#9A621F]" />
+                  </span>
+                  Paused at Human Decision Gate
+                </div>
+                <div className="text-sm font-semibold text-[#102E33] mt-1 tnum">
+                  <AnimatedNumber value={counts.viable} /> viable channels verified ·{" "}
+                  <AnimatedNumber value={counts.green} className="text-[#0E7A52]" /> with competitor overlap
+                  {strippedTotal > 0 ? ` · ${strippedTotal} unverified claims stripped` : ""}
+                </div>
+                <div className="text-xs text-[#4E6B66] mt-0.5">
+                  Nothing is sent until you decide.
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={onOpenCheckpoint}
+                className="btn-secondary h-9 px-4 text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+              >
+                Open Decision Gate <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </SpotlightCard>
+        )}
 
             {classifyTier(selectedCand) === "green" ? (
               <div className="p-3.5 rounded-xl bg-[#1FA36B]/10 border border-[#1FA36B]/30 text-[#0B7A55] flex items-center gap-2.5 flex-wrap">

@@ -204,6 +204,24 @@ export const ProfitChart: React.FC<ProfitChartProps> = ({
               );
             })}
 
+            {[0.2, 0.4, 0.6, 0.8].map((f) => {
+              const y = padT + f * (h - padT - padB);
+              const val = maxY - f * (maxY - minY);
+              return Math.abs(y - zeroY) < 8 ? null : (
+                <text
+                  key={`hyl-${f}`}
+                  x={padL - 8}
+                  y={y + 3}
+                  textAnchor="end"
+                  fill="#56726B"
+                  fontSize="10"
+                  fontFamily="JetBrains Mono, monospace"
+                >
+                  €{Math.round(val).toLocaleString("en-US")}
+                </text>
+              );
+            })}
+
             <line
               x1={padL}
               y1={zeroY}
@@ -286,6 +304,27 @@ export const ProfitChart: React.FC<ProfitChartProps> = ({
               strokeLinecap="round"
               points={netPts}
             />
+
+            {points.length > 0 && (
+              <>
+                <circle
+                  cx={xScale(points[points.length - 1].reach)}
+                  cy={yScale(points[points.length - 1].expectedGpEur)}
+                  r={3.5}
+                  fill="#0B6B78"
+                  stroke="#FFFFFF"
+                  strokeWidth="1.5"
+                />
+                <circle
+                  cx={xScale(points[points.length - 1].reach)}
+                  cy={yScale(points[points.length - 1].netProfitEur)}
+                  r={4}
+                  fill="#B97F36"
+                  stroke="#FFFFFF"
+                  strokeWidth="1.5"
+                />
+              </>
+            )}
 
             {beX !== null && beReach !== null && (
               <>
@@ -537,6 +576,24 @@ export const ProfitChart: React.FC<ProfitChartProps> = ({
                 stroke="rgba(14, 42, 46, 0.07)"
                 strokeWidth="0.9"
               />
+            );
+          })}
+
+          {[0.2, 0.4, 0.6, 0.8].map((f) => {
+            const y = padT + f * (h - padT - padB);
+            const val = maxY - f * (maxY - minY);
+            return Math.abs(y - zeroY) < 8 ? null : (
+              <text
+                key={`hyl2-${f}`}
+                x={padL - 8}
+                y={y + 3}
+                textAnchor="end"
+                fill="#56726B"
+                fontSize="10"
+                fontFamily="JetBrains Mono, monospace"
+              >
+                €{Math.round(val).toLocaleString("en-US")}
+              </text>
             );
           })}
 

@@ -241,6 +241,9 @@ export const BreakevenWorkspace: React.FC<BreakevenWorkspaceProps> = ({
             €{marginLimits.gp_per_signup_eur.toFixed(2)} GP/signup · Max CPA{" "}
             <span className="text-[#0B6B78] font-semibold">€{marginLimits.max_safe_cpa_eur.toFixed(2)}</span>
           </p>
+          <p className="text-[12px] leading-relaxed text-[#56726B] mt-2">
+            Enter the partner's ask — the verdict updates as you type.
+          </p>
         </div>
 
         {/* Selectors */}
@@ -616,7 +619,7 @@ export const BreakevenWorkspace: React.FC<BreakevenWorkspaceProps> = ({
                           ? `${b.net < 0 ? "-" : ""}€${Math.abs(b.net).toFixed(0)}`
                           : formatReach(b.reqReach)}
                       </span>
-                      <div className="flex h-[124px] w-full items-end justify-center">
+                      <div className="flex h-[124px] w-full items-end justify-center border-b border-slate-700/20">
                         <div
                           className={`w-full max-w-[30px] rounded-t-md ${isActive ? "ring-1 ring-white/50" : ""}`}
                           style={{ height: `${hPct}%`, background: color, opacity: isActive ? 1 : 0.65 }}

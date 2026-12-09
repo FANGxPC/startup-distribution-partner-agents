@@ -535,7 +535,7 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
 
             {/* Decision Brief Triptych */}
             {activeBrief && (
-              <div className="order-4 space-y-2.5">
+              <div className="order-3 space-y-2.5">
                 <div className="flex items-center justify-between gap-3">
                   <span className="font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-[#54706A]">
                     Decision Brief
@@ -594,7 +594,7 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
             )}
 
             {/* Scoped Critic Debates Accordion */}
-            <div className="order-6 rounded-xl border border-slate-700/[0.19] bg-slate-700/[0.06] overflow-hidden">
+            <div className="order-4 rounded-xl border border-slate-700/[0.19] bg-slate-700/[0.06] overflow-hidden">
               <button
                 type="button"
                 aria-expanded={debateOpen}
@@ -648,7 +648,7 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
             </div>
 
             {/* Editable Verdict & Outreach Controls */}
-            <div className="order-3 grid grid-cols-1 md:grid-cols-5 gap-3 text-xs lg:sticky lg:top-0 z-10 paper-shell py-2.5 px-3 rounded-xl border border-slate-700/[0.15]">
+            <div className="order-5 grid grid-cols-1 md:grid-cols-5 gap-3 text-xs lg:sticky lg:top-0 z-10 paper-shell py-2.5 px-3 rounded-xl border border-slate-700/[0.15]">
               <div className="md:col-span-2">
                 <label className="block text-[11px] font-medium text-[#4E6B66] mb-1">Verdict</label>
                 <div
@@ -748,7 +748,7 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
               </div>
             </div>
 
-            <div className="order-5 space-y-3.5 text-xs">
+            <div className="order-6 space-y-3.5 text-xs">
               <div>
                 <label htmlFor="gate-offer-summary" className="block text-[11px] font-medium text-[#4E6B66] mb-1">
                   Offer Summary

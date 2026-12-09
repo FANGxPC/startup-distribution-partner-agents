@@ -80,8 +80,8 @@ export const IntroSequence: React.FC<IntroSequenceProps> = ({ onDone }) => {
           className="flex items-center gap-3 font-mono text-[11px] sm:text-[11px] uppercase tracking-[0.32em] text-[#14213d]"        >
           <span className="w-1.5 h-1.5 rounded-full bg-[#14213d] shadow-[0_0_10px_#14213d]" />
           HETIC 2026 · AI Agents for Founders
-          <span className="hidden sm:inline text-[#3d4a63]">/</span>
-          <span className="hidden sm:inline text-[#3d4a63]">Human-in-the-loop desk</span>
+          <span className="hidden sm:inline text-[#565049]">/</span>
+          <span className="hidden sm:inline text-[#565049]">Human-in-the-loop desk</span>
         </motion.div>
 
         <h1 className="mt-5 font-display font-extrabold leading-[0.8] tracking-[-0.045em] text-[clamp(40px,7.4vw,116px)] select-none whitespace-nowrap">
@@ -116,7 +116,7 @@ export const IntroSequence: React.FC<IntroSequenceProps> = ({ onDone }) => {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.42 }}
-          className="mt-6 max-w-xl text-[13px] sm:text-sm leading-relaxed text-[#3d4a63]"
+          className="mt-6 max-w-xl text-[13px] sm:text-sm leading-relaxed text-[#565049]"
         >
           Distribution intelligence that proves every claim before it asks for your
           judgment. Verified partners, cited evidence, human verdicts.
@@ -130,7 +130,7 @@ export const IntroSequence: React.FC<IntroSequenceProps> = ({ onDone }) => {
         >
           {TELEMETRY.map((t) => (
             <div key={t.k} className="flex items-baseline gap-2 font-mono text-[9.5px] sm:text-[11px] tracking-[0.18em]">
-              <span className="text-[#3d4a63]">{t.k}</span>
+              <span className="text-[#565049]">{t.k}</span>
               <span className="text-[#0d1830]">{t.v}</span>
             </div>
           ))}
@@ -148,7 +148,7 @@ export const IntroSequence: React.FC<IntroSequenceProps> = ({ onDone }) => {
               style={{ width: `${pct}%` }}
             />
           </div>
-          <div className="mt-2 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.24em] text-[#3d4a63]">
+          <div className="mt-2 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.24em] text-[#565049]">
             <span>Calibrating evidence desk</span>
             <span className="text-[#0E7A52] tnum">
               {pct >= 100 ? "Signal strong" : `${String(pct).padStart(3, "0")}%`}
@@ -163,7 +163,7 @@ export const IntroSequence: React.FC<IntroSequenceProps> = ({ onDone }) => {
           e.stopPropagation();
           onDone();
         }}
-        className="absolute bottom-5 right-5 sm:bottom-7 sm:right-7 font-mono text-[11px] uppercase tracking-[0.22em] text-[#3d4a63] hover:text-[#14213d] transition-colors cursor-pointer"
+        className="absolute bottom-5 right-5 sm:bottom-7 sm:right-7 font-mono text-[11px] uppercase tracking-[0.22em] text-[#565049] hover:text-[#14213d] transition-colors cursor-pointer"
       >
         Skip intro ↵
       </button>

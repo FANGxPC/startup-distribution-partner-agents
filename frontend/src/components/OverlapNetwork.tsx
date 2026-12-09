@@ -61,7 +61,7 @@ function HubNode({
         isStartup
           ? "bg-[#1D1E22] border-[#14213d]/55 text-[#14213d] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_10px_26px_-14px_rgba(0,0,0,0.85)]"
           : data.selected
-          ? "bg-[#14213d]/12 border-[#14213d]/70 text-[#3d4a63]"
+          ? "bg-[#14213d]/12 border-[#14213d]/70 text-[#565049]"
           : "bg-[#151619]/95 border-slate-700/[0.23] text-[#0d1830] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] hover:border-[#14213d]/60"
       } ${data.clickable ? "cursor-pointer" : ""} ${data.dimmed ? "opacity-40" : ""} ${
         interactive
@@ -74,13 +74,13 @@ function HubNode({
         {isStartup ? (
           <span className="w-2 h-2 rounded-full bg-[#14213d]" aria-hidden="true" />
         ) : (
-          <Swords className={`w-3.5 h-3.5 ${data.selected ? "text-[#14213d]" : "text-[#3d4a63]"}`} />
+          <Swords className={`w-3.5 h-3.5 ${data.selected ? "text-[#14213d]" : "text-[#565049]"}`} />
         )}
         <span className="truncate max-w-[136px]">{data.label}</span>
       </div>
       <div
         className={`font-mono text-[9.5px] uppercase mt-1 flex items-center justify-center gap-1.5 ${
-          isStartup ? "text-[#14213d]" : data.selected ? "text-[#3d4a63]" : "text-[#3d4a63]"
+          isStartup ? "text-[#14213d]" : data.selected ? "text-[#565049]" : "text-[#565049]"
         }`}
       >
         <span>{isStartup ? "Target Startup" : "Competitor"}</span>
@@ -311,9 +311,9 @@ export const OverlapNetwork: React.FC<OverlapProps> = ({
 
   if (!candidates.length) {
     return (
-      <div className="h-[360px] rounded-xl border border-dashed border-slate-700/[0.27] bg-[#ededed] flex flex-col items-center justify-center text-center p-6">
+      <div className="h-[360px] rounded-xl border border-dashed border-slate-700/[0.27] bg-[#f3f1ea] flex flex-col items-center justify-center text-center p-6">
         <p className="text-sm font-semibold text-[#14213d]">No Channel Graph Yet</p>
-        <p className="text-xs text-[#3d4a63] max-w-xs mt-1">
+        <p className="text-xs text-[#565049] max-w-xs mt-1">
           Click <strong>Find verified partners</strong> above to crawl feeds and build the competitor overlap graph.
         </p>
       </div>
@@ -321,7 +321,7 @@ export const OverlapNetwork: React.FC<OverlapProps> = ({
   }
 
   return (
-    <div className="relative h-[540px] w-full rounded-xl border border-slate-700/[0.19] bg-[#e5e5e5] overflow-hidden shadow-[inset_0_0_24px_rgba(0,0,0,0.35)]">
+    <div className="relative h-[540px] w-full rounded-xl border border-slate-700/[0.19] bg-[#f7f6f2] overflow-hidden shadow-[inset_0_0_24px_rgba(0,0,0,0.35)]">
       <ReactFlow
         nodes={nodes}
         edges={edges}
@@ -359,7 +359,7 @@ export const OverlapNetwork: React.FC<OverlapProps> = ({
         </button>
       )}
 
-      <div className="pointer-events-none absolute top-3 left-3 flex items-center gap-2.5 bg-white border border-slate-700/[0.19] rounded-lg px-3 py-1.5 text-[11.5px] font-medium text-[#3d4a63]">
+      <div className="pointer-events-none absolute top-3 left-3 flex items-center gap-2.5 bg-white border border-slate-700/[0.19] rounded-lg px-3 py-1.5 text-[11.5px] font-medium text-[#565049]">
         <span className="flex items-center gap-1.5 text-[#0E7A52]">
           <span className="w-2 h-2 rounded-full bg-[#1FA36B]" /> Overlap
         </span>

@@ -68,8 +68,8 @@ export const TopBar: React.FC<TopBarProps> = ({
         }
       : {
           label: "Idle",
-          cls: "bg-slate-700/[0.1] text-[#3d4a63] border-slate-700/[0.23]",
-          dot: "bg-[#3d4a63]",
+          cls: "bg-slate-700/[0.1] text-[#565049] border-slate-700/[0.23]",
+          dot: "bg-[#565049]",
           pulse: false,
           target: null,
         };
@@ -78,10 +78,10 @@ export const TopBar: React.FC<TopBarProps> = ({
     <header className="paper-shell masthead-glow min-h-[60px] px-4 sm:px-5 py-2.5 flex items-center justify-between gap-3 flex-wrap shrink-0 z-10">
       {/* Left: Breadcrumb + Target Title + Live Status Pill + Animated Telemetry */}
       <div className="flex flex-col gap-0.5 min-w-0">
-        <div className="hidden sm:flex items-center gap-1.5 text-[11.5px] text-[#3d4a63] px-1" aria-hidden="true">
+        <div className="hidden sm:flex items-center gap-1.5 text-[11.5px] text-[#565049] px-1" aria-hidden="true">
           <span>Partner desk</span>
           <span className="text-slate-700/35">/</span>
-          <span className="text-[#3d4a63]">{workspaceLabel}</span>
+          <span className="text-[#565049]">{workspaceLabel}</span>
         </div>
         <div className="flex items-center gap-2.5 min-w-0">
         <button
@@ -123,7 +123,7 @@ export const TopBar: React.FC<TopBarProps> = ({
       {/* Center: Command URL Input + Audit Trigger */}
       <div className="order-3 sm:order-none w-full sm:w-auto flex flex-wrap sm:flex-nowrap items-center gap-2 sm:flex-1 sm:max-w-lg min-w-0">
         <div className="relative w-full sm:w-auto sm:flex-1 min-w-0">
-          <Globe className="w-3.5 h-3.5 text-[#3d4a63] absolute left-3 top-2.5 pointer-events-none" />
+          <Globe className="w-3.5 h-3.5 text-[#565049] absolute left-3 top-2.5 pointer-events-none" />
           <input
             aria-label="Startup URL"
             value={profile.url}
@@ -181,8 +181,8 @@ export const TopBar: React.FC<TopBarProps> = ({
           onClick={() => onOpenDemoEval("presets")}
           className="btn-secondary h-8.5 px-3 text-xs font-medium flex items-center gap-1.5 cursor-pointer"
         >
-          <FlaskConical className="w-3.5 h-3.5 text-[#3d4a63]" />
-          <span>Judge mode</span>
+          <FlaskConical className="w-3.5 h-3.5 text-[#565049]" />
+          <span>Usage &amp; Disclosure</span>
         </button>
       </div>
     </header>

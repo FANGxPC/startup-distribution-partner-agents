@@ -69,7 +69,7 @@ export const LangGraphFlow: React.FC<DagProps> = ({
 
   return (
     <div className="space-y-2.5">
-      <div className="flex items-center justify-between text-[11px] font-mono text-[#3d4a63]">
+      <div className="flex items-center justify-between text-[11px] font-mono text-[#565049]">
         <span>Select any stage to inspect execution trace</span>
         <span className="tnum text-[#14213d]">Critic revisions: {revisionCount}</span>
       </div>
@@ -82,12 +82,12 @@ export const LangGraphFlow: React.FC<DagProps> = ({
             state === "done"
               ? "text-[#0B7A55] bg-[#1FA36B]/10 border-[#1FA36B]/35"
               : state === "running"
-              ? "text-[#3d4a63] bg-[#14213d]/16 border-[#14213d]"
+              ? "text-[#565049] bg-[#14213d]/16 border-[#14213d]"
               : state === "paused"
-              ? "text-[#3d4a63] bg-[#14213d]/12 border-[#14213d]/45"
+              ? "text-[#565049] bg-[#14213d]/12 border-[#14213d]/45"
               : state === "failed"
               ? "text-[#C22E1E] bg-[#D63A2A]/12 border-[#D63A2A]/40"
-              : "text-[#3d4a63] bg-slate-700/[0.06] border-slate-700/[0.15]";
+              : "text-[#565049] bg-slate-700/[0.06] border-slate-700/[0.15]";
 
           let countTag = "";
           if (m.id === "scout" && candidatesCount) countTag = `${candidatesCount}`;

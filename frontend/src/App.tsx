@@ -27,7 +27,10 @@ import {
 import { DiscoveryWorkspace } from "./workspaces/DiscoveryWorkspace";
 
 // Non-landing workspaces and the drawer load on demand so first paint only
-// carries Discovery + the shell.
+// carries the shell; Overview is the landing screen.
+const OverviewWorkspace = React.lazy(() =>
+  import("./workspaces/OverviewWorkspace").then((m) => ({ default: m.OverviewWorkspace }))
+);
 const CheckpointWorkspace = React.lazy(() =>
   import("./workspaces/CheckpointWorkspace").then((m) => ({ default: m.CheckpointWorkspace }))
 );
@@ -45,11 +48,12 @@ const InspectorDrawer = React.lazy(() =>
 );
 
 const WORKSPACE_STEPS = [
+  ["overview", "Overview"],
   ["discovery", "Discovery"],
-  ["breakeven", "Calculator"],
-  ["checkpoint", "Approvals"],
-  ["kits", "Outreach"],
+  ["checkpoint", "Decision Desk"],
+  ["kits", "Partner Kits"],
   ["audit", "Outcomes"],
+  ["breakeven", "Negotiation Calculator"],
 ] as const;
 
 function pickHeroCandidate(cands: PartnerCandidate[]): PartnerCandidate | null {
@@ -109,7 +113,7 @@ export default function App() {
     usage?: UsageSummary;
   } | null>(null);
 
-  const [workspace, setWorkspace] = useState<WorkspaceId>("discovery");
+  const [workspace, setWorkspace] = useState<WorkspaceId>("overview");
   const [railExpanded, setRailExpanded] = useState<boolean>(
     () => typeof window !== "undefined" && window.innerWidth >= 1024
   );
@@ -607,19 +611,23 @@ export default function App() {
   })();
 
   const workspaceHeading: Record<string, string> = {
-    discovery: "Discovery",
-    checkpoint: "Approvals",
-    kits: "Outreach Kits",
-    breakeven: "Deal Break-Even Calculator",
-    audit: "Outcome Calibration",
+    overview: "Overview",
+    discovery: "Distribution Discovery",
+    checkpoint: "Decision Desk",
+    kits: "Partner Kits",
+    breakeven: "Negotiation Calculator",
+    audit: "Outcomes",
   };
+
+  const lastMeasuredRun = pastRuns.find((r) => Number(r.agent_duration_secs) > 0);
+  const agentDurationSecs = lastMeasuredRun ? Number(lastMeasuredRun.agent_duration_secs) : null;
 
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen lg:h-screen flex flex-col lg:flex-row text-[#14213d] lg:overflow-hidden">
         <a
           href="#rb-main"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-[300] focus:rounded-full focus:bg-[#14213d] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#e5e5e5]"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-[300] focus:rounded-full focus:bg-[#14213d] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#f7f6f2]"
         >
           Skip to content
         </a>
@@ -689,12 +697,28 @@ export default function App() {
             <div key={workspace} className="vt-workspace workspace-in flex-1 min-h-0 flex flex-col">
               <Suspense
                 fallback={
-                  <div className="flex-1 flex items-center justify-center gap-2 p-8 text-xs text-[#3d4a63]">
+                  <div className="flex-1 flex items-center justify-center gap-2 p-8 text-xs text-[#565049]">
                     <Loader2 className="w-4 h-4 animate-spin text-[#14213d] shrink-0" />
                     Loading workspace…
                   </div>
                 }
               >
+                {workspace === "overview" && (
+                  <OverviewWorkspace
+                    profile={profile}
+                    competitors={competitorsList}
+                    activeCandidates={activeCandidates}
+                    status={effectiveStatus}
+                    proposalsCount={proposalsCount}
+                    approvedCount={approvedPairs.length}
+                    maxSafeCpa={computedMaxSafeCpa}
+                    agentDurationSecs={agentDurationSecs}
+                    manualBaselineMins={runParams.manual_baseline_mins ?? null}
+                    onLaunchScan={handleLaunchScan}
+                    onNavigate={navigateWorkspace}
+                  />
+                )}
+
                 {workspace === "discovery" && (
                   <DiscoveryWorkspace
                     runData={runData}
@@ -714,6 +738,7 @@ export default function App() {
                       setReachOverrides((prev) => ({ ...prev, [partnerId]: reach }))
                     }
                     onOpenCheckpoint={() => navigateWorkspace("checkpoint")}
+                    onRefreshDiscovery={handleLaunchScan}
                     maxSafeCpa={computedMaxSafeCpa}
                     onStressTestQuote={(cand) => {
                       setNegPartner(cand.name);

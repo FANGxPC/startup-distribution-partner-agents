@@ -1,6 +1,6 @@
 export type ChannelType = "podcast" | "newsletter";
 
-export type WorkspaceId = "discovery" | "checkpoint" | "kits" | "breakeven" | "audit";
+export type WorkspaceId = "overview" | "discovery" | "checkpoint" | "kits" | "breakeven" | "audit";
 
 export type GraphFilter = "viable" | "all" | "green" | "amber" | "red";
 

@@ -675,7 +675,7 @@ export default function App() {
                     type="button"
                     onClick={() => navigateWorkspace(id)}
                     aria-current={isCurrent ? "step" : undefined}
-                    className={`relative px-2.5 py-1 rounded-md text-[11.5px] cursor-pointer transition-colors inline-flex items-center gap-1.5 ${
+                    className={`relative px-3 py-1.5 rounded-md text-[12px] cursor-pointer transition-colors inline-flex items-center gap-1.5 ${
                       isCurrent
                         ? "text-[#F5F3EE] font-semibold"
                         : isPassed
@@ -691,7 +691,6 @@ export default function App() {
                         aria-hidden="true"
                       />
                     )}
-                    <span className="relative z-10 font-mono text-[9.5px] opacity-80 tnum">0{i + 1}</span>
                     <span className="relative z-10">{label}</span>
                   </button>
                 </React.Fragment>

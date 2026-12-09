@@ -1,5 +1,5 @@
 import React from "react";
-import { FlaskConical, Globe, KeyRound, Loader2, Play, SlidersHorizontal, Square } from "lucide-react";
+import { FlaskConical, Globe, Loader2, Play, Square } from "lucide-react";
 import type { StartupProfile, WorkspaceId } from "../types";
 
 export interface TopBarProps {
@@ -179,26 +179,8 @@ export const TopBar: React.FC<TopBarProps> = ({
         </div>
       </div>
 
-      {/* Right: Utility Icons + Judge Mode Trigger */}
+      {/* Right: Judge Mode Trigger (Limits/Keys live in the rail's System group) */}
       <div className="hidden sm:flex items-center gap-1.5 shrink-0">
-        <button
-          type="button"
-          onClick={onOpenGuardrails}
-          aria-label="Target and Limits"
-          title="Target & Limits"
-          className="btn-secondary w-9 h-9 p-0 flex items-center justify-center cursor-pointer"
-        >
-          <SlidersHorizontal className="w-4 h-4 text-[#A8A59C]" />
-        </button>
-        <button
-          type="button"
-          onClick={() => onOpenDemoEval("keys")}
-          aria-label="Model Keys"
-          title="Model Keys"
-          className="btn-secondary w-9 h-9 p-0 flex items-center justify-center cursor-pointer"
-        >
-          <KeyRound className="w-4 h-4 text-[#A8A59C]" />
-        </button>
         <button
           type="button"
           title="Pipeline trace, evaluation scores and AI disclosure"

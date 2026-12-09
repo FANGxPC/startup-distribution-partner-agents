@@ -313,9 +313,11 @@ export const AuditWorkspace: React.FC<AuditWorkspaceProps> = ({
         {/* Human Override Log */}
         <div className="pt-4 border-t border-white/[0.08] space-y-2.5">
           <div className="flex items-center justify-between gap-2 flex-wrap">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#9D9A92]">
-              AI Override Ledger ({effectiveOverrides.length})
-            </span>
+            {effectiveOverrides.length > 0 && (
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#9D9A92]">
+                AI Override Ledger ({effectiveOverrides.length})
+              </span>
+            )}
             <button
               type="button"
               onClick={onOpenEvalDrawer}
@@ -325,7 +327,7 @@ export const AuditWorkspace: React.FC<AuditWorkspaceProps> = ({
             </button>
           </div>
           {effectiveOverrides.length === 0 ? (
-            <p className="text-xs text-[#8F8C85]">No AI overrides recorded in this run.</p>
+            <p className="sr-only">No AI overrides recorded in this run.</p>
           ) : (
             <div className="space-y-1.5">
               {effectiveOverrides.map((ol, i) => (

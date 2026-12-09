@@ -254,10 +254,6 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
 
   const sealVerified = dossierClaims.verified.length;
   const sealTotal = sealVerified + dossierClaims.unverified.length + (selectedCand?.stripped_claims_count ?? 0);
-  const dossierSerial = selectedCand
-    ? selectedCand.id.replace(/[^a-zA-Z0-9]/g, "").slice(-4).toUpperCase() || "0000"
-    : "0000";
-
   const listSectionRef = useRef<HTMLElement | null>(null);
   const dossierSectionRef = useRef<HTMLElement | null>(null);
   const dossierHeaderRef = useRef<HTMLDivElement | null>(null);
@@ -337,23 +333,16 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
             value: counts.red,
             sub: "inactive or critic-killed",
           },
-        ].map(({ label, Icon, iconCls, barCls, value, sub }) => {
-          const pct = counts.all > 0 ? Math.round((value / counts.all) * 100) : 0;
+        ].map(({ label, Icon, iconCls, value, sub }) => {
           return (
-            <div key={label} className="vault-panel lift-card px-3.5 py-3 min-w-[128px]">
+            <div key={label} className="vault-panel lift-card px-4 py-3.5 min-w-[128px]">
               <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#A8A59C]">
                 <Icon className={`w-3.5 h-3.5 ${iconCls}`} aria-hidden="true" /> {label}
               </div>
-              <div className="mt-1.5 flex items-baseline gap-1.5">
-                <span className="font-display text-[22px] leading-none font-bold text-[#F5F3EE] tnum">
-                  {value}
-                </span>
-                <span className="text-[10.5px] text-[#8F8C85] tnum">{pct}% of found</span>
+              <div className="mt-1 font-display text-[24px] leading-none font-bold text-[#F5F3EE] tnum">
+                {value}
               </div>
-              <div className="mt-2 h-1 rounded-full bg-white/[0.06] overflow-hidden" aria-hidden="true">
-                <div className={`h-full rounded-full ${barCls}`} style={{ width: `${pct}%` }} />
-              </div>
-              <div className="mt-1.5 text-[10.5px] leading-snug text-[#8F8C85]">{sub}</div>
+              <div className="mt-1 text-[10.5px] leading-snug text-[#8F8C85]">{sub}</div>
             </div>
           );
         })}
@@ -448,11 +437,11 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
           <div className="flex items-center gap-1 flex-wrap">
             {(
               [
-                { id: "viable", title: "Active channels that passed the firewall", label: `Viable ${counts.viable}` },
-                { id: "green", title: "Channels with a verified competitor citation", label: `Overlap ${counts.green}` },
-                { id: "amber", title: "Active, no verified competitor citation yet — fit is your call", label: `Adjacent ${counts.amber}` },
-                { id: "all", title: "Every channel found this run", label: `All ${counts.all}` },
-                { id: "red", title: "Dropped: inactive, unreachable, or critic-killed", label: `Dropped ${counts.red}` },
+                { id: "viable", title: "Active channels that passed the firewall", label: "Viable" },
+                { id: "green", title: "Channels with a verified competitor citation", label: "Overlap" },
+                { id: "amber", title: "Active, no verified competitor citation yet — fit is your call", label: "Adjacent" },
+                { id: "all", title: "Every channel found this run", label: "All" },
+                { id: "red", title: "Dropped: inactive, unreachable, or critic-killed", label: "Dropped" },
               ] as const
             ).map((f) => {
               const active = effectiveFilter === f.id;
@@ -580,7 +569,7 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
                       aria-label={`${cand.name}, ${tier} tier, ${verifiedN} verified claims`}
                       onKeyDown={(e) => handleListKeyDown(e, idx)}
                       onClick={() => selectCandidate(cand)}
-                      className="w-full text-left p-3.5 cursor-pointer outline-none"
+                      className="w-full text-left p-4 cursor-pointer outline-none"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-2 min-w-0">
@@ -589,9 +578,6 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
                             {cand.name}
                           </span>
                         </div>
-                        <span className="font-mono text-[10.5px] text-[#9D9A92] shrink-0 tnum">
-                          {verifiedN} claims
-                        </span>
                       </div>
 
                       <div className="mt-2 pl-4 flex items-center justify-between gap-2 text-[11px] text-[#9D9A92] font-mono tnum">
@@ -722,12 +708,9 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
             </div>
           </div>
         ) : (
-          <div key={selectedCand.id} className="max-w-3xl space-y-5 dossier-in">
+          <div key={selectedCand.id} className="max-w-4xl space-y-6 dossier-in">
             {/* Dossier Masthead — verification instrument, oversized title, ghost serial */}
             <div ref={dossierHeaderRef} className="relative overflow-hidden pb-5 masthead-glow">
-              <span aria-hidden="true" className="ghost-serial">
-                {dossierSerial}
-              </span>
               <span aria-hidden="true" className="scan-sweep" />
 
               <div className="relative flex flex-col xl:flex-row xl:items-start justify-between gap-4">
@@ -740,18 +723,7 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
                   />
 
                   <div className="min-w-0">
-                    <div className="flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.24em] text-[#DE4209]">
-                      {selectedCand.channel_type === "podcast" ? (
-                        <Mic className="w-3 h-3" />
-                      ) : (
-                        <Mail className="w-3 h-3" />
-                      )}
-                      <span>Channel dossier</span>
-                      <span className="text-white/25">/</span>
-                      <span className="text-[#8F8C85]">CH-{dossierSerial}</span>
-                    </div>
-
-                    <h2 className="font-display text-[clamp(28px,2.6vw,42px)] leading-[1.01] font-bold tracking-[-0.035em] text-[#F5F3EE] mt-1.5 text-balance">
+                    <h2 className="font-display text-[clamp(28px,2.6vw,42px)] leading-[1.01] font-bold tracking-[-0.035em] text-[#F5F3EE] text-balance">
                       {selectedCand.name}
                     </h2>
 
@@ -904,7 +876,6 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
                 <h3 className="text-[11.5px] font-semibold uppercase tracking-wider text-[#9D9A92]">
                   Verified Feed Excerpts ({dossierClaims.verified.length})
                 </h3>
-                <span className="font-mono text-[10.5px] text-[#34C98A]">HTTP Source Grounded</span>
               </div>
 
               {dossierClaims.verified.length === 0 ? (

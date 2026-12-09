@@ -372,7 +372,7 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                   aria-current={isActive || undefined}
                   aria-label={`${cand?.name || cid}, ${flagged ? "flagged by critic" : "passed critic"}, ${isReviewed ? "reviewed" : "not reviewed yet"}`}
                   onClick={() => selectPartner(cid)}
-                  className="w-full text-left p-3.5 cursor-pointer space-y-1.5 outline-none"
+                  className="w-full text-left p-4 cursor-pointer space-y-2 outline-none"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[13px] font-semibold text-[#F5F3EE] truncate">
@@ -400,9 +400,6 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                         : dec.decision === "approve"
                         ? `Approve · ${dec.allocated_minutes}m`
                         : "No verdict yet"}
-                    </span>
-                    <span className={isReviewed ? "text-[#34C98A]" : "text-[#FF7A45] font-semibold"}>
-                      {isCompleted ? "Committed" : isReviewed ? "Reviewed" : "Not reviewed yet"}
                     </span>
                   </div>
 
@@ -491,7 +488,7 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
         className="lg:col-span-8 flex flex-col min-h-0 lg:h-full lg:overflow-y-auto p-6 sm:p-8"
       >
         {activePartnerId && activeDec && (
-          <div key={activePartnerId} className="max-w-5xl flex flex-col gap-5 dossier-in">
+          <div key={activePartnerId} className="max-w-5xl flex flex-col gap-6 dossier-in">
             <button
               type="button"
               onClick={backToQueue}
@@ -543,12 +540,11 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                   <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#8F8C85]">
                     Decision Brief
                   </span>
-                  <span className="font-mono text-[10px] text-[#8F8C85]">Strategist / Critic</span>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs items-start">
                 <SpotlightCard
                   spotColor="rgba(62, 207, 142, 0.16)"
-                  className="p-3.5 !border-[#2FBF71]/30 !bg-[#2FBF71]/[0.07]"
+                  className="p-5 !border-[#2FBF71]/30 !bg-[#2FBF71]/[0.07]"
                 >
                   <div className="font-display text-[14px] font-bold text-[#3ECF8E] mb-1.5">
                     Case For ({(activeBrief.case_for || []).length})
@@ -562,7 +558,7 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
 
                 <SpotlightCard
                   spotColor="rgba(255, 90, 69, 0.16)"
-                  className="p-3.5 !border-[#FF5A45]/30 !bg-[#FF5A45]/[0.07]"
+                  className="p-5 !border-[#FF5A45]/30 !bg-[#FF5A45]/[0.07]"
                 >
                   <div className="font-display text-[14px] font-bold text-[#FF8A75] mb-1.5">
                     Risks ({(activeBrief.case_against || []).length})
@@ -580,7 +576,7 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
 
                 <SpotlightCard
                   spotColor="rgba(240, 178, 74, 0.16)"
-                  className="p-3.5 !border-[#EFB44F]/30 !bg-[#EFB44F]/[0.06]"
+                  className="p-5 !border-[#EFB44F]/30 !bg-[#EFB44F]/[0.06]"
                 >
                   <div className="font-display text-[14px] font-bold text-[#F7C873] mb-1.5">
                     Gaps ({(activeBrief.unverified_claims || []).length})

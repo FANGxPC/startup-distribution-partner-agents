@@ -352,7 +352,7 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
       {/* LEFT COLUMN (42%): Smoked-Obsidian Index & Overlap Graph */}
       <section ref={listSectionRef} className="paper-pane lg:col-span-5 border-b lg:border-b-0 lg:border-r border-slate-700/[0.15] flex flex-col min-h-0 lg:h-full">
         {/* Command Filter Header */}
-        <div className="px-5 py-5 border-b border-slate-700/[0.15] bg-[#F7FBFA]/90 space-y-3.5 shrink-0">
+        <div className="px-5 py-5 border-b border-slate-700/[0.15] bg-white/45 backdrop-blur-md space-y-3.5 shrink-0">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-display text-[20px] font-bold tracking-tight text-[#102E33]">
               Verified Channels

@@ -39,7 +39,7 @@ export const SpotlightCard: React.FC<SpotlightCardProps> = ({
           ...style,
         } as React.CSSProperties
       }
-      className={`paper-card spotlight-card ${className}`}
+      className={`glass-panel paper-card spotlight-card ${className}`}
       {...rest}
     >
       {children}

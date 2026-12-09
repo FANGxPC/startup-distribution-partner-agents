@@ -62,7 +62,7 @@ export const KitsWorkspace: React.FC<KitsWorkspaceProps> = ({
 
   if (approvedPairs.length === 0) {
     return (
-      <div className="flex-1 min-h-0 overflow-y-auto bg-[#FFFFFF]">
+      <div className="flex-1 min-h-0 overflow-y-auto bg-white/55 backdrop-blur-xl">
         <div className="min-h-full flex flex-col items-center justify-center px-6 py-12 text-center">
           <span className="font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-[#9A621F]">
             Outreach / Awaiting verdict
@@ -121,7 +121,7 @@ export const KitsWorkspace: React.FC<KitsWorkspaceProps> = ({
     <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12">
       {/* LEFT COLUMN (32%): Approved Partner List + Exports */}
       <section className="paper-pane lg:col-span-4 border-b lg:border-b-0 lg:border-r border-slate-700/[0.15] flex flex-col min-h-0 lg:h-full">
-        <div className="px-4 py-3.5 border-b border-slate-700/[0.15] bg-[#F7FBFA]/90 space-y-2.5 shrink-0">
+        <div className="px-4 py-3.5 border-b border-slate-700/[0.15] bg-white/45 backdrop-blur-md space-y-2.5 shrink-0">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-display text-[20px] font-bold tracking-tight text-[#102E33]">
               Outreach Kits ({approvedPairs.length})
@@ -195,7 +195,7 @@ export const KitsWorkspace: React.FC<KitsWorkspaceProps> = ({
       </section>
 
       {/* RIGHT COLUMN (68%): Correspondence Sequence Canvas */}
-      <section className="lg:col-span-8 bg-[#FFFFFF] flex flex-col min-h-0 lg:h-full lg:overflow-y-auto p-5 sm:p-6">
+      <section className="lg:col-span-8 bg-white/55 backdrop-blur-xl flex flex-col min-h-0 lg:h-full lg:overflow-y-auto p-5 sm:p-6">
         <div key={cand.id} className="max-w-3xl space-y-5 dossier-in">
           <div className="flex items-start justify-between gap-3 flex-wrap pb-5 masthead-glow">
             <div className="min-w-0 space-y-1">

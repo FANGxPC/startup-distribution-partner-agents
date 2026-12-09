@@ -109,7 +109,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
                   <span className="font-display text-[17px] font-bold tracking-tight text-[#102E33] truncate">
                     ReachBridge
                   </span>
-                  <span className="text-[10px] text-[#54706A] truncate">
+                  <span className="text-[11px] text-[#54706A] truncate">
                     Partner desk
                   </span>
                 </div>
@@ -128,7 +128,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
                 <PanelLeft className="w-4 h-4" />
               ) : (
                 <div
-                  className="w-7 h-7 rounded-[7px] font-mono text-[10.5px] font-bold flex items-center justify-center text-[#FFFFFF]"
+                  className="w-7 h-7 rounded-[7px] font-mono text-[11.5px] font-bold flex items-center justify-center text-[#FFFFFF]"
                   style={{ background: "#0E7C86" }}
                 >
                   RB
@@ -144,7 +144,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
               return (
                 <React.Fragment key={id}>
                   {expanded && (idx === 0 || idx === 3) && (
-                    <div className={`px-2.5 pb-1 text-[10.5px] font-medium text-[#54706A] ${idx === 0 ? "pt-0" : "pt-3"}`}>
+                    <div className={`px-2.5 pb-1 text-[11.5px] font-medium text-[#54706A] ${idx === 0 ? "pt-0" : "pt-3"}`}>
                       {idx === 0 ? "Desk" : "Correspondence"}
                     </div>
                   )}
@@ -192,7 +192,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
 
                   {expanded && badge !== undefined && badge > 0 && (
                     <span
-                      className={`relative z-10 font-mono text-[10.5px] px-1.5 py-0.5 rounded-md border tnum ${
+                      className={`relative z-10 font-mono text-[11.5px] px-1.5 py-0.5 rounded-md border tnum ${
                         paused
                           ? "bg-[#9A621F]/12 border-[#9A621F]/35 text-[#8A551C] font-semibold"
                           : active
@@ -229,7 +229,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
         {/* Bottom Secondary Utilities */}
         <div className="p-3 border-t border-slate-700/[0.15] space-y-1">
           {expanded && (
-            <div className="px-2.5 pb-1 text-[10.5px] font-medium text-[#54706A]">System</div>
+            <div className="px-2.5 pb-1 text-[11.5px] font-medium text-[#54706A]">System</div>
           )}
           <button
             type="button"
@@ -256,7 +256,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-[12.5px] font-semibold text-[#102E33]">Judge mode</span>
-                <span className="block text-[10.5px] leading-snug text-[#56726B] mt-0.5">
+                <span className="block text-[11.5px] leading-snug text-[#56726B] mt-0.5">
                   Demo snapshot, pipeline trace, eval — $0.00 AI spend
                 </span>
               </span>
@@ -303,7 +303,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <div
-              className="w-6 h-6 rounded-[6px] font-mono text-[10px] font-bold flex items-center justify-center text-[#FFFFFF]"
+              className="w-6 h-6 rounded-[6px] font-mono text-[11px] font-bold flex items-center justify-center text-[#FFFFFF]"
               style={{ background: "#0E7C86" }}
             >
               RB
@@ -352,7 +352,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
                 <span className="relative z-10">{label}</span>
                 {badge !== undefined && badge > 0 && (
                   <span
-                    className={`relative z-10 font-mono text-[10px] tnum ${
+                    className={`relative z-10 font-mono text-[11px] tnum ${
                       paused ? "text-[#9A621F] font-bold" : "text-[#54706A]"
                     }`}
                   >

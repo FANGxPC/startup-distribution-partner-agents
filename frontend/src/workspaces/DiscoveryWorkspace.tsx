@@ -342,7 +342,7 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
               <div className="mt-1 font-display text-[24px] leading-none font-bold text-[#102E33] tnum">
                 {value}
               </div>
-              <div className="mt-1 text-[10.5px] leading-snug text-[#54706A]">{sub}</div>
+              <div className="mt-1 text-[11.5px] leading-snug text-[#54706A]">{sub}</div>
             </div>
           );
         })}
@@ -392,7 +392,7 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
           </div>
 
           {competitors.length > 0 && maxSafeCpa !== undefined && (
-            <p className="font-mono text-[10.5px] text-[#56726B] tnum truncate">
+            <p className="font-mono text-[11.5px] text-[#56726B] tnum truncate">
               {startupName} vs <span className="text-[#27444A]">{competitors.join(" · ")}</span> · Max CPA{" "}
               <span className="text-[#0B6B78] font-semibold">€{maxSafeCpa}</span>
             </p>
@@ -580,7 +580,7 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
                         </div>
                       </div>
 
-                      <div className="mt-2 pl-4 flex items-center justify-between gap-2 text-[11px] text-[#56726B] font-mono tnum">
+                      <div className="mt-2 pl-4 flex items-center justify-between gap-2 text-[12px] text-[#56726B] font-mono tnum">
                         <span className="truncate">
                           {cand.channel_type} ·{" "}
                           {cand.days_inactive !== null && cand.days_inactive !== undefined
@@ -614,7 +614,7 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
             <div className="mt-3 p-3.5 rounded-xl paper-card border-[#0E7C86]/35 space-y-2">
               <div className="flex items-center justify-between text-[11px] font-semibold text-[#0B6B78]">
                 <span>Live Crawl Telemetry</span>
-                <span className="font-mono text-[10px] uppercase tracking-wider text-[#0E7A52]">Active</span>
+                <span className="font-mono text-[11px] uppercase tracking-wider text-[#0E7A52]">Active</span>
               </div>
               <div className="h-1.5 rounded-full bg-slate-700/[0.1] overflow-hidden" aria-hidden="true">
                 <div className="scan-bar h-full w-1/3 rounded-full bg-[#0E7C86]" />
@@ -651,7 +651,7 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="min-w-0 flex-1">
-                <div className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#8A551C]">
+                <div className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[#8A551C]">
                   <span className="relative flex h-2 w-2" aria-hidden="true">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#9A621F] opacity-75" />
                     <span className="relative inline-flex rounded-full h-2 w-2 bg-[#9A621F]" />
@@ -792,7 +792,7 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
 
             {classifyTier(selectedCand) === "green" ? (
               <div className="p-3.5 rounded-xl bg-[#1FA36B]/10 border border-[#1FA36B]/30 text-[#0B7A55] flex items-center gap-2.5 flex-wrap">
-                <span className="font-mono text-[10.5px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#1FA36B]/20 shrink-0">
+                <span className="font-mono text-[11.5px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#1FA36B]/20 shrink-0">
                   Overlap
                 </span>
                 <span className="text-xs leading-relaxed">
@@ -802,7 +802,7 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
               </div>
             ) : classifyTier(selectedCand) === "amber" ? (
               <div className="p-3.5 rounded-xl bg-[#9A621F]/10 border border-[#9A621F]/30 text-[#8A551C] flex items-center gap-2.5 flex-wrap">
-                <span className="font-mono text-[10.5px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#9A621F]/20 shrink-0">
+                <span className="font-mono text-[11.5px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#9A621F]/20 shrink-0">
                   Adjacent
                 </span>
                 <span className="text-xs leading-relaxed">
@@ -900,7 +900,7 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
                         <blockquote className="text-[14.5px] font-normal text-[#102E33] leading-relaxed">
                           “{renderHighlightedQuote(cl.quote, highlightTerms)}”
                         </blockquote>
-                        <div className="flex items-center justify-between gap-2 flex-wrap text-[11px] font-mono text-[#54706A] pt-1 border-t border-slate-700/[0.11]">
+                        <div className="flex items-center justify-between gap-2 flex-wrap text-[12px] font-mono text-[#54706A] pt-1 border-t border-slate-700/[0.11]">
                           <div className="flex items-center gap-3 flex-wrap">
                             <span className="text-[#0E7A52]">HTTP {cl.http_status || selectedCand.http_status || "?"}</span>
                             <span>pub {formatTimestamp(cl.published_at)}</span>
@@ -931,7 +931,7 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
                     <Sparkles className="w-3 h-3 text-[#0E7C86]" />
                     Audience &amp; Editorial Angle
                   </span>
-                  <span className="font-mono text-[10px] text-[#54706A]">AI synthesis from feed</span>
+                  <span className="font-mono text-[11px] text-[#54706A]">AI synthesis from feed</span>
                 </div>
                 {selectedCand.audience_summary && (
                   <p className="text-[13px] text-[#27444A] leading-relaxed">
@@ -985,7 +985,7 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
                             className="p-3 rounded-lg bg-[#D63A2A]/10 border border-[#D63A2A]/30 text-xs space-y-1"
                           >
                             <div className="text-[#102E33]">“{cl.quote}”</div>
-                            <div className="font-mono text-[10.5px] text-[#C22E1E]">
+                            <div className="font-mono text-[11.5px] text-[#C22E1E]">
                               HTTP {cl.http_status || "?"} · {cl.verification_note}
                             </div>
                           </div>

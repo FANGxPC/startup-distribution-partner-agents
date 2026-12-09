@@ -152,7 +152,7 @@ function PartnerFlowNode({
           {cand.competitor_overlap?.length ? `${cand.competitor_overlap.length} hit` : "adj"}
         </span>
       </div>
-      <div className="font-mono text-[10px] opacity-85 mt-1 truncate tnum">
+      <div className="font-mono text-[11px] opacity-85 mt-1 truncate tnum">
         {tier === "red"
           ? cand.kill_reason || cand.status
           : `${cand.days_inactive ?? "?"}d ago · ${cand.channel_type}`}
@@ -359,7 +359,7 @@ export const OverlapNetwork: React.FC<OverlapProps> = ({
         </button>
       )}
 
-      <div className="pointer-events-none absolute top-3 left-3 flex items-center gap-2.5 bg-[#FFFFFF]/90 backdrop-blur-md border border-slate-700/[0.19] rounded-lg px-3 py-1.5 text-[10.5px] font-medium text-[#4E6B66]">
+      <div className="pointer-events-none absolute top-3 left-3 flex items-center gap-2.5 bg-[#FFFFFF]/90 backdrop-blur-md border border-slate-700/[0.19] rounded-lg px-3 py-1.5 text-[11.5px] font-medium text-[#4E6B66]">
         <span className="flex items-center gap-1.5 text-[#0E7A52]">
           <span className="w-2 h-2 rounded-full bg-[#1FA36B]" /> Overlap
         </span>

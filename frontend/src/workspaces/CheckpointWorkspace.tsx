@@ -315,7 +315,7 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
               Approvals ({queueIds.length})
             </h2>
             {isCompleted && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#1FA36B]/14 border border-[#1FA36B]/35 text-[10.5px] font-medium text-[#0B7A55]">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#1FA36B]/14 border border-[#1FA36B]/35 text-[11.5px] font-medium text-[#0B7A55]">
                 <Lock className="w-3 h-3" /> Committed
               </span>
             )}
@@ -334,7 +334,7 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
         </div>
 
         {!isCompleted && (
-          <p className="px-4 py-2 border-b border-slate-700/[0.15] bg-slate-700/[0.04] font-mono text-[10.5px] tnum text-[#56726B] shrink-0">
+          <p className="px-4 py-2 border-b border-slate-700/[0.15] bg-slate-700/[0.04] font-mono text-[11.5px] tnum text-[#56726B] shrink-0">
             {queueIds.length - pendingCount}/{queueIds.length} reviewed
             {invalidPartners.length > 0 ? (
               <span className="text-[#8A551C]"> · {invalidPartners.length} awaiting verdict</span>
@@ -379,7 +379,7 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                       #{idx + 1} {cand?.name || cid}
                     </span>
                     <span
-                      className={`font-mono text-[10px] px-1.5 py-0.5 rounded-md border shrink-0 ${
+                      className={`font-mono text-[11px] px-1.5 py-0.5 rounded-md border shrink-0 ${
                         flagged
                           ? "bg-[#D63A2A]/15 border-[#D63A2A]/35 text-[#C22E1E]"
                           : criticIssueCount > 0
@@ -405,7 +405,7 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
 
                   {!isCompleted && v.hasError && (
                     <div
-                      className={`text-[10.5px] ${
+                      className={`text-[11.5px] ${
                         v.decisionError && !v.rationaleError && !v.minutesError
                           ? "text-[#8A551C]"
                           : "text-[#C22E1E]"
@@ -537,7 +537,7 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
             {activeBrief && (
               <div className="order-4 space-y-2.5">
                 <div className="flex items-center justify-between gap-3">
-                  <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#54706A]">
+                  <span className="font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-[#54706A]">
                     Decision Brief
                   </span>
                 </div>
@@ -679,7 +679,7 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                   ))}
                 </div>
                 {activeValidation.decisionError && (
-                  <p className="mt-1 text-[10.5px] text-[#8A551C]">{activeValidation.decisionError}</p>
+                  <p className="mt-1 text-[11.5px] text-[#8A551C]">{activeValidation.decisionError}</p>
                 )}
               </div>
 
@@ -743,7 +743,7 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                   }`}
                 />
                 {minutesNeedAttention && (
-                  <p className="mt-1 text-[10.5px] text-[#C22E1E]">{activeValidation.minutesError}</p>
+                  <p className="mt-1 text-[11.5px] text-[#C22E1E]">{activeValidation.minutesError}</p>
                 )}
               </div>
             </div>
@@ -847,7 +847,7 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                     }`}
                   />
                   {rationaleNeedsAttention && (
-                    <p className="mt-1 text-[10.5px] text-[#C22E1E]">{activeValidation.rationaleError}</p>
+                    <p className="mt-1 text-[11.5px] text-[#C22E1E]">{activeValidation.rationaleError}</p>
                   )}
                 </div>
               </div>

@@ -77,14 +77,14 @@ export const IntroSequence: React.FC<IntroSequenceProps> = ({ onDone }) => {
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.05 }}
-          className="flex items-center gap-3 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.32em] text-[#0B6B78]"        >
+          className="flex items-center gap-3 font-mono text-[11px] sm:text-[11px] uppercase tracking-[0.32em] text-[#0B6B78]"        >
           <span className="w-1.5 h-1.5 rounded-full bg-[#0E7C86] shadow-[0_0_10px_#0E7C86]" />
           HETIC 2026 · AI Agents for Founders
           <span className="hidden sm:inline text-[#56726B]">/</span>
           <span className="hidden sm:inline text-[#54706A]">Human-in-the-loop desk</span>
         </motion.div>
 
-        <h1 className="mt-5 font-display font-extrabold leading-[0.8] tracking-[-0.055em] text-[clamp(44px,8.2vw,128px)] select-none whitespace-nowrap">
+        <h1 className="mt-5 font-display font-extrabold leading-[0.8] tracking-[-0.045em] text-[clamp(40px,7.4vw,116px)] select-none whitespace-nowrap">
           {letters.map((ch, i) => (
             <motion.span
               key={`${ch}-${i}`}
@@ -129,7 +129,7 @@ export const IntroSequence: React.FC<IntroSequenceProps> = ({ onDone }) => {
           className="mt-8 sm:mt-10 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-slate-700/[0.19] pt-4 max-w-2xl"
         >
           {TELEMETRY.map((t) => (
-            <div key={t.k} className="flex items-baseline gap-2 font-mono text-[9.5px] sm:text-[10px] tracking-[0.18em]">
+            <div key={t.k} className="flex items-baseline gap-2 font-mono text-[9.5px] sm:text-[11px] tracking-[0.18em]">
               <span className="text-[#54706A]">{t.k}</span>
               <span className="text-[#27444A]">{t.v}</span>
             </div>
@@ -163,7 +163,7 @@ export const IntroSequence: React.FC<IntroSequenceProps> = ({ onDone }) => {
           e.stopPropagation();
           onDone();
         }}
-        className="absolute bottom-5 right-5 sm:bottom-7 sm:right-7 font-mono text-[10px] uppercase tracking-[0.22em] text-[#54706A] hover:text-[#102E33] transition-colors cursor-pointer"
+        className="absolute bottom-5 right-5 sm:bottom-7 sm:right-7 font-mono text-[11px] uppercase tracking-[0.22em] text-[#54706A] hover:text-[#102E33] transition-colors cursor-pointer"
       >
         Skip intro ↵
       </button>

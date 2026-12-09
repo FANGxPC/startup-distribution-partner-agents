@@ -27,21 +27,21 @@ colors:
   text-label: "#4E6B66"
 typography:
   display:
-    fontFamily: "Clash Display, Satoshi, -apple-system, sans-serif"
+    fontFamily: "Manrope, Inter, -apple-system, sans-serif"
     fontSize: "2rem"
     fontWeight: 740
     letterSpacing: "-0.035em"
   headline:
-    fontFamily: "Clash Display, Satoshi, -apple-system, sans-serif"
+    fontFamily: "Manrope, Inter, -apple-system, sans-serif"
     fontSize: "1.25rem"
     fontWeight: 700
     letterSpacing: "-0.02em"
   title:
-    fontFamily: "Satoshi, -apple-system, BlinkMacSystemFont, sans-serif"
+    fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 600
   body:
-    fontFamily: "Satoshi, -apple-system, BlinkMacSystemFont, sans-serif"
+    fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif"
     fontSize: "0.75rem"
     fontWeight: 400
   label:
@@ -71,7 +71,7 @@ spacing:
 
 **Creative North Star: "Vaulto Mist Command"**
 
-ReachBridge is a pale petrol-mist partner-verification desk modelled on the Vaulto reference dashboard: smoked panels over a deep canvas, a grouped navigation rail, a centred URL omnibox, large white headline numbers over sentence-case muted labels, and one deep-teal primary action per screen. Every number, quote, and verdict is ReachBridge's own verified evidence — the reference supplies the craft (density, panel rhythm, chart discipline), never invented finance widgets. **Clash Display** carries display/numbers and **Satoshi** carries reading copy; **JetBrains Mono** carries only real telemetry (HTTP codes, CPA, timestamps, word counts) with tabular numerals.
+ReachBridge is a pale petrol-mist partner-verification desk modelled on the Vaulto reference dashboard: smoked panels over a deep canvas, a grouped navigation rail, a centred URL omnibox, large white headline numbers over sentence-case muted labels, and one deep-teal primary action per screen. Every number, quote, and verdict is ReachBridge's own verified evidence — the reference supplies the craft (density, panel rhythm, chart discipline), never invented finance widgets. **Manrope** carries display/numbers and **Inter** carries reading copy; **JetBrains Mono** carries only real telemetry (HTTP codes, CPA, timestamps, word counts) with tabular numerals.
 
 **Key Characteristics:**
 - Graphite canvas (`#E9F1EF`) with a soft top-centre luminance; translucent smoked-glass panels (alpha gradients + backdrop blur over an ambient orange/emerald glow field, 16px radius, 1px `white/10` hairlines, inset top specular).
@@ -103,7 +103,7 @@ ProfitChart on graphite: white/emerald profit zones, signal-red net line, lumino
 
 ## Typography
 
-- **Display & UI Sans:** `Clash Display` (500–700, display/numbers) + `Satoshi` (400–900, UI/body) via Fontshare, `JetBrains Mono` for telemetry. Headline numbers are large (`32–40px`, tight tracking, tabular) in near-white; labels above them are sentence-case 11px muted sans with a small icon — never tracked-caps kickers except true telemetry/status records (`HTTP 200`, `PAUSED AT HUMAN DECISION GATE`, serials).
+- **Display & UI Sans:** `Manrope` (500–700, display/numbers) + `Inter` (400–900, UI/body) via Fontshare, `JetBrains Mono` for telemetry. Headline numbers are large (`32–40px`, tight tracking, tabular) in near-white; labels above them are sentence-case 11px muted sans with a small icon — never tracked-caps kickers except true telemetry/status records (`HTTP 200`, `PAUSED AT HUMAN DECISION GATE`, serials).
 - **Telemetry Mono:** `JetBrains Mono` + `.tnum` for prices, CPA, HTTP status, timestamps, counts in chips/tables.
 
 ## Motion

@@ -426,7 +426,7 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
               ] as const
             ).map(([key, label, step]) => (
               <div key={key} className="p-2.5 rounded-lg bg-slate-700/[0.06] border border-slate-700/[0.15]">
-                <label className="block text-[10.5px] font-medium text-[#4E6B66]">{label}</label>
+                <label className="block text-[11.5px] font-medium text-[#4E6B66]">{label}</label>
                 <input
                   type="number"
                   step={step}
@@ -436,7 +436,7 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
                   className="input-clean w-full mt-1 px-2 py-1 text-xs font-mono outline-none disabled:opacity-65"
                 />
                 {paramDocs[key] && (
-                  <div className="text-[10px] text-[#54706A] mt-1 leading-snug">
+                  <div className="text-[11px] text-[#54706A] mt-1 leading-snug">
                     Default: {paramDocs[key].default} {paramDocs[key].unit}. {paramDocs[key].description}
                   </div>
                 )}
@@ -488,7 +488,7 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
                           {p.url}
                         </div>
                       </div>
-                      <span className="font-mono text-[10.5px] text-[#0E7A52] shrink-0 tnum">
+                      <span className="font-mono text-[11.5px] text-[#0E7A52] shrink-0 tnum">
                         €{p.ltv_eur} LTV
                       </span>
                     </button>
@@ -591,7 +591,7 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
             <span className="font-semibold text-[#0B6B78] uppercase text-[11px] font-mono">
               Stage: {selectedNode}
             </span>
-            <span className="font-mono text-[10.5px] text-[#56726B]">
+            <span className="font-mono text-[11.5px] text-[#56726B]">
               {activeCandidates.length} candidates · {activeDebates.length} debates
             </span>
           </div>
@@ -642,7 +642,7 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
             </span>
             <ChevronRight className="w-3.5 h-3.5 group-open:rotate-90 transition-transform" />
           </summary>
-          <pre className="p-3 border-t border-slate-700/[0.15] text-[10.5px] font-mono text-[#27444A] whitespace-pre-wrap break-words max-h-72 overflow-y-auto bg-[#E7F0EE]">
+          <pre className="p-3 border-t border-slate-700/[0.15] text-[11.5px] font-mono text-[#27444A] whitespace-pre-wrap break-words max-h-72 overflow-y-auto bg-[#E7F0EE]">
             {JSON.stringify(rawJsonPayload, null, 2)}
           </pre>
         </details>
@@ -777,7 +777,7 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
             {modelEntries.map(([m, s]) => (
               <div
                 key={m}
-                className="px-3 py-2 rounded-lg bg-slate-700/[0.06] border border-slate-700/[0.15] flex justify-between font-mono text-[10.5px] text-[#27444A]"
+                className="px-3 py-2 rounded-lg bg-slate-700/[0.06] border border-slate-700/[0.15] flex justify-between font-mono text-[11.5px] text-[#27444A]"
               >
                 <span className="min-w-0 truncate" title={m}>
                   {m}
@@ -837,7 +837,7 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
           </div>
         </div>
         {showRawDisclosure && disclosureMd && (
-          <pre className="p-3 rounded-lg bg-[#E7F0EE] border border-slate-700/[0.19] text-[10.5px] font-mono text-[#27444A] whitespace-pre-wrap break-words max-h-52 overflow-auto">
+          <pre className="p-3 rounded-lg bg-[#E7F0EE] border border-slate-700/[0.19] text-[11.5px] font-mono text-[#27444A] whitespace-pre-wrap break-words max-h-52 overflow-auto">
             {disclosureMd}
           </pre>
         )}
@@ -852,7 +852,7 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
       </p>
 
       <SpotlightCard className="p-3.5 space-y-2">
-        <div className="flex items-center justify-between text-[10.5px] font-mono text-[#56726B] uppercase">
+        <div className="flex items-center justify-between text-[11.5px] font-mono text-[#56726B] uppercase">
           <span>6-Step Zero-Cost Waterfall</span>
           <span className="text-[#0E7A52] font-bold">$0.00 ceiling</span>
         </div>

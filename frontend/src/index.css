@@ -3,8 +3,8 @@
 @import "@xyflow/react/dist/style.css";
 
 @theme {
-  --font-sans: "Satoshi", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-display: "Clash Display", "Satoshi", -apple-system, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Manrope", "Inter", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
@@ -43,7 +43,8 @@
   }
 
   body {
-    font-family: "Satoshi", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-variant-numeric: tabular-nums;
     background-image:
       radial-gradient(ellipse 72% 48% at 50% -18%, rgba(255, 255, 255, 0.55), transparent 64%),
       radial-gradient(ellipse 48% 38% at 86% -10%, rgba(20, 164, 178, 0.18), transparent 62%),
@@ -91,7 +92,7 @@
 
 /* A quiet fixed-rem type scale for the workbench */
 .display-xl {
-  font-family: "Clash Display", "Satoshi", sans-serif;
+  font-family: "Manrope", "Inter", sans-serif;
   font-size: 3rem;
   line-height: 0.98;
   font-weight: 700;
@@ -100,7 +101,7 @@
 }
 
 .display-lg {
-  font-family: "Clash Display", "Satoshi", sans-serif;
+  font-family: "Manrope", "Inter", sans-serif;
   font-size: 2.125rem;
   line-height: 1.04;
   font-weight: 600;
@@ -109,11 +110,11 @@
 }
 
 .stat-number {
-  font-family: "Clash Display", "Satoshi", sans-serif;
+  font-family: "Manrope", "Inter", sans-serif;
   font-size: 2.125rem;
   line-height: 1;
-  font-weight: 600;
-  letter-spacing: -0.025em;
+  font-weight: 700;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -270,6 +271,7 @@ mark.competitor-mark {
   border: 1px solid rgba(14, 42, 46, 0.22);
   border-radius: 10px;
   color: #102E33;
+  font-size: 13px;
   box-shadow: inset 0 1px 3px rgba(14, 42, 46, 0.08);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);

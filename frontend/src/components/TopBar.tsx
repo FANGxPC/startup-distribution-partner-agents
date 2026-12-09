@@ -78,7 +78,7 @@ export const TopBar: React.FC<TopBarProps> = ({
     <header className="paper-shell masthead-glow min-h-[60px] px-4 sm:px-5 py-2.5 flex items-center justify-between gap-3 flex-wrap shrink-0 z-10">
       {/* Left: Breadcrumb + Target Title + Live Status Pill + Animated Telemetry */}
       <div className="flex flex-col gap-0.5 min-w-0">
-        <div className="hidden sm:flex items-center gap-1.5 text-[10.5px] text-[#54706A] px-1" aria-hidden="true">
+        <div className="hidden sm:flex items-center gap-1.5 text-[11.5px] text-[#54706A] px-1" aria-hidden="true">
           <span>Partner desk</span>
           <span className="text-slate-700/35">/</span>
           <span className="text-[#4E6B66]">{workspaceLabel}</span>

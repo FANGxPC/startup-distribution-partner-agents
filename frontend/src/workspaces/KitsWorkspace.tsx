@@ -64,7 +64,7 @@ export const KitsWorkspace: React.FC<KitsWorkspaceProps> = ({
     return (
       <div className="flex-1 min-h-0 overflow-y-auto bg-[#FFFFFF]">
         <div className="min-h-full flex flex-col items-center justify-center px-6 py-12 text-center">
-          <span className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-[#9A621F]">
+          <span className="font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-[#9A621F]">
             Outreach / Awaiting verdict
           </span>
           <h2 className="font-display text-[28px] sm:text-[32px] leading-[1.05] font-bold tracking-[-0.035em] text-[#102E33] max-w-md mt-3 text-balance">
@@ -95,8 +95,8 @@ export const KitsWorkspace: React.FC<KitsWorkspaceProps> = ({
                 key={num}
                 className="grid grid-cols-[32px_86px_1fr] gap-3 items-baseline px-1 py-3 border-b border-slate-700/[0.15]"
               >
-                <span className="font-mono text-[10px] text-[#7E7B73] tnum">{num}</span>
-                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#0B6B78]">
+                <span className="font-mono text-[11px] text-[#7E7B73] tnum">{num}</span>
+                <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#0B6B78]">
                   {when}
                 </span>
                 <span className="text-[11.5px] text-[#4E6B66] leading-relaxed">{what}</span>
@@ -220,7 +220,7 @@ export const KitsWorkspace: React.FC<KitsWorkspaceProps> = ({
           {/* Tracked UTM Link */}
           <SpotlightCard className="p-3.5 flex items-center justify-between gap-3 flex-wrap">
             <div className="min-w-0 flex-1">
-              <div className="text-[10px] font-mono uppercase tracking-wider text-[#56726B]">
+              <div className="text-[11px] font-mono uppercase tracking-wider text-[#56726B]">
                 Tracked UTM Attribution Link
               </div>
               <div className="font-mono text-xs text-[#102E33] truncate mt-0.5" title={utmUrl}>
@@ -315,7 +315,7 @@ export const KitsWorkspace: React.FC<KitsWorkspaceProps> = ({
                 </div>
 
                 <SpotlightCard className="p-4 space-y-3">
-                  <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-700/[0.15] font-mono text-[10px] uppercase tracking-wider text-[#56726B]">
+                  <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-700/[0.15] font-mono text-[11px] uppercase tracking-wider text-[#56726B]">
                     <span className="truncate">ReachBridge partner kit · {utmSlug}</span>
                     <span className="shrink-0 text-[#0B6B78]">Day 0</span>
                   </div>

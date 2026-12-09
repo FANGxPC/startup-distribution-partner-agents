@@ -34,20 +34,20 @@ function renderDeltaPill(predicted: number, actual: number) {
   const diff = actual - predicted;
   if (diff === 0) {
     return (
-      <span className="px-2 py-0.5 rounded-md text-[10.5px] font-mono bg-[#1FA36B]/14 text-[#0B7A55] border border-[#1FA36B]/35">
+      <span className="px-2 py-0.5 rounded-md text-[11.5px] font-mono bg-[#1FA36B]/14 text-[#0B7A55] border border-[#1FA36B]/35">
         Delta 0
       </span>
     );
   }
   if (diff > 0) {
     return (
-      <span className="px-2 py-0.5 rounded-md text-[10.5px] font-mono bg-[#1FA36B]/14 text-[#0B7A55] border border-[#1FA36B]/35">
+      <span className="px-2 py-0.5 rounded-md text-[11.5px] font-mono bg-[#1FA36B]/14 text-[#0B7A55] border border-[#1FA36B]/35">
         +{diff}
       </span>
     );
   }
   return (
-    <span className="px-2 py-0.5 rounded-md text-[10.5px] font-mono bg-[#0E7C86]/14 text-[#12808C] border border-[#0E7C86]/35">
+    <span className="px-2 py-0.5 rounded-md text-[11.5px] font-mono bg-[#0E7C86]/14 text-[#12808C] border border-[#0E7C86]/35">
       {diff}
     </span>
   );
@@ -407,7 +407,7 @@ export const AuditWorkspace: React.FC<AuditWorkspaceProps> = ({
                     {cl.partnerName}
                   </span>
                   <span
-                    className={`font-mono text-[10px] px-2 py-0.5 rounded-md border shrink-0 ${
+                    className={`font-mono text-[11px] px-2 py-0.5 rounded-md border shrink-0 ${
                       cl.category === "verified"
                         ? "bg-[#1FA36B]/12 border-[#1FA36B]/35 text-[#0B7A55]"
                         : "bg-[#0E7C86]/12 border-[#0E7C86]/35 text-[#12808C]"
@@ -419,7 +419,7 @@ export const AuditWorkspace: React.FC<AuditWorkspaceProps> = ({
                 <p className="text-[13px] font-normal text-[#27444A] leading-relaxed break-words">
                   “{cl.quote}”
                 </p>
-                <div className="flex items-center justify-between text-[10.5px] font-mono text-[#54706A] pt-1 border-t border-slate-700/[0.11]">
+                <div className="flex items-center justify-between text-[11.5px] font-mono text-[#54706A] pt-1 border-t border-slate-700/[0.11]">
                   <span>
                     pub {cl.publishedAt.slice(0, 16)} · fetched {cl.fetchedAt.slice(0, 16)}
                   </span>

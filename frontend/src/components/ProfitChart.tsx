@@ -73,11 +73,11 @@ export const ProfitChart: React.FC<ProfitChartProps> = ({
   const renderRevBadge = () => {
     if (!showRevBadge) return null;
     return revWithinCap ? (
-      <span className="inline-flex items-center px-2 py-0.5 rounded-md font-mono text-[10px] font-bold bg-[#1FA36B]/14 text-[#0B7A55] border border-[#1FA36B]/35">
+      <span className="inline-flex items-center px-2 py-0.5 rounded-md font-mono text-[11px] font-bold bg-[#1FA36B]/14 text-[#0B7A55] border border-[#1FA36B]/35">
         REV-SHARE {askedRevPct}% &lt;= {revCap}%
       </span>
     ) : (
-      <span className="inline-flex items-center px-2 py-0.5 rounded-md font-mono text-[10px] font-bold bg-[#D63A2A]/14 text-[#C22E1E] border border-[#D63A2A]/35">
+      <span className="inline-flex items-center px-2 py-0.5 rounded-md font-mono text-[11px] font-bold bg-[#D63A2A]/14 text-[#C22E1E] border border-[#D63A2A]/35">
         BREACHES REV CAP ({askedRevPct}% &gt; {revCap}%)
       </span>
     );
@@ -124,12 +124,12 @@ export const ProfitChart: React.FC<ProfitChartProps> = ({
             <span className="font-mono font-bold uppercase tracking-wider text-[11px] text-[#102E33]">
               Minimum-Viable-Reach Frontier (Unknown Reach)
             </span>
-            <span className="px-2 py-0.5 rounded-md font-mono text-[10px] font-bold bg-[#0E7C86]/15 text-[#12808C] border border-[#0E7C86]/30">
+            <span className="px-2 py-0.5 rounded-md font-mono text-[11px] font-bold bg-[#0E7C86]/15 text-[#12808C] border border-[#0E7C86]/30">
               CTR {ctrPct}% · Conv {activeConv ?? 2.5}%
             </span>
             {renderRevBadge()}
           </div>
-          <div className="flex items-center gap-3 font-mono text-[10.5px] font-semibold text-[#27444A]">
+          <div className="flex items-center gap-3 font-mono text-[11.5px] font-semibold text-[#27444A]">
             <span className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-sm bg-[#B97F36] inline-block" />
               Net Profit vs. Ask
@@ -477,7 +477,7 @@ export const ProfitChart: React.FC<ProfitChartProps> = ({
             return (
               <span
                 key={c}
-                className={`flex items-center gap-1.5 font-mono text-[10.5px] rounded px-1.5 py-0.5 ${
+                className={`flex items-center gap-1.5 font-mono text-[11.5px] rounded px-1.5 py-0.5 ${
                   isActive
                     ? "font-bold text-[#12808C] bg-[#0E7C86]/15 border border-[#0E7C86]/40"
                     : "font-medium text-[#56726B]"

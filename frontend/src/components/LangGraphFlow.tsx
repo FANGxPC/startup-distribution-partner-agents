@@ -102,7 +102,7 @@ export const LangGraphFlow: React.FC<DagProps> = ({
                 isSelected ? "ring-2 ring-[#0E7C86] shadow-[0_0_16px_-4px_rgba(20, 164, 178, 0.5)]" : ""
               }`}
             >
-              <div className="flex items-center justify-between font-mono text-[10px]">
+              <div className="flex items-center justify-between font-mono text-[11px]">
                 <span className="font-semibold flex items-center gap-1.5">
                   {(state === "running" || state === "paused") && (
                     <span className="relative flex h-1.5 w-1.5" aria-hidden="true">
@@ -115,7 +115,7 @@ export const LangGraphFlow: React.FC<DagProps> = ({
                 {countTag && <span className="font-bold tnum">{countTag}</span>}
               </div>
               <div className="text-xs font-semibold text-[#102E33] truncate mt-0.5">{m.title}</div>
-              <div className="text-[10px] opacity-80 truncate">{m.sub}</div>
+              <div className="text-[11px] opacity-80 truncate">{m.sub}</div>
             </button>
           );
         })}

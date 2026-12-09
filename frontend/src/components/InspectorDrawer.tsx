@@ -1022,7 +1022,7 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
           <div
             role="tablist"
             aria-label="Drawer sections"
-            className="px-5 py-2 border-b border-white/[0.08] bg-[#111214] flex items-center gap-1 overflow-x-auto shrink-0"
+            className="px-5 py-2 border-b border-white/[0.08] bg-white/[0.03] flex items-center gap-1 overflow-x-auto shrink-0"
           >
             {(
               [

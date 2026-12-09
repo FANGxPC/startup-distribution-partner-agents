@@ -3,8 +3,8 @@
 @import "@xyflow/react/dist/style.css";
 
 @theme {
-  --font-sans: "Host Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-display: "Host Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Satoshi", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Clash Display", "Satoshi", -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
@@ -43,11 +43,12 @@
   }
 
   body {
-    font-family: "Host Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: "Satoshi", -apple-system, BlinkMacSystemFont, sans-serif;
     background-image:
-      radial-gradient(ellipse 70% 46% at 50% -18%, rgba(255, 255, 255, 0.055), transparent 64%),
-      radial-gradient(ellipse 44% 34% at 88% -8%, rgba(255, 90, 40, 0.05), transparent 62%),
-      radial-gradient(ellipse 40% 30% at 4% 108%, rgba(62, 207, 142, 0.028), transparent 64%),
+      radial-gradient(ellipse 72% 48% at 50% -18%, rgba(255, 255, 255, 0.12), transparent 64%),
+      radial-gradient(ellipse 48% 38% at 86% -10%, rgba(255, 90, 40, 0.18), transparent 62%),
+      radial-gradient(ellipse 42% 32% at 4% 108%, rgba(62, 207, 142, 0.09), transparent 64%),
+      radial-gradient(ellipse 55% 40% at 50% 115%, rgba(255, 140, 70, 0.06), transparent 66%),
       linear-gradient(178deg, #0d0d0f 0%, #080809 100%);
     background-attachment: fixed;
     color: var(--ink);
@@ -90,29 +91,29 @@
 
 /* A quiet fixed-rem type scale for the workbench */
 .display-xl {
-  font-family: "Host Grotesk", sans-serif;
-  font-size: 2.75rem;
+  font-family: "Clash Display", "Satoshi", sans-serif;
+  font-size: 3rem;
   line-height: 0.98;
-  font-weight: 760;
-  letter-spacing: -0.04em;
+  font-weight: 700;
+  letter-spacing: -0.03em;
   text-wrap: balance;
 }
 
 .display-lg {
-  font-family: "Host Grotesk", sans-serif;
-  font-size: 2rem;
+  font-family: "Clash Display", "Satoshi", sans-serif;
+  font-size: 2.125rem;
   line-height: 1.04;
-  font-weight: 740;
-  letter-spacing: -0.035em;
+  font-weight: 600;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 
 .stat-number {
-  font-family: "Host Grotesk", sans-serif;
-  font-size: 2rem;
+  font-family: "Clash Display", "Satoshi", sans-serif;
+  font-size: 2.125rem;
   line-height: 1;
-  font-weight: 740;
-  letter-spacing: -0.035em;
+  font-weight: 600;
+  letter-spacing: -0.025em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -120,50 +121,60 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Smoked graphite shells */
+/* Smoked-glass shells — translucent over the ambient glow field */
 .paper-shell {
-  background: rgba(12, 12, 14, 0.86);
-  backdrop-filter: blur(14px) saturate(1.1);
-  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  background: rgba(12, 12, 14, 0.6);
+  backdrop-filter: blur(18px) saturate(1.35);
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
 }
 
 .paper-pane {
   background:
-    radial-gradient(ellipse 64% 32% at 100% 0%, rgba(255, 90, 40, 0.03), transparent 64%),
-    linear-gradient(180deg, #101113 0%, #0c0c0e 100%);
+    radial-gradient(ellipse 64% 32% at 100% 0%, rgba(255, 90, 40, 0.06), transparent 64%),
+    linear-gradient(180deg, rgba(16, 17, 19, 0.74) 0%, rgba(11, 11, 13, 0.82) 100%);
+  backdrop-filter: blur(12px) saturate(1.12);
+  -webkit-backdrop-filter: blur(12px) saturate(1.12);
 }
 
-/* Dossier page: a lit graphite sheet under the masthead rather than a flat panel. */
+/* Dossier page: a lit glass sheet under the masthead rather than a flat panel. */
 .dossier-stage {
   background:
-    radial-gradient(ellipse 64% 40% at 96% -8%, rgba(255, 255, 255, 0.04), transparent 64%),
-    radial-gradient(ellipse 46% 36% at 0% 102%, rgba(255, 90, 40, 0.03), transparent 64%),
-    linear-gradient(180deg, #121315 0%, #0e0e10 100%);
+    radial-gradient(ellipse 64% 40% at 96% -8%, rgba(255, 255, 255, 0.055), transparent 64%),
+    radial-gradient(ellipse 46% 36% at 0% 102%, rgba(255, 90, 40, 0.05), transparent 64%),
+    linear-gradient(180deg, rgba(19, 20, 23, 0.72) 0%, rgba(13, 13, 15, 0.82) 100%);
+  backdrop-filter: blur(10px) saturate(1.1);
+  -webkit-backdrop-filter: blur(10px) saturate(1.1);
 }
 
 .paper-card {
-  background: linear-gradient(180deg, #17181b 0%, #131417 100%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(180deg, rgba(30, 31, 36, 0.58) 0%, rgba(17, 18, 20, 0.68) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
     0 18px 34px -28px rgba(0, 0, 0, 0.85);
   border-radius: 14px;
+  backdrop-filter: blur(10px) saturate(1.2);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
 }
 
 /* Vaulto panel: the raised dashboard surface (KPI cards, chart decks). */
 .vault-panel {
-  background: linear-gradient(180deg, #17181b 0%, #121315 100%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(180deg, rgba(32, 33, 38, 0.52) 0%, rgba(16, 17, 19, 0.64) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 16px;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.055),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
     0 16px 36px -26px rgba(0, 0, 0, 0.9);
+  backdrop-filter: blur(12px) saturate(1.25);
+  -webkit-backdrop-filter: blur(12px) saturate(1.25);
 }
 
 .vault-inset {
-  background: #0d0d0f;
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(9, 9, 11, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
 
 /* Specular spotlight card driven by --spot-x / --spot-y without re-renders */
@@ -172,7 +183,7 @@
   overflow: hidden;
   --spot-x: 50%;
   --spot-y: 50%;
-  --spot-color: rgba(255, 255, 255, 0.07);
+  --spot-color: rgba(255, 255, 255, 0.1);
 }
 
 .spotlight-card::before {
@@ -255,11 +266,13 @@ mark.competitor-mark {
 
 /* Inputs & Selects */
 .input-clean {
-  background-color: #0d0d0f;
+  background-color: rgba(9, 9, 11, 0.62);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 10px;
   color: #f5f3ee;
   box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
 }
 
@@ -269,7 +282,7 @@ mark.competitor-mark {
 
 .input-clean:hover:not(:disabled) {
   border-color: rgba(255, 255, 255, 0.24);
-  background-color: #111214;
+  background-color: rgba(17, 18, 20, 0.72);
 }
 
 .input-clean:focus {
@@ -335,22 +348,22 @@ input[type="range"]::-moz-range-track {
 
 /* Primary pill — the single signal-orange action on any screen (Vaulto "Add Funds"). */
 .btn-primary {
-  background: linear-gradient(180deg, #e8500f 0%, #de4209 100%);
+  background: linear-gradient(180deg, #f0510f 0%, #de4209 55%, #cf3d07 100%);
   color: #ffffff;
-  border: 1px solid rgba(255, 170, 120, 0.28);
+  border: 1px solid rgba(255, 170, 120, 0.32);
   border-radius: 999px;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    0 10px 24px -12px rgba(222, 66, 9, 0.55);
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    0 12px 28px -10px rgba(255, 90, 40, 0.55);
   transition: background-color 150ms ease, transform 140ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms ease;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #f04a12;
+  background: #ff5a1a;
   transform: translateY(-1px);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.24),
-    0 14px 28px -12px rgba(222, 66, 9, 0.6);
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 16px 34px -10px rgba(255, 90, 40, 0.65);
 }
 
 .btn-primary:active:not(:disabled) {
@@ -368,17 +381,19 @@ input[type="range"]::-moz-range-track {
 }
 
 .btn-secondary {
-  background: #1a1b1e;
+  background: rgba(26, 27, 30, 0.62);
   color: #e8e6e0;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 999px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(8px) saturate(1.15);
+  -webkit-backdrop-filter: blur(8px) saturate(1.15);
   transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease;
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background: #222328;
-  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(34, 35, 40, 0.72);
+  border-color: rgba(255, 255, 255, 0.24);
 }
 
 .btn-secondary:active:not(:disabled) {

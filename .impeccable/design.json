@@ -27,9 +27,9 @@
       "text-muted": { "role": "neutral", "displayName": "Text Muted", "canonical": "#8f8c85" }
     },
     "typographyMeta": {
-      "display": { "fontFamily": "Host Grotesk, -apple-system, BlinkMacSystemFont, sans-serif", "fontSize": "2rem", "fontWeight": 740, "letterSpacing": "-0.035em" },
-      "headline": { "fontFamily": "Host Grotesk, -apple-system, BlinkMacSystemFont, sans-serif", "fontSize": "1.25rem", "fontWeight": 700, "letterSpacing": "-0.02em" },
-      "body": { "fontFamily": "Host Grotesk, -apple-system, BlinkMacSystemFont, sans-serif", "fontSize": "0.75rem", "fontWeight": 400 },
+      "display": { "fontFamily": "Clash Display, Satoshi, -apple-system, sans-serif", "fontSize": "2rem", "fontWeight": 700, "letterSpacing": "-0.035em" },
+      "headline": { "fontFamily": "Clash Display, Satoshi, -apple-system, sans-serif", "fontSize": "1.25rem", "fontWeight": 700, "letterSpacing": "-0.02em" },
+      "body": { "fontFamily": "Satoshi, -apple-system, BlinkMacSystemFont, sans-serif", "fontSize": "0.75rem", "fontWeight": 400 },
       "mono": { "fontFamily": "JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace", "fontSize": "0.6875rem", "fontWeight": 500 }
     },
     "shadows": [

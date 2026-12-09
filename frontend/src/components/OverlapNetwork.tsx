@@ -321,7 +321,7 @@ export const OverlapNetwork: React.FC<OverlapProps> = ({
   }
 
   return (
-    <div className="relative h-[540px] w-full rounded-xl border border-white/[0.10] bg-[#141518] overflow-hidden shadow-[inset_0_0_24px_rgba(0,0,0,0.35)]">
+    <div className="relative h-[540px] w-full rounded-xl border border-white/[0.10] bg-[#101114]/80 backdrop-blur-md overflow-hidden shadow-[inset_0_0_24px_rgba(0,0,0,0.35)]">
       <ReactFlow
         nodes={nodes}
         edges={edges}

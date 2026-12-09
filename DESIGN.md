@@ -27,21 +27,21 @@ colors:
   text-label: "#A8A59C"
 typography:
   display:
-    fontFamily: "Host Grotesk, -apple-system, BlinkMacSystemFont, sans-serif"
+    fontFamily: "Clash Display, Satoshi, -apple-system, sans-serif"
     fontSize: "2rem"
     fontWeight: 740
     letterSpacing: "-0.035em"
   headline:
-    fontFamily: "Host Grotesk, -apple-system, BlinkMacSystemFont, sans-serif"
+    fontFamily: "Clash Display, Satoshi, -apple-system, sans-serif"
     fontSize: "1.25rem"
     fontWeight: 700
     letterSpacing: "-0.02em"
   title:
-    fontFamily: "Host Grotesk, -apple-system, BlinkMacSystemFont, sans-serif"
+    fontFamily: "Satoshi, -apple-system, BlinkMacSystemFont, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 600
   body:
-    fontFamily: "Host Grotesk, -apple-system, BlinkMacSystemFont, sans-serif"
+    fontFamily: "Satoshi, -apple-system, BlinkMacSystemFont, sans-serif"
     fontSize: "0.75rem"
     fontWeight: 400
   label:
@@ -71,10 +71,10 @@ spacing:
 
 **Creative North Star: "Vaulto Graphite Command"**
 
-ReachBridge is a near-black graphite partner-verification desk modelled on the Vaulto reference dashboard: smoked panels over a deep canvas, a grouped navigation rail, a centred URL omnibox, large white headline numbers over sentence-case muted labels, and one signal-orange primary action per screen. Every number, quote, and verdict is ReachBridge's own verified evidence — the reference supplies the craft (density, panel rhythm, chart discipline), never invented finance widgets. **Host Grotesk** carries display and reading copy; **JetBrains Mono** carries only real telemetry (HTTP codes, CPA, timestamps, word counts) with tabular numerals.
+ReachBridge is a near-black graphite partner-verification desk modelled on the Vaulto reference dashboard: smoked panels over a deep canvas, a grouped navigation rail, a centred URL omnibox, large white headline numbers over sentence-case muted labels, and one signal-orange primary action per screen. Every number, quote, and verdict is ReachBridge's own verified evidence — the reference supplies the craft (density, panel rhythm, chart discipline), never invented finance widgets. **Clash Display** carries display/numbers and **Satoshi** carries reading copy; **JetBrains Mono** carries only real telemetry (HTTP codes, CPA, timestamps, word counts) with tabular numerals.
 
 **Key Characteristics:**
-- Graphite canvas (`#0A0A0B`) with a soft top-centre luminance; smoked panels (`#141518 → #1C1D20`, 16px radius, 1px `white/8` hairlines, inset top specular).
+- Graphite canvas (`#0A0A0B`) with a soft top-centre luminance; translucent smoked-glass panels (alpha gradients + backdrop blur over an ambient orange/emerald glow field, 16px radius, 1px `white/10` hairlines, inset top specular).
 - Signal orange (`#DE4209` solid — white bold text at AA 4.6:1; `#FF7A45` for text/accents on dark) reserved for the single primary action (`.btn-primary` pill). Active filters/tabs use soft white pills, never orange.
 - Semantic verdict triad, always with explicit tier words: Verified Emerald (`#3ECF8E`), Caution Amber (`#EFB44F` / `#F7C873` text), Blocked Crimson (`#FF5A45` / `#FF8A75` text); solid verdict fills deepen for white text (`#12855C`, `#B45309`, `#C02718`).
 - Full `prefers-reduced-motion` parity; graph edges stay still (layout is the information).
@@ -103,7 +103,7 @@ ProfitChart on graphite: white/emerald profit zones, signal-red net line, lumino
 
 ## Typography
 
-- **Display & UI Sans:** `Host Grotesk` (400–800). Headline numbers are large (`30–32px`, tight tracking, tabular) in near-white; labels above them are sentence-case 11px muted sans with a small icon — never tracked-caps kickers except true telemetry/status records (`HTTP 200`, `PAUSED AT HUMAN DECISION GATE`, serials).
+- **Display & UI Sans:** `Clash Display` (500–700, display/numbers) + `Satoshi` (400–900, UI/body) via Fontshare, `JetBrains Mono` for telemetry. Headline numbers are large (`32–40px`, tight tracking, tabular) in near-white; labels above them are sentence-case 11px muted sans with a small icon — never tracked-caps kickers except true telemetry/status records (`HTTP 200`, `PAUSED AT HUMAN DECISION GATE`, serials).
 - **Telemetry Mono:** `JetBrains Mono` + `.tnum` for prices, CPA, HTTP status, timestamps, counts in chips/tables.
 
 ## Motion

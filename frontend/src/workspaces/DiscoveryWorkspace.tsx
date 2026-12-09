@@ -303,7 +303,7 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
           <div className="flex items-baseline gap-1.5 mt-0.5">
             <AnimatedNumber
               value={counts.viable}
-              className="font-display text-[34px] leading-none font-bold tracking-tight text-[#F5F3EE]"
+              className="font-display text-[40px] leading-none font-bold tracking-tight text-[#F5F3EE]"
             />
             <span className="text-sm text-[#8F8C85] tnum">/ {counts.all} found</span>
           </div>
@@ -775,7 +775,7 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
                       <span className="text-[#8F8C85]">CH-{dossierSerial}</span>
                     </div>
 
-                    <h2 className="font-display text-[clamp(25px,2.3vw,37px)] leading-[1.01] font-bold tracking-[-0.035em] text-[#F5F3EE] mt-1.5 text-balance">
+                    <h2 className="font-display text-[clamp(28px,2.6vw,42px)] leading-[1.01] font-bold tracking-[-0.035em] text-[#F5F3EE] mt-1.5 text-balance">
                       {selectedCand.name}
                     </h2>
 

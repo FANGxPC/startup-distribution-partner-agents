@@ -624,10 +624,10 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen lg:h-screen flex flex-col lg:flex-row text-[#14213d] lg:overflow-hidden">
+      <div className="min-h-screen lg:h-screen flex flex-col lg:flex-row text-[#17243d] lg:overflow-hidden">
         <a
           href="#rb-main"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-[300] focus:rounded-full focus:bg-[#14213d] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#f7f6f2]"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-[300] focus:rounded-full focus:bg-[#17243d] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#f8f8f5]"
         >
           Skip to content
         </a>
@@ -685,7 +685,7 @@ export default function App() {
                 type="button"
                 onClick={() => setRunError("")}
                 aria-label="Dismiss error"
-                className="text-[#C22E1E] hover:text-[#14213d] cursor-pointer"
+                className="text-[#C22E1E] hover:text-[#17243d] cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -697,9 +697,21 @@ export default function App() {
             <div key={workspace} className="vt-workspace workspace-in flex-1 min-h-0 flex flex-col">
               <Suspense
                 fallback={
-                  <div className="flex-1 flex items-center justify-center gap-2 p-8 text-xs text-[#565049]">
-                    <Loader2 className="w-4 h-4 animate-spin text-[#14213d] shrink-0" />
-                    Loading workspace…
+                  <div className="flex-1 min-h-0 overflow-y-auto p-6 sm:p-8" aria-hidden="true">
+                    <div className="max-w-6xl mx-auto space-y-5">
+                      <div className="h-7 w-64 rounded-md bg-[#e7e3d8] animate-pulse" />
+                      <div className="h-4 w-96 max-w-full rounded bg-[#e7e3d8] animate-pulse" />
+                      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 pt-2">
+                        {[...Array(5)].map((_, i) => (
+                          <div key={i} className="h-24 rounded-xl bg-[#e7e3d8] animate-pulse" style={{ animationDelay: `${i * 60}ms` }} />
+                        ))}
+                      </div>
+                      <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
+                        <div className="lg:col-span-2 h-64 rounded-xl bg-[#e7e3d8] animate-pulse" />
+                        <div className="lg:col-span-3 h-64 rounded-xl bg-[#e7e3d8] animate-pulse" />
+                      </div>
+                      <span className="sr-only">Loading workspace…</span>
+                    </div>
                   </div>
                 }
               >

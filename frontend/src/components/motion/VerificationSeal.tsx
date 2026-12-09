@@ -42,7 +42,7 @@ export const VerificationSeal: React.FC<VerificationSealProps> = ({
       title={`${verified} of ${total} claims verified`}
     >
       <svg viewBox="0 0 100 100" className="absolute inset-0 w-full h-full" aria-hidden="true">
-        <circle cx="50" cy="50" r={radius} fill="#f3f1ea" stroke="rgba(20,33,61,0.14)" strokeWidth="1" />
+        <circle cx="50" cy="50" r={radius} fill="#f5f4f0" stroke="rgba(23,36,61,0.14)" strokeWidth="1" />
         <circle
           cx="50"
           cy="50"
@@ -67,14 +67,14 @@ export const VerificationSeal: React.FC<VerificationSealProps> = ({
           className="seal-orbit"
         />
         <circle cx="50" cy="6.5" r="2" fill={color} className="seal-node" />
-        <circle cx="50" cy="50" r="29" fill="#f7f6f2" stroke="rgba(20,33,61,0.08)" />
+        <circle cx="50" cy="50" r="29" fill="#f8f8f5" stroke="rgba(23,36,61,0.08)" />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center leading-none">
         <AnimatedNumber
           value={verified}
-          className="font-display text-[29px] font-extrabold tracking-[-0.03em] text-[#14213d]"
+          className="font-display text-[29px] font-extrabold tracking-[-0.03em] text-[#17243d]"
         />
-        <span className="mt-1 text-[9px] font-medium text-[#565049]">
+        <span className="mt-1 text-[9px] font-medium text-[#5c6770]">
           of {total} verified
         </span>
         <span className="sr-only" style={{ color }}>

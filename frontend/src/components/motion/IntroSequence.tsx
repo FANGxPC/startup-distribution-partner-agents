@@ -77,18 +77,18 @@ export const IntroSequence: React.FC<IntroSequenceProps> = ({ onDone }) => {
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.05 }}
-          className="flex items-center gap-3 font-mono text-[11px] sm:text-[11px] uppercase tracking-[0.32em] text-[#14213d]"        >
-          <span className="w-1.5 h-1.5 rounded-full bg-[#14213d] shadow-[0_0_10px_#14213d]" />
+          className="flex items-center gap-3 font-mono text-[11px] sm:text-[11px] uppercase tracking-[0.32em] text-[#17243d]"        >
+          <span className="w-1.5 h-1.5 rounded-full bg-[#17243d] shadow-[0_0_10px_#17243d]" />
           HETIC 2026 · AI Agents for Founders
-          <span className="hidden sm:inline text-[#565049]">/</span>
-          <span className="hidden sm:inline text-[#565049]">Human-in-the-loop desk</span>
+          <span className="hidden sm:inline text-[#5c6770]">/</span>
+          <span className="hidden sm:inline text-[#5c6770]">Human-in-the-loop desk</span>
         </motion.div>
 
         <h1 className="mt-5 font-display font-extrabold leading-[0.8] tracking-[-0.045em] text-[clamp(40px,7.4vw,116px)] select-none whitespace-nowrap">
           {letters.map((ch, i) => (
             <motion.span
               key={`${ch}-${i}`}
-              className={i > 4 ? "intro-outline" : "text-[#14213d]"}
+              className={i > 4 ? "intro-outline" : "text-[#17243d]"}
               initial={{ opacity: 0, y: 40, rotate: 2 }}
               animate={{ opacity: 1, y: 0, rotate: 0 }}
               transition={{
@@ -104,7 +104,7 @@ export const IntroSequence: React.FC<IntroSequenceProps> = ({ onDone }) => {
           <span className="intro-dot inline-block">
             <motion.span
               aria-hidden="true"
-              className="inline-block w-[0.14em] h-[0.14em] rounded-full bg-[#14213d] ml-[0.06em]"
+              className="inline-block w-[0.14em] h-[0.14em] rounded-full bg-[#17243d] ml-[0.06em]"
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               transition={{ type: "spring", stiffness: 400, damping: 18, delay: 0.65 }}
@@ -116,7 +116,7 @@ export const IntroSequence: React.FC<IntroSequenceProps> = ({ onDone }) => {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.42 }}
-          className="mt-6 max-w-xl text-[13px] sm:text-sm leading-relaxed text-[#565049]"
+          className="mt-6 max-w-xl text-[13px] sm:text-sm leading-relaxed text-[#5c6770]"
         >
           Distribution intelligence that proves every claim before it asks for your
           judgment. Verified partners, cited evidence, human verdicts.
@@ -130,8 +130,8 @@ export const IntroSequence: React.FC<IntroSequenceProps> = ({ onDone }) => {
         >
           {TELEMETRY.map((t) => (
             <div key={t.k} className="flex items-baseline gap-2 font-mono text-[9.5px] sm:text-[11px] tracking-[0.18em]">
-              <span className="text-[#565049]">{t.k}</span>
-              <span className="text-[#0d1830]">{t.v}</span>
+              <span className="text-[#5c6770]">{t.k}</span>
+              <span className="text-[#101c30]">{t.v}</span>
             </div>
           ))}
         </motion.div>
@@ -144,11 +144,11 @@ export const IntroSequence: React.FC<IntroSequenceProps> = ({ onDone }) => {
         >
           <div className="h-[2px] w-full bg-slate-700/[0.1] overflow-hidden rounded-full">
             <div
-              className="h-full bg-gradient-to-r from-[#14213d] to-[#1FA36B]"
+              className="h-full bg-gradient-to-r from-[#17243d] to-[#1FA36B]"
               style={{ width: `${pct}%` }}
             />
           </div>
-          <div className="mt-2 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.24em] text-[#565049]">
+          <div className="mt-2 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.24em] text-[#5c6770]">
             <span>Calibrating evidence desk</span>
             <span className="text-[#0E7A52] tnum">
               {pct >= 100 ? "Signal strong" : `${String(pct).padStart(3, "0")}%`}
@@ -163,7 +163,7 @@ export const IntroSequence: React.FC<IntroSequenceProps> = ({ onDone }) => {
           e.stopPropagation();
           onDone();
         }}
-        className="absolute bottom-5 right-5 sm:bottom-7 sm:right-7 font-mono text-[11px] uppercase tracking-[0.22em] text-[#565049] hover:text-[#14213d] transition-colors cursor-pointer"
+        className="absolute bottom-5 right-5 sm:bottom-7 sm:right-7 font-mono text-[11px] uppercase tracking-[0.22em] text-[#5c6770] hover:text-[#17243d] transition-colors cursor-pointer"
       >
         Skip intro ↵
       </button>

@@ -617,6 +617,12 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen lg:h-screen flex flex-col lg:flex-row text-[#EFF6F4] lg:overflow-hidden">
+        <a
+          href="#rb-main"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-[300] focus:rounded-full focus:bg-[#EFF6F4] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#0A1519]"
+        >
+          Skip to content
+        </a>
         <SidebarNav
           workspace={workspace}
           setWorkspace={navigateWorkspace}
@@ -678,7 +684,7 @@ export default function App() {
             </div>
           )}
 
-          <main className="flex-1 min-h-0 flex flex-col">
+          <main id="rb-main" tabIndex={-1} className="flex-1 min-h-0 flex flex-col outline-none">
             <h1 className="sr-only">ReachBridge — {workspaceHeading[workspace] ?? workspace}</h1>
             <div key={workspace} className="vt-workspace workspace-in flex-1 min-h-0 flex flex-col">
               <Suspense

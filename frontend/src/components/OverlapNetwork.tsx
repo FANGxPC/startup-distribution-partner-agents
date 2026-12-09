@@ -134,7 +134,7 @@ function PartnerFlowNode({
       aria-pressed={selected}
       aria-label={`${cand.name}, ${tier} tier ${cand.channel_type}${tier === "red" ? `, dropped: ${cand.status}` : ""}${selected ? ", selected" : ""}`}
       onKeyDown={handleKeyDown}
-      className={`lift-card px-3 py-2.5 rounded-xl border w-[198px] cursor-pointer transition-[border-color,background-color,box-shadow,transform,opacity] duration-200 outline-none backdrop-blur-md focus-visible:ring-2 focus-visible:ring-[#0E7C86] ${palette} ${
+      className={`lift-card px-3 py-2.5 rounded-xl border w-[198px] cursor-pointer transition-[border-color,background-color,box-shadow,transform,opacity] duration-200 outline-none backdrop-blur-md focus-visible:ring-2 focus-visible:ring-[#5ED3CF] ${palette} ${
         selected
           ? "ring-1 ring-[#0E7C86]/60 bg-[#18252C] shadow-[0_6px_18px_-14px_rgba(0,0,0,0.55)]"
           : "hover:bg-[#18252C]/90"

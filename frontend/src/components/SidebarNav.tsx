@@ -314,16 +314,16 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
             <button
               type="button"
               onClick={onOpenGuardrails}
-              className="btn-secondary px-2.5 py-1.5 text-[11px] font-medium flex items-center gap-1 cursor-pointer"
+              className="btn-secondary px-2.5 py-1.5 text-[11px] font-medium flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
             >
-              <SlidersHorizontal className="w-3 h-3" /> Limits
+              <SlidersHorizontal className="w-3 h-3 shrink-0" /> Limits
             </button>
             <button
               type="button"
               onClick={() => onOpenDemoEval("presets")}
-              className="btn-secondary px-2.5 py-1.5 text-[11px] font-medium flex items-center gap-1 cursor-pointer"
+              className="btn-secondary px-2.5 py-1.5 text-[11px] font-medium flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
             >
-              <FlaskConical className="w-3 h-3 text-[#0E7C86]" /> Judge mode
+              <FlaskConical className="w-3 h-3 text-[#0E7C86] shrink-0" /> Judge mode
             </button>
           </div>
         </div>

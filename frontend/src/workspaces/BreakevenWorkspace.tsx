@@ -665,7 +665,7 @@ export const BreakevenWorkspace: React.FC<BreakevenWorkspaceProps> = ({
                 </button>
               </div>
 
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="CTR by conversion sensitivity table">
                 <table className="w-full border-separate border-spacing-1.5 text-[11px]">
                   <thead>
                     <tr className="text-[#93ABA3] font-mono">
@@ -729,7 +729,7 @@ export const BreakevenWorkspace: React.FC<BreakevenWorkspaceProps> = ({
                     transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
                     className="overflow-hidden"
                   >
-                    <div className="rounded-lg border border-white/[0.10] overflow-x-auto bg-[#142228]">
+                    <div className="rounded-lg border border-white/[0.10] overflow-x-auto bg-[#142228]" tabIndex={0} role="region" aria-label="Sensitivity details table">
                       <table className="w-full text-[11px] text-left font-mono">
                         <thead className="bg-white/[0.035] border-b border-white/[0.08] text-[#93ABA3]">
                           <tr>

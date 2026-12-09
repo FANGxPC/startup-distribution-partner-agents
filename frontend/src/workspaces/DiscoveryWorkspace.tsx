@@ -574,7 +574,7 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-2 min-w-0">
                           <span className={`w-2 h-2 rounded-full shrink-0 ${dotColor}`} />
-                          <span className="text-[13.5px] font-semibold text-[#EFF6F4] truncate">
+                          <span title={cand.name} className="text-[13.5px] font-semibold text-[#EFF6F4] truncate">
                             {cand.name}
                           </span>
                         </div>
@@ -670,7 +670,7 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
               <button
                 type="button"
                 onClick={onOpenCheckpoint}
-                className="btn-primary h-9 px-4 text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+                className="btn-secondary h-9 px-4 text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
               >
                 Open Decision Gate <ArrowRight className="w-3.5 h-3.5" />
               </button>
@@ -781,7 +781,7 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
                         );
                         onStressTestQuote(syncedCand);
                       }}
-                      className="btn-primary h-8.5 px-3.5 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                      className="btn-secondary h-8.5 px-3.5 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                     >
                       <Gauge className="w-3.5 h-3.5" /> Stress-Test Quote
                     </button>

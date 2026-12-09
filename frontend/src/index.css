@@ -267,7 +267,7 @@ mark.competitor-mark {
 /* Inputs & Selects */
 .input-clean {
   background-color: rgba(9, 9, 11, 0.62);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 10px;
   color: #EFF6F4;
   box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5);
@@ -804,6 +804,7 @@ input[type="range"]::-moz-range-track {
 
 /* ------------------------------- Verdict stamp ---------------------------- */
 .verdict-stamp {
+  border: 1px solid transparent;
   background: rgba(18, 18, 20, 0.92);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
@@ -906,6 +907,31 @@ input[type="range"]::-moz-range-track {
 
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(20, 164, 178, 0.55);
+}
+
+html {
+  scroll-padding-block-start: 96px;
+}
+
+.overflow-y-auto,
+.overflow-x-auto {
+  overscroll-behavior: contain;
+}
+
+@media (max-width: 639px) {
+  /* 16px inputs stop iOS Safari zooming the page on focus */
+  .input-clean {
+    font-size: 16px;
+  }
+}
+
+@media (hover: none) {
+  .lift-card:hover {
+    transform: none;
+  }
+  .lift-card:hover::after {
+    transform: scaleX(0);
+  }
 }
 
 /* Coarse pointer touch target expansion */

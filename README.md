@@ -1,12 +1,3 @@
----
-title: ReachBridge
-emoji: 🌉
-colorFrom: green
-colorTo: red
-sdk: docker
-app_port: 7860
----
-
 # ReachBridge — Founder-Controlled Partner Experiments
 
 **ReachBridge** helps small founders find media partners for collaborations or sponsorships by searching public sources for competitor mentions. It checks the evidence, helps assess a margin-safe experiment, and prepares drafts for founder review; it does not send outreach. The workflow records real outcomes so founders can learn which channels merit another test.

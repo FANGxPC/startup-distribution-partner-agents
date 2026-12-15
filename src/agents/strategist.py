@@ -24,6 +24,7 @@ def run_strategist_for_candidate(
     run_id: str,
     revision_feedback: Optional[List[str]] = None,
     max_pitch_words: int = MAX_PITCH_WORDS,
+    max_tokens: Optional[int] = None,
 ) -> Tuple[DealProposal, str, str]:
     evidence_summary = "\n".join(
         f"- Title: {ev.title} | Date: {ev.published_at} | URL: {ev.source_url}"
@@ -71,6 +72,7 @@ def run_strategist_for_candidate(
         schema_cls=DealProposal,
         run_id=run_id,
         node_name=f"strategist:{candidate.id}",
+        max_tokens=max_tokens,
     )
 
     # Enforce exact partner_id and safe UTM slug deterministically

@@ -3,7 +3,6 @@ import { AnimatePresence, motion } from "motion/react";
 import {
   AlertTriangle,
   ArrowRight,
-  CheckCircle2,
   ChevronDown,
   Loader2,
   Lock,
@@ -16,6 +15,7 @@ import type {
   CritiqueHistoryItem,
   DecisionBrief,
   HumanDecision,
+  HumanDecisionDraft,
   PartnerCandidate,
   ReachOverrides,
   RunDataPayload,
@@ -27,8 +27,8 @@ export interface CheckpointWorkspaceProps {
   status: string;
   activeCandidates: PartnerCandidate[];
   activeDebates: CritiqueHistoryItem[];
-  draftDecisions: Record<string, HumanDecision>;
-  setDraftDecisions: React.Dispatch<React.SetStateAction<Record<string, HumanDecision>>>;
+  draftDecisions: Record<string, HumanDecisionDraft>;
+  setDraftDecisions: React.Dispatch<React.SetStateAction<Record<string, HumanDecisionDraft>>>;
   runParams: RunParameters;
   totalAllocatedMins: number;
   budgetMins: number;
@@ -37,23 +37,22 @@ export interface CheckpointWorkspaceProps {
   onResumeGraph: () => void;
   onGoToKits: () => void;
   onGoToDiscovery?: () => void;
-  reviewedMap?: Record<string, boolean>;
-  setReviewedMap?: React.Dispatch<React.SetStateAction<Record<string, boolean>>>;
   reachOverrides?: ReachOverrides;
+  draftSaveStatus?: "idle" | "saving" | "saved" | "error";
 }
 
 const DEAL_FORMATS = [
+  "Audience Swap",
   "Podcast Guest",
-  "Host-Read Spot",
-  "Newsletter Blurb",
-  "Newsletter Deep Dive",
-  "Affiliate Rev-Share",
-];
+  "Capped Affiliate",
+  "Co-Marketing Integration",
+] as const;
 
 const OFFER_TYPES: Array<HumanDecision["offer_type"]> = [
   "Zero-Cash Swap",
-  "Paid CPA",
   "Capped Rev-Share",
+  "Performance Bounty",
+  "Free Community Accounts",
 ];
 
 export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
@@ -71,9 +70,8 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
   onResumeGraph,
   onGoToKits,
   onGoToDiscovery,
-  reviewedMap,
-  setReviewedMap,
   reachOverrides,
+  draftSaveStatus = "idle",
 }) => {
   const proposals = runData?.state?.proposals || {};
   const briefs = runData?.state?.decision_briefs || {};
@@ -87,12 +85,8 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
   }, [proposalIds, committedDecisions]);
 
   const [activePartnerId, setActivePartnerId] = useState<string>(() => queueIds[0] || "");
-  const [localReviewedMap, setLocalReviewedMap] = useState<Record<string, boolean>>({});
   const [debateOpen, setDebateOpen] = useState<boolean>(false);
   const [commitAttempted, setCommitAttempted] = useState<boolean>(false);
-
-  const effectiveReviewedMap = reviewedMap ?? localReviewedMap;
-  const setEffectiveReviewedMap = setReviewedMap ?? setLocalReviewedMap;
 
   useEffect(() => {
     if (queueIds.length === 0) {
@@ -111,50 +105,112 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
   }, [activeCandidates]);
 
   const committedMap = useMemo(() => {
-    const map: Record<string, HumanDecision> = {};
-    for (const d of committedDecisions) map[d.partner_id] = d;
+    const map: Record<string, HumanDecisionDraft> = {};
+    for (const d of committedDecisions) {
+      map[d.partner_id] = {
+        ...d,
+        evidence_reviewed: Boolean(d.evidence_reviewed),
+        offer_reviewed: Boolean(d.offer_reviewed),
+        pitch_reviewed: Boolean(d.pitch_reviewed),
+        critic_flags_reviewed: Boolean(d.critic_flags_reviewed),
+      };
+    }
     return map;
   }, [committedDecisions]);
 
-  const getDecisionForPartner = (cid: string): HumanDecision | undefined => {
+  const getDecisionForPartner = (cid: string): HumanDecisionDraft | undefined => {
     if (isCompleted && committedMap[cid]) return committedMap[cid];
     return draftDecisions[cid];
   };
 
-  const getValidationIssues = (dec?: HumanDecision) => {
+  const isCriticFlagged = (cid: string) => {
+    const partnerDebates = activeDebates.filter((item) => item.partner_id === cid);
+    const latestCritique = partnerDebates[partnerDebates.length - 1];
+    return candidateMap[cid]?.status === "killed_critic" || latestCritique?.passed === false;
+  };
+
+  const hasRequiredReview = (dec?: HumanDecisionDraft) => Boolean(
+    dec?.evidence_reviewed &&
+      (dec.decision === "reject" || (
+        dec.offer_reviewed &&
+        dec.pitch_reviewed &&
+        (dec.decision !== "override_approve" || dec.critic_flags_reviewed)
+      ))
+  );
+
+  const getValidationIssues = (cid: string, dec?: HumanDecisionDraft) => {
     if (!dec) {
       return {
         decisionError: "Choose a verdict for this partner.",
-        rationaleError: "",
+        rationaleError: "Add a short reason for your decision.",
+        offerError: "",
         minutesError: "",
+        pitchError: "",
+        reviewErrors: ["Review the cited evidence before deciding."],
         hasError: true,
       };
     }
     const rationale = (dec.rationale || "").trim();
     const mins = Number(dec.allocated_minutes);
-    const decisionError = ["approve", "override_approve", "reject"].includes(dec.decision)
+    const flagged = isCriticFlagged(cid);
+    const hasEvidence = (candidateMap[cid]?.evidence_items?.length || 0) > 0;
+    const decisionError =
+      dec.decision !== "approve" && dec.decision !== "override_approve" && dec.decision !== "reject"
+        ? "Choose a verdict for this partner."
+        : dec.decision !== "reject" && !hasEvidence
+        ? "No public source evidence is attached; this partner cannot be approved."
+        : flagged && dec.decision === "approve"
+        ? "This partner is flagged. Choose Override AI or Reject."
+        : !flagged && dec.decision === "override_approve"
+        ? "Override is only available for a critic-flagged recommendation."
+        : "";
+    const rationaleMin = dec.decision === "override_approve" ? 24 : 12;
+    const rationaleError = rationale.length < rationaleMin
+      ? dec.decision === "override_approve"
+        ? "Explain why you are overriding the critic (at least 24 characters)."
+        : "Add a clear reason for your decision (at least 12 characters)."
+      : "";
+    const offerError = dec.decision !== "reject" && (dec.offer_value || "").trim().length < 5
+      ? "Add clear offer terms before approving."
+      : "";
+    const minutesError = dec.decision === "reject"
       ? ""
-      : "Choose a verdict for this partner.";
-    const rationaleError = rationale.length < 3 ? "Add a short rationale (at least 3 characters)." : "";
-    const minutesError =
-      !Number.isFinite(mins) || mins < 5 || mins > 180 ? "Enter 5–180 minutes of focus time." : "";
+      : !Number.isFinite(mins) || mins < 5 || mins > 180
+      ? "Enter 5–180 minutes for an approved partner."
+      : "";
+    const pitchWords = (dec.edited_pitch || "").trim().split(/\s+/).filter(Boolean).length;
+    const pitchLength = (dec.edited_pitch || "").trim().length;
+    const pitchError = dec.decision !== "reject" && pitchLength < 20
+      ? "Add a usable outreach draft before approving."
+      : dec.decision !== "reject" && pitchWords > runParams.max_pitch_words
+      ? `Keep the draft within ${runParams.max_pitch_words} words.`
+      : "";
+    const reviewErrors = [
+      !dec.evidence_reviewed ? "Confirm that you checked the cited evidence." : "",
+      dec.decision !== "reject" && !dec.offer_reviewed ? "Confirm that you reviewed the offer and margin limits." : "",
+      dec.decision !== "reject" && !dec.pitch_reviewed ? "Confirm that you reviewed or edited the pitch." : "",
+      dec.decision === "override_approve" && !dec.critic_flags_reviewed ? "Acknowledge the critic's flagged risks before overriding." : "",
+    ].filter(Boolean);
     return {
       decisionError,
       rationaleError,
+      offerError,
       minutesError,
-      hasError: Boolean(decisionError || rationaleError || minutesError),
+      pitchError,
+      reviewErrors,
+      hasError: Boolean(decisionError || rationaleError || offerError || minutesError || pitchError || reviewErrors.length),
     };
   };
 
   const pendingCount = useMemo(() => {
     if (isCompleted) return 0;
-    return queueIds.filter((cid) => !effectiveReviewedMap[cid]).length;
-  }, [queueIds, effectiveReviewedMap, isCompleted]);
+    return queueIds.filter((cid) => !hasRequiredReview(draftDecisions[cid])).length;
+  }, [queueIds, draftDecisions, isCompleted]);
 
   const invalidPartners = useMemo(() => {
     if (isCompleted) return [];
-    return queueIds.filter((cid) => getValidationIssues(draftDecisions[cid]).hasError);
-  }, [queueIds, draftDecisions, isCompleted]);
+    return queueIds.filter((cid) => getValidationIssues(cid, draftDecisions[cid]).hasError);
+  }, [queueIds, draftDecisions, activeCandidates, activeDebates, runParams.max_pitch_words, isCompleted]);
 
   const effectiveUsedMinutes = useMemo(() => {
     if (!isCompleted) return totalAllocatedMins;
@@ -169,34 +225,6 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
     const d = getDecisionForPartner(cid);
     return d && d.decision !== "reject";
   }).length;
-
-  const criticPassedUnreviewedIds = useMemo(() => {
-    if (isCompleted) return [];
-    return queueIds.filter((cid) => {
-      const cand = candidateMap[cid];
-      const flagged = cand?.status === "killed_critic";
-      const partnerDebates = activeDebates.filter((d) => d.partner_id === cid);
-      const latestCritic = partnerDebates[partnerDebates.length - 1];
-      const criticPassed = latestCritic ? latestCritic.passed : !flagged;
-      return criticPassed && !effectiveReviewedMap[cid];
-    });
-  }, [queueIds, candidateMap, activeDebates, effectiveReviewedMap, isCompleted]);
-
-  const handleBulkApproveCriticPassed = () => {
-    if (isCompleted || criticPassedUnreviewedIds.length === 0) return;
-    setDraftDecisions((prev) => {
-      const next = { ...prev };
-      for (const cid of criticPassedUnreviewedIds) {
-        if (next[cid]) next[cid] = { ...next[cid], decision: "approve" };
-      }
-      return next;
-    });
-  };
-
-  const markReviewed = (cid: string) => {
-    if (isCompleted) return;
-    setEffectiveReviewedMap((prev) => ({ ...prev, [cid]: true }));
-  };
 
   const queueSectionRef = useRef<HTMLElement | null>(null);
   const detailSectionRef = useRef<HTMLElement | null>(null);
@@ -220,31 +248,38 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
     queueSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const updateDecisionField = <K extends keyof HumanDecision>(
+  const updateDecisionField = <K extends keyof HumanDecisionDraft>(
     cid: string,
     field: K,
-    value: HumanDecision[K]
+    value: HumanDecisionDraft[K]
   ) => {
     if (isCompleted) return;
     setDraftDecisions((prev) => ({
       ...prev,
-      [cid]: { ...prev[cid], [field]: value },
+      [cid]: {
+        ...prev[cid],
+        [field]: value,
+        ...(field === "edited_pitch" ? { pitch_reviewed: false } : {}),
+        ...(field === "offer_value" || field === "offer_type" || field === "deal_format" ? { offer_reviewed: false } : {}),
+        ...(field === "decision" && value === "reject" ? { allocated_minutes: 0 } : {}),
+        ...(field === "decision" && value !== "reject" && (Number(prev[cid]?.allocated_minutes) < 5)
+          ? { allocated_minutes: proposals[cid]?.estimated_prep_minutes || 25 }
+          : {}),
+      } as HumanDecisionDraft,
     }));
   };
 
   if (queueIds.length === 0) {
     return (
       <div className="flex-1 flex flex-col items-center justify-center p-8 text-center bg-[#ffffff]">
-        <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#17243d]/10 border border-[#17243d]/25 text-[#17243d]">
+        <span className="neu-chip neu-chip--pink flex h-14 w-14 items-center justify-center rounded-2xl text-[#17243d]">
           <ShieldCheck className="w-7 h-7" aria-hidden="true" />
         </span>
         <p className="font-display text-[24px] font-bold tracking-tight text-[#17243d] mt-5">
-          Nothing to approve yet
+          No partner offers to review yet
         </p>
         <p className="text-[13px] text-[#5c6770] max-w-md mt-2 leading-relaxed">
-          The Decision Desk is step 3 of the flow. First find verified partners in Discovery —
-          when a scan finishes, the desk pauses here with a brief for every partner
-          and nothing is sent until you decide.
+          Run a scan under Find channels. When it finishes, offers will appear here for you to accept, edit, or decline. ReachBridge does not send outreach.
         </p>
         {onGoToDiscovery && (
           <button
@@ -252,7 +287,7 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
             onClick={onGoToDiscovery}
             className="btn-primary mt-6 h-10 px-5 text-[13px] font-semibold inline-flex items-center gap-2 cursor-pointer"
           >
-            Go to Discovery <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            Find channels <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </button>
         )}
       </div>
@@ -260,10 +295,11 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
   }
 
   const activeCand = activePartnerId ? candidateMap[activePartnerId] : undefined;
+  const sourceEvidenceItems = activeCand?.evidence_items || [];
   const activeProp = activePartnerId ? proposals[activePartnerId] : undefined;
   const activeBrief: DecisionBrief | undefined = activePartnerId ? briefs[activePartnerId] : undefined;
   const activeDec = activePartnerId ? getDecisionForPartner(activePartnerId) : undefined;
-  const activeFlagged = activeCand?.status === "killed_critic";
+  const activeFlagged = isCriticFlagged(activePartnerId);
   const scopedDebates = activeDebates.filter((d) => d.partner_id === activePartnerId);
   const activeWordCount = activeDec ? activeDec.edited_pitch.trim().split(/\s+/).filter(Boolean).length : 0;
   const displayBriefText = (item: string) =>
@@ -274,12 +310,14 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
         return u.slice(0, 28) + "…";
       }
     });
-  const activeValidation = getValidationIssues(activeDec);
+  const activeValidation = getValidationIssues(activePartnerId, activeDec);
   const rationaleNeedsAttention = Boolean(
     activeValidation.rationaleError &&
       (commitAttempted || (activeDec?.rationale || "").trim().length > 0)
   );
+  const offerNeedsAttention = Boolean(activeValidation.offerError && (commitAttempted || (activeDec?.offer_value || "").trim().length > 0));
   const minutesNeedAttention = Boolean(activeValidation.minutesError && commitAttempted);
+  const pitchNeedsAttention = Boolean(activeValidation.pitchError);
 
   const effectiveReach = activeCand
     ? reachOverrides && Object.prototype.hasOwnProperty.call(reachOverrides, activeCand.id)
@@ -287,13 +325,12 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
       : activeCand.estimated_reach
     : null;
 
-  const canCommit = !isCompleted && !resuming && !overBudget && pendingCount === 0 && invalidPartners.length === 0;
   const budgetPct = Math.min(100, Math.round((effectiveUsedMinutes / Math.max(1, budgetMins)) * 100));
 
   const handlePrimaryGateAction = () => {
     if (isCompleted || resuming || overBudget) return;
     if (pendingCount > 0) {
-      const nextPending = queueIds.find((cid) => !effectiveReviewedMap[cid]);
+      const nextPending = queueIds.find((cid) => !hasRequiredReview(draftDecisions[cid]));
       if (nextPending) selectPartner(nextPending);
       return;
     }
@@ -309,19 +346,15 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
     value: HumanDecision["decision"];
     label: string;
     ariaLabel: string;
-  }> = [
-    { value: "approve", label: "Approve", ariaLabel: "Approve this partnership" },
-    ...(activeFlagged || activeDec?.decision === "override_approve"
-      ? [
-          {
-            value: "override_approve" as const,
-            label: "Override AI",
-            ariaLabel: "Approve this partnership despite the AI critic flag",
-          },
-        ]
-      : []),
-    { value: "reject", label: "Reject", ariaLabel: "Reject this partnership" },
-  ];
+  }> = activeFlagged
+    ? [
+        { value: "override_approve", label: "Override AI", ariaLabel: "Approve this critic-flagged partner after reviewing the risks" },
+        { value: "reject", label: "Reject", ariaLabel: "Reject this critic-flagged partner" },
+      ]
+    : [
+        { value: "approve", label: "Approve", ariaLabel: "Approve this partnership" },
+        { value: "reject", label: "Reject", ariaLabel: "Reject this partnership" },
+      ];
 
   return (
     <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12">
@@ -330,7 +363,7 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
         <div className="px-5 py-4 border-b border-slate-700/[0.15] bg-[#ffffff] flex items-center justify-between gap-2 shrink-0 flex-wrap">
           <div className="flex items-center gap-2">
             <h2 className="font-display text-[17px] font-bold tracking-tight text-[#17243d]">
-              Decision Desk ({queueIds.length})
+              Review partner offers ({queueIds.length})
             </h2>
             {isCompleted && (
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#1FA36B]/14 border border-[#1FA36B]/35 text-[11.5px] font-medium text-[#0B7A55]">
@@ -338,17 +371,6 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
               </span>
             )}
           </div>
-          {!isCompleted && criticPassedUnreviewedIds.length > 0 && (
-            <button
-              type="button"
-              onClick={handleBulkApproveCriticPassed}
-              aria-label={`Pre-fill approve drafts for ${criticPassedUnreviewedIds.length} partners that passed the critic — each brief still needs your review`}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-[#17243d]/25 bg-[#17243d]/[0.05] text-[11px] font-semibold text-[#17243d] hover:bg-[#17243d]/[0.1] transition-colors cursor-pointer"
-            >
-              <ShieldCheck className="w-3.5 h-3.5" />
-              Pre-fill drafts ({criticPassedUnreviewedIds.length})
-            </button>
-          )}
         </div>
 
         {!isCompleted && (
@@ -370,12 +392,12 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
             const dec = getDecisionForPartner(cid);
             if (!dec) return null;
             const isActive = cid === activePartnerId;
-            const flagged = cand?.status === "killed_critic";
+            const flagged = isCriticFlagged(cid);
             const partnerDebates = activeDebates.filter((d) => d.partner_id === cid);
             const latestDebate = partnerDebates[partnerDebates.length - 1];
             const criticIssueCount = latestDebate ? (latestDebate.critic_issues?.length || 0) : 0;
-            const isReviewed = isCompleted || Boolean(effectiveReviewedMap[cid]);
-            const v = getValidationIssues(dec);
+            const isReviewed = isCompleted || hasRequiredReview(dec);
+            const v = getValidationIssues(cid, dec);
 
             return (
               <SpotlightCard
@@ -429,7 +451,7 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                           : "text-[#C22E1E]"
                       }`}
                     >
-                      {v.decisionError || v.rationaleError || v.minutesError}
+                      {v.decisionError || v.rationaleError || v.offerError || v.minutesError || v.pitchError || v.reviewErrors[0]}
                     </div>
                   )}
                 </button>
@@ -445,6 +467,16 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
             <span className={`font-mono font-semibold tnum ${overBudget ? "text-[#C22E1E]" : "text-[#17243d]"}`}>
               {effectiveUsedMinutes} / {budgetMins}m ({approvedCount} approved)
             </span>
+          </div>
+
+          <div role="status" aria-live="polite" className={`text-[10.5px] ${draftSaveStatus === "error" ? "text-[#C22E1E]" : "text-[#68727D]"}`}>
+            {draftSaveStatus === "saving"
+              ? "Saving review progress…"
+              : draftSaveStatus === "saved"
+              ? "Review progress saved. You can return to this checkpoint later."
+              : draftSaveStatus === "error"
+                ? "Could not save review progress. Edit a decision to retry, or keep this page open."
+              : "Your decisions save as you review each partner."}
           </div>
 
           <div
@@ -465,7 +497,7 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
           </div>
 
           {checkpointError && (
-            <div className="p-2.5 rounded-lg bg-[#D63A2A]/12 border border-[#D63A2A]/35 text-[11px] text-[#C22E1E] flex items-center gap-1.5">
+            <div className="status-callout status-callout--blocked p-2.5 text-[11px] flex items-center gap-1.5">
               <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-[#D63A2A]" /> {checkpointError}
             </div>
           )}
@@ -528,24 +560,15 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                 </div>
                 {!isCompleted && (
                   <p className="text-xs text-[#5c6770] mt-1.5 max-w-xl leading-relaxed">
-                    Your call — approve, reject, or override the critic. Partner kits are generated only after every decision is committed.
+                    Review the source and risks, then make your own decision. Approval prepares drafts; it never sends them.
                   </p>
                 )}
               </div>
 
-              {!isCompleted && !effectiveReviewedMap[activePartnerId] && (
-                <button
-                  type="button"
-                  onClick={() => markReviewed(activePartnerId)}
-                  className="btn-secondary h-8.5 px-3 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shrink-0 !border-[#17243d]/40 text-[#5c6770]"
-                >
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#17243d]" /> Mark as Reviewed
-                </button>
-              )}
             </div>
 
             {activeFlagged && activeCand?.kill_reason && (
-              <div className="order-2 p-3.5 rounded-xl bg-[#D63A2A]/10 border border-[#D63A2A]/30 text-xs text-[#C22E1E] flex items-center gap-2">
+              <div className="status-callout status-callout--blocked order-2 p-3.5 text-xs flex items-center gap-2">
                 <ShieldAlert className="w-4 h-4 shrink-0 text-[#D63A2A]" />
                 <span>{activeCand.kill_reason}</span>
               </div>
@@ -560,11 +583,8 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                   </span>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs items-start">
-                <SpotlightCard
-                  spotColor="rgba(62, 207, 142, 0.16)"
-                  className="p-5 !border-[#1FA36B]/30 !bg-[#1FA36B]/[0.07]"
-                >
-                  <div className="font-display text-[14px] font-bold text-[#0B7A55] mb-1.5">
+                <section className="decision-brief-card decision-brief-card--verified p-5">
+                  <div className="decision-brief-card__title font-display text-[14px] font-bold mb-1.5">
                     Case For ({(activeBrief.case_for || []).length})
                   </div>
                   <ul className="space-y-1.5 text-[#101c30] break-words leading-relaxed">
@@ -572,17 +592,14 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                       <li key={i}>• {displayBriefText(item)}</li>
                     ))}
                   </ul>
-                </SpotlightCard>
+                </section>
 
-                <SpotlightCard
-                  spotColor="rgba(214, 58, 42, 0.16)"
-                  className="p-5 !border-[#D63A2A]/30 !bg-[#D63A2A]/[0.07]"
-                >
-                  <div className="font-display text-[14px] font-bold text-[#C22E1E] mb-1.5">
+                <section className="decision-brief-card decision-brief-card--blocked p-5">
+                  <div className="decision-brief-card__title font-display text-[14px] font-bold mb-1.5">
                     Risks ({(activeBrief.case_against || []).length})
                   </div>
                   <div className="max-h-[320px] overflow-y-auto pr-1">
-                    <ul className="space-y-1.5 text-[#C9402F] break-words leading-relaxed">
+                    <ul className="space-y-1.5 text-[#52525B] break-words leading-relaxed">
                       {(activeBrief.case_against || []).length > 0 ? (
                         activeBrief.case_against.map((item, i) => <li key={i}>• {item}</li>)
                       ) : (
@@ -590,26 +607,74 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                       )}
                     </ul>
                   </div>
-                </SpotlightCard>
+                </section>
 
-                <SpotlightCard
-                  spotColor="rgba(240, 184, 126, 0.16)"
-                  className="p-5 !border-[#9A621F]/30 !bg-[#9A621F]/[0.06]"
-                >
-                  <div className="font-display text-[14px] font-bold text-[#8A551C] mb-1.5">
+                <section className="decision-brief-card decision-brief-card--caution p-5">
+                  <div className="decision-brief-card__title font-display text-[14px] font-bold mb-1.5">
                     Gaps ({(activeBrief.unverified_claims || []).length})
                   </div>
-                  <ul className="space-y-1.5 text-[#8A551C] break-words leading-relaxed">
+                  <ul className="space-y-1.5 text-[#52525B] break-words leading-relaxed">
                     {(activeBrief.unverified_claims || []).length > 0 ? (
                       activeBrief.unverified_claims.map((item, i) => <li key={i}>• {item}</li>)
                     ) : (
                       <li>• Claims verified from live HTTP feed.</li>
                     )}
                   </ul>
-                </SpotlightCard>
+                </section>
                 </div>
               </div>
             )}
+
+            <section aria-labelledby="founder-source-review" className="order-3 rounded-xl border border-slate-700/[0.16] bg-white/70 p-4 space-y-3">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 id="founder-source-review" className="font-display text-[14px] font-semibold text-[#17243d]">
+                  Public source evidence ({activeCand?.evidence_items?.length || 0})
+                </h3>
+                <span className="text-[11px] text-[#5c6770]">
+                  {activeCand?.competitor_overlap?.length
+                    ? `Mention found: ${activeCand.competitor_overlap.join(", ")}`
+                    : "No direct competitor mention found in fetched entries."}
+                </span>
+              </div>
+              {sourceEvidenceItems.length > 0 ? (
+                <ul className="space-y-2.5">
+                  {sourceEvidenceItems.map((item, index) => {
+                    const verifiedClaim = activeCand?.claims?.find((claim) => claim.source_url === item.source_url && claim.verified);
+                    const verifiedQuote = verifiedClaim?.quote || (item.quote_verified ? item.verified_quote : "");
+                    return (
+                      <li key={`${item.source_url}-${index}`} className="rounded-lg border border-slate-700/[0.1] bg-[#f8f8f5] px-3 py-2.5 text-[11.5px]">
+                        <div className="flex flex-wrap items-baseline justify-between gap-2">
+                          <span className="font-semibold text-[#17243d]">{item.title || item.source_url}</span>
+                          <a
+                            href={item.source_url}
+                            target="_blank"
+                            rel="noreferrer"
+                            aria-label={`Open source: ${item.title || item.source_url}`}
+                            className="font-semibold text-[#17243d] underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                          >
+                            Open source ↗
+                          </a>
+                        </div>
+                        <p className="mt-1.5 leading-relaxed text-[#353736]">
+                          {verifiedQuote
+                            ? <>Verified quote: “{verifiedQuote}”</>
+                            : item.raw_excerpt
+                            ? <>Fetched excerpt (not a verified quote): {item.raw_excerpt}</>
+                            : "No excerpt or verified quote was retained for this source."}
+                        </p>
+                        <p className="mt-1 text-[10px] text-[#68727D]">
+                          Published {item.published_at || "date unknown"} · HTTP {item.http_status || "unknown"} · {item.fetch_source || "fetch source unknown"}
+                        </p>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <p className="text-[11.5px] leading-relaxed text-[#8A551C]">
+                  No public source record is attached. You may reject this partner, but ReachBridge will block approval until evidence is available.
+                </p>
+              )}
+            </section>
 
             {/* Scoped Critic Debates Accordion */}
             <div className="order-4 rounded-xl border border-slate-700/[0.19] bg-slate-700/[0.06] overflow-hidden">
@@ -765,8 +830,8 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                 <input
                   id="gate-focus-mins"
                   type="number"
-                  disabled={isCompleted}
-                  min={5}
+                  disabled={isCompleted || activeDec.decision === "reject"}
+                  min={activeDec.decision === "reject" ? 0 : 5}
                   max={180}
                   aria-invalid={minutesNeedAttention}
                   value={activeDec.allocated_minutes}
@@ -779,6 +844,9 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                 />
                 {minutesNeedAttention && (
                   <p className="mt-1 text-[11.5px] text-[#C22E1E]">{activeValidation.minutesError}</p>
+                )}
+                {activeDec.decision === "reject" && (
+                  <p className="mt-1 text-[10.5px] text-[#68727D]">Rejected partners use no weekly focus time.</p>
                 )}
               </div>
             </div>
@@ -800,10 +868,13 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                 <input
                   id="gate-offer-summary"
                   disabled={isCompleted}
+                  maxLength={500}
+                  aria-invalid={offerNeedsAttention}
                   value={activeDec.offer_value}
                   onChange={(e) => updateDecisionField(activePartnerId, "offer_value", e.target.value)}
-                  className="input-clean w-full h-9 px-3 text-xs outline-none"
+                  className={`input-clean w-full h-9 px-3 text-xs outline-none ${offerNeedsAttention ? "!border-[#D63A2A]" : ""}`}
                 />
+                {offerNeedsAttention && <p className="mt-1 text-[11px] text-[#C22E1E]">{activeValidation.offerError}</p>}
               </div>
 
               <div>
@@ -826,30 +897,36 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                   id="gate-outreach-email"
                   rows={4}
                   disabled={isCompleted}
+                  maxLength={1200}
+                  aria-invalid={pitchNeedsAttention}
                   value={activeDec.edited_pitch}
                   onChange={(e) => updateDecisionField(activePartnerId, "edited_pitch", e.target.value)}
-                  className="input-clean w-full px-3 py-2.5 text-[12.5px] leading-relaxed outline-none"
+                  className={`input-clean w-full px-3 py-2.5 text-[12.5px] leading-relaxed outline-none ${pitchNeedsAttention ? "!border-[#D63A2A]" : ""}`}
                 />
+                {pitchNeedsAttention && (
+                  <p className="mt-1 text-[11px] text-[#C22E1E]">{activeValidation.pitchError}</p>
+                )}
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <div>
                   <label htmlFor="gate-pred-outcome" className="block text-[11px] font-medium text-[#5c6770] mb-1">
-                    Predicted Outcome
+                    Predicted Outcome (optional)
                   </label>
                   <select
                     id="gate-pred-outcome"
                     disabled={isCompleted}
-                    value={activeDec.predicted_outcome}
+                    value={activeDec.predicted_outcome ?? ""}
                     onChange={(e) =>
                       updateDecisionField(
                         activePartnerId,
                         "predicted_outcome",
-                        e.target.value as HumanDecision["predicted_outcome"]
+                        (e.target.value || null) as HumanDecision["predicted_outcome"]
                       )
                     }
                     className="input-clean w-full h-9 px-2 text-xs outline-none"
                   >
+                    <option value="">No forecast entered</option>
                     <option value="replied">Expect Reply</option>
                     <option value="published">Expect Publish</option>
                     <option value="no_reply">Low Reply Odds</option>
@@ -859,7 +936,7 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
 
                 <div>
                   <label htmlFor="gate-pred-signups" className="block text-[11px] font-medium text-[#5c6770] mb-1">
-                    Expected Signups
+                    Expected Signups (optional)
                   </label>
                   <input
                     id="gate-pred-signups"
@@ -867,25 +944,28 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                     disabled={isCompleted}
                     min={0}
                     max={10000}
-                    value={activeDec.predicted_signups}
-                    onChange={(e) =>
-                      updateDecisionField(activePartnerId, "predicted_signups", Number(e.target.value))
-                    }
+                    value={activeDec.predicted_signups ?? ""}
+                    onChange={(e) => updateDecisionField(
+                      activePartnerId,
+                      "predicted_signups",
+                      e.target.value === "" ? null : Number(e.target.value)
+                    )}
                     className="input-clean w-full h-9 px-2.5 text-xs font-mono outline-none"
                   />
                 </div>
 
                 <div>
                   <label htmlFor="gate-rationale" className="block text-[11px] font-medium text-[#5c6770] mb-1">
-                    Rationale
+                    Decision reason
                   </label>
                   <input
                     id="gate-rationale"
                     disabled={isCompleted}
+                    maxLength={500}
                     aria-invalid={rationaleNeedsAttention}
                     value={activeDec.rationale}
                     onChange={(e) => updateDecisionField(activePartnerId, "rationale", e.target.value)}
-                    placeholder="Why approve, override, or reject..."
+                    placeholder={activeDec.decision === "override_approve" ? "Why proceed despite the critic's flags?" : "Why approve or reject this partner?"}
                     className={`input-clean w-full h-9 px-2.5 text-xs outline-none ${
                       rationaleNeedsAttention ? "!border-[#D63A2A]" : ""
                     }`}
@@ -895,6 +975,61 @@ export const CheckpointWorkspace: React.FC<CheckpointWorkspaceProps> = ({
                   )}
                 </div>
               </div>
+
+              {!isCompleted && (
+                <fieldset className="rounded-xl border border-slate-700/[0.16] bg-slate-700/[0.035] p-3.5 space-y-2.5">
+                  <legend className="px-1 font-display text-[13px] font-semibold text-[#17243d]">
+                    Founder review · required before commit
+                  </legend>
+                  <label className="flex items-start gap-2.5 text-[11.5px] leading-relaxed text-[#353736] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={activeDec.evidence_reviewed}
+                      onChange={(event) => updateDecisionField(activePartnerId, "evidence_reviewed", event.target.checked)}
+                      className="mt-0.5 h-4 w-4 shrink-0 accent-[#17243d] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#17243d]"
+                    />
+                    <span>I checked the cited source and reviewed the evidence, risks, and unknowns above.</span>
+                  </label>
+                  {activeDec.decision !== "reject" && (
+                    <>
+                      <label className="flex items-start gap-2.5 text-[11.5px] leading-relaxed text-[#353736] cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={activeDec.offer_reviewed}
+                          onChange={(event) => updateDecisionField(activePartnerId, "offer_reviewed", event.target.checked)}
+                          className="mt-0.5 h-4 w-4 shrink-0 accent-[#17243d] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#17243d]"
+                        />
+                        <span>I reviewed the offer against my margin limits; any unverified reach stays unknown.</span>
+                      </label>
+                      <label className="flex items-start gap-2.5 text-[11.5px] leading-relaxed text-[#353736] cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={activeDec.pitch_reviewed}
+                          onChange={(event) => updateDecisionField(activePartnerId, "pitch_reviewed", event.target.checked)}
+                          className="mt-0.5 h-4 w-4 shrink-0 accent-[#17243d] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#17243d]"
+                        />
+                        <span>I reviewed or edited the draft and will verify its claims before sending it myself.</span>
+                      </label>
+                    </>
+                  )}
+                  {activeDec.decision === "override_approve" && (
+                    <label className="flex items-start gap-2.5 text-[11.5px] leading-relaxed text-[#353736] cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={activeDec.critic_flags_reviewed}
+                        onChange={(event) => updateDecisionField(activePartnerId, "critic_flags_reviewed", event.target.checked)}
+                        className="mt-0.5 h-4 w-4 shrink-0 accent-[#17243d] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#17243d]"
+                      />
+                      <span>I reviewed the critic’s flagged risks and still choose to proceed.</span>
+                    </label>
+                  )}
+                  {commitAttempted && activeValidation.reviewErrors.length > 0 && (
+                    <ul role="alert" className="pl-6 list-disc text-[11px] text-[#C22E1E] space-y-0.5">
+                      {activeValidation.reviewErrors.map((message) => <li key={message}>{message}</li>)}
+                    </ul>
+                  )}
+                </fieldset>
+              )}
             </div>
           </div>
         )}

@@ -20,6 +20,7 @@ import {
 import {
   candidateMatchesCompetitor,
   classifyTier,
+  comparePartnerPriority,
 } from "../utils/networkHelpers";
 import { AnimatedNumber } from "../components/motion/AnimatedNumber";
 import { SpotlightCard } from "../components/motion/SpotlightCard";
@@ -47,8 +48,8 @@ interface DiscoveryWorkspaceProps {
   selectedCand: PartnerCandidate | null;
   setSelectedCand: (c: PartnerCandidate | null) => void;
   onSyncReach: (reachStr: string) => void;
-  logs: Array<{ stage: string; message: string }>;
   status?: string;
+  latestScanAt: string;
   reachOverrides?: ReachOverrides;
   onUpdateReachOverride?: (partnerId: string, reach: number | null) => void;
   onStressTestQuote?: (cand: PartnerCandidate) => void;
@@ -59,6 +60,7 @@ interface DiscoveryWorkspaceProps {
 
 type DiscoveryViewMode = "list" | "map";
 type SortOrder = "tier" | "recent" | "claims";
+type ActivityFilter = "all" | "active" | "inactive";
 
 function escapeRegExp(str: string): string {
   return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -119,8 +121,8 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
   selectedCand,
   setSelectedCand,
   onSyncReach,
-  logs,
   status = "idle",
+  latestScanAt,
   reachOverrides,
   onUpdateReachOverride,
   onStressTestQuote,
@@ -136,7 +138,17 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [sortOrder, setSortOrder] = useState<SortOrder>("tier");
   const [channelType, setChannelType] = useState<string>("all");
+  const [activityFilter, setActivityFilter] = useState<ActivityFilter>("all");
+  const [inspectorOpen, setInspectorOpen] = useState(false);
+  const inspectorRef = useRef<HTMLDialogElement | null>(null);
   const [showUnverifiedDrawer, setShowUnverifiedDrawer] = useState<boolean>(false);
+
+  useEffect(() => {
+    const dialog = inspectorRef.current;
+    if (!dialog) return;
+    if (inspectorOpen && !dialog.open) dialog.showModal();
+    else if (!inspectorOpen && dialog.open) dialog.close();
+  }, [inspectorOpen]);
 
   const handleSelectFilter = (next: GraphFilter) => {
     if (onGraphFilterChange) onGraphFilterChange(next);
@@ -171,6 +183,8 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
     const needle = searchQuery.trim().toLowerCase();
     const filtered = activeCandidates.filter((c) => {
       const tier = classifyTier(c);
+      const isActive = c.signal_breakdown?.active_within_cutoff ??
+        (c.days_inactive !== null && c.days_inactive !== undefined && c.days_inactive <= (runData?.state?.parameters?.inactive_cutoff_days ?? 45) && !c.status.startsWith("killed"));
       const tierOk =
         effectiveFilter === "all"
           ? true
@@ -178,6 +192,8 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
           ? tier !== "red"
           : tier === effectiveFilter;
       if (!tierOk) return false;
+      if (activityFilter === "active" && !isActive) return false;
+      if (activityFilter === "inactive" && isActive) return false;
       if (selectedCompetitor && !candidateMatchesCompetitor(c, selectedCompetitor)) return false;
       if (channelType !== "all" && c.channel_type !== channelType) return false;
       if (needle) {
@@ -186,18 +202,16 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
       }
       return true;
     });
-    const tierRank = (c: PartnerCandidate) =>
-      classifyTier(c) === "green" ? 0 : classifyTier(c) === "amber" ? 1 : 2;
     return filtered.sort((a, b) => {
       if (sortOrder === "recent") {
-        return (a.days_inactive ?? 999) - (b.days_inactive ?? 999) || tierRank(a) - tierRank(b);
+        return (a.days_inactive ?? 999) - (b.days_inactive ?? 999) || comparePartnerPriority(a, b);
       }
       if (sortOrder === "claims") {
-        return getVerifiedClaimsCount(b) - getVerifiedClaimsCount(a) || tierRank(a) - tierRank(b);
+        return getVerifiedClaimsCount(b) - getVerifiedClaimsCount(a) || comparePartnerPriority(a, b);
       }
-      return tierRank(a) - tierRank(b) || (a.days_inactive ?? 999) - (b.days_inactive ?? 999);
+      return comparePartnerPriority(a, b);
     });
-  }, [activeCandidates, effectiveFilter, selectedCompetitor, channelType, searchQuery, sortOrder]);
+  }, [activeCandidates, effectiveFilter, selectedCompetitor, channelType, activityFilter, searchQuery, sortOrder, runData]);
 
   const channelTypes = useMemo(
     () => [...new Set(activeCandidates.map((c) => c.channel_type).filter(Boolean))].sort(),
@@ -214,7 +228,7 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
       : status === "failed"
       ? "Last scan failed"
       : counts.all > 0
-      ? "Demo snapshot loaded"
+      ? "Saved scan loaded"
       : "Not run yet";
 
   const selectedCandEffectiveReach = selectedCand ? getEffectiveReach(selectedCand) : null;
@@ -275,29 +289,15 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
   const sealVerified = dossierClaims.verified.length;
   const sealTotal = sealVerified + dossierClaims.unverified.length + (selectedCand?.stripped_claims_count ?? 0);
   const listSectionRef = useRef<HTMLElement | null>(null);
-  const dossierSectionRef = useRef<HTMLElement | null>(null);
   const dossierHeaderRef = useRef<HTMLDivElement | null>(null);
-
-  const isCompactLayout = () =>
-    typeof window !== "undefined" && window.matchMedia("(max-width: 1023px)").matches;
-
-  const revealDossier = () => {
-    if (!isCompactLayout()) return;
-    requestAnimationFrame(() => {
-      (dossierHeaderRef.current ?? dossierSectionRef.current)?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
-    });
-  };
 
   const selectCandidate = (cand: PartnerCandidate) => {
     setSelectedCand(cand);
-    revealDossier();
+    setInspectorOpen(true);
   };
 
   const backToChannels = () => {
-    listSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setInspectorOpen(false);
   };
 
   const handleListKeyDown = (e: React.KeyboardEvent, idx: number) => {
@@ -311,19 +311,18 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
   };
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col">
+    <div className="flex-1 min-h-0 flex flex-col relative">
       {/* Page header + restrained inline summary (no detached stat cards) */}
       <div className="shrink-0 border-b border-slate-700/[0.15] bg-[#f8f8f5]/70 px-4 sm:px-6 py-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 max-w-2xl">
             <h2 className="font-display text-[22px] leading-tight font-bold tracking-tight text-[#17243d]">
-              Distribution Discovery
+              Find channels
             </h2>
             <p className="text-[12.5px] leading-relaxed text-[#5c6770] mt-1">
               {startupName}
               {competitors.length > 0 ? ` vs ${competitors.join(" · ")}` : ""} — active channels
-              with verified evidence. Pick a channel to read its evidence; nothing is sent
-              until you decide in the Decision Desk.
+              with verified mentions. Pick a channel to inspect its sources. ReachBridge does not send outreach.
             </p>
           </div>
           {onRefreshDiscovery && (
@@ -358,13 +357,16 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
             <span className="font-semibold text-[#17243d]">Dropped</span>
             <span className="tnum text-[#5c6770]">{counts.red} inactive or critic-killed</span>
           </span>
-          <span className="ml-auto text-[11.5px] font-mono text-[#5c6770]">{scanStatusLabel}</span>
+          <span className="ml-auto inline-flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-mono text-[#5c6770]">
+            <span>Last scan · {latestScanAt}</span>
+            <span className="font-sans font-medium">{scanStatusLabel}</span>
+          </span>
         </div>
       </div>
 
-      <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12">
-      {/* LEFT COLUMN (42%): Smoked-Obsidian Index & Overlap Graph */}
-      <section ref={listSectionRef} className="paper-pane lg:col-span-5 border-b lg:border-b-0 lg:border-r border-slate-700/[0.15] flex flex-col min-h-0 lg:h-full">
+      <div className="flex-1 min-h-0 relative">
+      {/* Candidate list and optional overlap graph */}
+      <section ref={listSectionRef} className="paper-pane h-full flex flex-col min-h-0 overflow-hidden">
         {/* Command Filter Header */}
         <div className="px-5 py-5 border-b border-slate-700/[0.15] bg-[#ffffff] space-y-3.5 shrink-0">
           <div className="flex items-center justify-between gap-2">
@@ -451,6 +453,16 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
               </select>
             )}
             <select
+              aria-label="Filter by activity"
+              value={activityFilter}
+              onChange={(e) => setActivityFilter(e.target.value as ActivityFilter)}
+              className="input-clean h-7.5 px-2 text-[11px] font-medium outline-none shrink-0"
+            >
+              <option value="all">Any activity</option>
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
+            <select
               aria-label="Sort channels"
               value={sortOrder}
               onChange={(e) => setSortOrder(e.target.value as SortOrder)}
@@ -481,21 +493,22 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
                   title={f.title}
                   aria-pressed={active}
                   onClick={() => handleSelectFilter(f.id)}
-                  className={`relative px-2.5 py-1 rounded-md text-[11px] font-medium cursor-pointer tnum transition-colors ${
-                    active ? "text-[#FFFFFF] font-semibold" : "text-[#5c6770] hover:text-[#17243d]"
+                  className={`relative px-3 py-1 rounded-full text-[11px] font-medium cursor-pointer tnum transition-colors ${
+                    active ? "text-[#3F3F46] font-semibold" : "text-[#52525B] hover:text-[#3F3F46]"
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="discovery-filter-pill"
                       transition={{ type: "spring", stiffness: 450, damping: 35 }}
-                      className="absolute inset-0 rounded-md bg-[#17243d] shadow-[0_4px_14px_-6px_rgba(0,0,0,0.55)]"
+                      className="absolute inset-0 rounded-full bg-[#C8E0F4]"
+                      style={{ boxShadow: "var(--neu-control-pressed)" }}
                       aria-hidden="true"
                     />
                   )}
                   {!active && (
                     <span
-                      className="absolute inset-0 rounded-md bg-slate-700/[0.07] border border-slate-700/[0.11]"
+                      className="absolute inset-0 rounded-full bg-[#E8E8E8] border border-[rgba(63,63,70,0.12)]"
                       aria-hidden="true"
                     />
                   )}
@@ -563,9 +576,12 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
             </div>
           ) : (
             <div className="vault-panel overflow-hidden divide-y divide-[rgba(23,36,61,0.08)]">
+              <div className="hidden md:grid grid-cols-[minmax(170px,1.1fr)_minmax(145px,.8fr)_minmax(200px,1.4fr)_minmax(120px,.55fr)] gap-4 px-5 py-2.5 bg-[#F6F8F5] text-[10px] font-semibold uppercase tracking-[0.08em] text-[#68727D]">
+                <span>Channel</span><span>Recent activity</span><span>Audience &amp; evidence</span><span>Review tier</span>
+              </div>
               {visibleCandidates.map((cand, idx) => {
                 const tier = classifyTier(cand);
-                const isSelected = selectedCand?.id === cand.id;
+                const isSelected = inspectorOpen && selectedCand?.id === cand.id;
                 const verifiedN = getVerifiedClaimsCount(cand);
                 const effReach = getEffectiveReach(cand);
                 const dotColor =
@@ -580,78 +596,75 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
                     key={cand.id}
                     type="button"
                     aria-pressed={isSelected}
-                    aria-label={`${cand.name}, ${tier} tier, ${verifiedN} verified claims`}
+                    aria-label={`${cand.name}, ${tier} tier, ${verifiedN} verified claims. ${cand.signal_breakdown?.historical_rank_explanation || "No historical ranking data."}`}
                     onKeyDown={(e) => handleListKeyDown(e, idx)}
                     onClick={() => selectCandidate(cand)}
                     style={{ animationDelay: `${Math.min(idx, 8) * 38}ms` }}
-                    className={`rise-in w-full text-left px-4 py-3 cursor-pointer outline-none transition-colors duration-150 ${
-                      isSelected ? "bg-[#0f766e]/[0.07]" : "hover:bg-white"
+                    className={`rise-in w-full text-left px-4 py-3.5 md:px-5 cursor-pointer outline-none transition-colors duration-150 ${
+                      isSelected ? "bg-[#e8f2ed]" : "hover:bg-[#fafcf9]"
                     }`}
                   >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <span className={`w-2 h-2 rounded-full shrink-0 ${dotColor}`} />
-                          <span title={cand.name} className="text-[13.5px] font-semibold text-[#17243d] truncate">
-                            {cand.name}
-                          </span>
+                    <div className="grid grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[minmax(170px,1.1fr)_minmax(145px,.8fr)_minmax(200px,1.4fr)_minmax(120px,.55fr)] gap-x-4 gap-y-2 items-center">
+                      <div className="min-w-0 flex items-center gap-2">
+                        <span className={`w-2 h-2 rounded-full shrink-0 ${dotColor}`} />
+                        <div className="min-w-0">
+                          <span title={cand.name} className="block text-[13px] font-semibold text-[#17243d] truncate">{cand.name}</span>
+                          <span className="block mt-0.5 text-[11px] text-[#68727D] capitalize">{cand.channel_type}</span>
+                          {(cand.signal_breakdown?.historical_completed_outcomes ?? 0) > 0 && (
+                            <span
+                              title={cand.signal_breakdown?.historical_rank_explanation}
+                              className="mt-0.5 block text-[10px] text-[#68727D]"
+                            >
+                              History {cand.signal_breakdown?.historical_completed_outcomes} ·{" "}
+                              {(cand.signal_breakdown?.historical_rank_adjustment ?? 0) === 0
+                                ? "no rank shift"
+                                : `${(cand.signal_breakdown?.historical_rank_adjustment ?? 0) > 0 ? "+" : ""}${cand.signal_breakdown?.historical_rank_adjustment} tie-break`}
+                            </span>
+                          )}
                         </div>
                       </div>
-
-                      <div className="mt-2 pl-4 flex items-center justify-between gap-2 text-[12px] text-[#5c6770] font-mono tnum">
-                        <span className="truncate">
-                          {cand.channel_type} ·{" "}
-                          {cand.days_inactive !== null && cand.days_inactive !== undefined
-                            ? `${cand.days_inactive}d`
-                            : "n/a"}{" "}
-                          · {cand.posts_per_month}/mo
-                        </span>
-                        {tier === "green" ? (
-                          <span className="text-[#0E7A52] font-semibold shrink-0 uppercase">
-                            Overlap{cand.competitor_overlap?.length ? ` · ${cand.competitor_overlap.join(", ")}` : ""}
-                          </span>
-                        ) : tier === "amber" ? (
-                          <span className="text-[#9A621F] font-semibold shrink-0 uppercase">
-                            Adjacent{effReach ? ` · ${effReach.toLocaleString()}` : ""}
-                          </span>
-                        ) : (
-                          <span className="text-[#C22E1E] font-semibold truncate max-w-[155px] uppercase shrink-0">
-                            Dropped · {cand.status}
-                          </span>
-                        )}
+                      <div className="col-start-1 row-start-2 md:col-auto md:row-auto pl-4 md:pl-0 text-[11px] text-[#596371]">
+                        <span className="font-mono">{cand.days_inactive ?? "—"}d ago</span><span className="mx-1.5 text-[#A0AAA4]">·</span>{cand.posts_per_month}/mo
                       </div>
+                      <div className="hidden md:block min-w-0 text-[11.5px] text-[#596371] truncate">
+                        {tier === "green" ? `Citation: ${cand.competitor_overlap.join(", ")}` : cand.audience_summary || (tier === "red" ? cand.kill_reason || cand.status : "No verified competitor citation yet")}
+                      </div>
+                      <div className="col-start-2 row-start-1 md:col-auto md:row-auto justify-self-end md:justify-self-start text-[10.5px] font-semibold">
+                        {tier === "green" ? <span className="text-[#14654F]">VERIFIED OVERLAP</span> : tier === "amber" ? <span className="text-[#775315]">ADJACENT</span> : <span className="text-[#A33D32]">DROPPED</span>}
+                        {tier === "amber" && <span className="block text-[10px] font-normal text-[#68727D] md:hidden">Founder review</span>}
+                      </div>
+                    </div>
                   </button>
                 );
               })}
             </div>
           )}
 
-          {/* Live Execution Stream shown ONLY during active crawl */}
-          {status === "running" && logs.length > 0 && (
-            <div className="mt-3 p-3.5 rounded-xl paper-card border-[#17243d]/35 space-y-2">
-              <div className="flex items-center justify-between text-[11px] font-semibold text-[#17243d]">
-                <span>Live Crawl Telemetry</span>
-                <span className="font-mono text-[11px] uppercase tracking-wider text-[#0E7A52]">Active</span>
-              </div>
-              <div className="h-1.5 rounded-full bg-slate-700/[0.1] overflow-hidden" aria-hidden="true">
-                <div className="scan-bar h-full w-1/3 rounded-full bg-[#17243d]" />
-              </div>
-              <div className="max-h-36 overflow-y-auto space-y-1 text-[11px] font-mono text-[#5c6770]">
-                {logs.slice(-6).map((l, i) => (
-                  <div key={i} className="truncate">
-                    <span className="text-[#17243d]">[{l.stage}]</span> {l.message}
-                  </div>
-                ))}
+          {status === "running" && (
+            <div role="status" aria-live="polite" className="mt-3 p-3.5 rounded-xl paper-card border-[#17243d]/25 space-y-2">
+              <p className="text-[12px] font-semibold text-[#17243d]">Searching public channels</p>
+              <p className="text-[11.5px] leading-relaxed text-[#5c6770]">
+                Checking websites and recent posts for competitor mentions. Verified results will appear here.
+              </p>
+              <div role="progressbar" aria-label="Searching public channels" className="progress h-1.5 rounded-full overflow-hidden">
+                <div className="scan-bar h-full w-1/3 rounded-full" />
               </div>
             </div>
           )}
         </div>
       </section>
 
-      {/* RIGHT COLUMN (58%): Spotlight-Lit Channel Evidence Dossier */}
-      <section
-        ref={dossierSectionRef}
-        className="dossier-stage lg:col-span-7 flex flex-col min-h-0 lg:h-full lg:overflow-y-auto p-6 sm:p-8"
+      {/* Evidence inspector */}
+      <dialog
+        ref={inspectorRef}
+        onClose={() => setInspectorOpen(false)}
+        onClick={(e) => {
+          if (e.target === inspectorRef.current) setInspectorOpen(false);
+        }}
+        aria-label="Channel evidence inspector"
+        className={`discovery-inspector ${inspectorOpen ? "" : "hidden"} dossier-stage flex flex-col min-h-0 overflow-y-auto p-5 sm:p-7`}
       >
+        <button autoFocus type="button" aria-label="Close channel evidence" onClick={() => setInspectorOpen(false)} className="absolute top-4 right-4 z-20 w-9 h-9 rounded-lg border border-[#DDE3DE] bg-white text-[#596371] hover:text-[#17243D] flex items-center justify-center cursor-pointer"><X className="w-4 h-4" /></button>
         <button
           type="button"
           onClick={backToChannels}
@@ -1015,7 +1028,7 @@ export const DiscoveryWorkspace: React.FC<DiscoveryWorkspaceProps> = ({
             )}
           </div>
         )}
-      </section>
+      </dialog>
       </div>
     </div>
   );

@@ -17,8 +17,8 @@ export interface EvaluatePartnerQuoteInput {
   askedFlatFeeEur: number;
   askedRevSharePct: number;
   estimatedReach: number | null | undefined;
-  assumedCtrPct: number;
-  assumedSignupConvPct: number;
+  assumedCtrPct?: number | null;
+  assumedSignupConvPct?: number | null;
   profile: Pick<StartupProfile, "ltv_eur" | "gross_margin_pct">;
   params?: Partial<RunParameters>;
 }
@@ -175,8 +175,8 @@ export function evaluatePartnerQuoteClient(
 
   const askedFlatFee = sanitizeNonNegative(input.askedFlatFeeEur, 0);
   const askedRevShare = sanitizeNonNegative(input.askedRevSharePct, 0);
-  const ctr = sanitizeNonNegative(input.assumedCtrPct, 0);
-  const conv = sanitizeNonNegative(input.assumedSignupConvPct, 0);
+  const ctr = input.assumedCtrPct == null ? null : sanitizeNonNegative(input.assumedCtrPct, 0);
+  const conv = input.assumedSignupConvPct == null ? null : sanitizeNonNegative(input.assumedSignupConvPct, 0);
 
   const limits = computeMarginLimits(input.profile, input.params);
   const gpPerSignup = limits.gp_per_signup_eur;
@@ -225,6 +225,32 @@ export function evaluatePartnerQuoteClient(
 
   const reach = rawReach as number;
   const reachDisplay = reach.toLocaleString("en-US");
+
+  if (ctr === null || conv === null) {
+    return {
+      partner_name: input.partnerName,
+      asked_flat_fee_eur: askedFlatFee,
+      asked_rev_share_pct: askedRevShare,
+      estimated_reach: reach,
+      reach_known: true,
+      reach_display: reachDisplay,
+      assumed_ctr_pct: ctr,
+      assumed_signup_conv_pct: conv,
+      gp_per_signup_eur: gpPerSignup,
+      required_break_even_signups: reqSignups,
+      required_break_even_conv_pct: null,
+      required_safe_conv_pct: null,
+      expected_paid_signups: null,
+      expected_gross_profit_eur: null,
+      max_safe_flat_fee_eur: null,
+      max_safe_bounty_per_signup_eur: limits.max_safe_cpa_eur,
+      is_profitable_at_ask: null,
+      recommendation:
+        "Reach is known, but click-through and signup conversion assumptions are missing. Add both before estimating clicks, signups, or return.",
+      sensitivity_table: [],
+      counter_draft: null,
+    };
+  }
 
   const expectedClicks = reach * (ctr / 100.0);
   const expectedSignups = roundTo(expectedClicks * (conv / 100.0), 2);

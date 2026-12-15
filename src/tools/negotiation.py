@@ -56,8 +56,8 @@ def evaluate_partner_quote(
     asked_flat_fee_eur: float,
     asked_rev_share_pct: float,
     estimated_reach: Optional[int],
-    assumed_ctr_pct: float,
-    assumed_signup_conv_pct: float,
+    assumed_ctr_pct: Optional[float],
+    assumed_signup_conv_pct: Optional[float],
     profile: StartupProfile,
     partner_reply_text: str = "",
     router: Optional[FreeLLMRouter] = None,
@@ -106,6 +106,33 @@ def evaluate_partner_quote(
         )
 
     assert estimated_reach is not None
+    if assumed_ctr_pct is None or assumed_signup_conv_pct is None:
+        return NegotiationResult(
+            partner_name=partner_name,
+            asked_flat_fee_eur=asked_flat_fee_eur,
+            asked_rev_share_pct=asked_rev_share_pct,
+            estimated_reach=estimated_reach,
+            reach_known=True,
+            reach_display=reach_display,
+            assumed_ctr_pct=assumed_ctr_pct,
+            assumed_signup_conv_pct=assumed_signup_conv_pct,
+            gp_per_signup_eur=gross_profit_per_signup,
+            required_break_even_signups=req_signups,
+            required_break_even_conv_pct=None,
+            required_safe_conv_pct=None,
+            expected_paid_signups=None,
+            expected_gross_profit_eur=None,
+            max_safe_flat_fee_eur=None,
+            max_safe_bounty_per_signup_eur=limits.max_safe_cpa_eur,
+            is_profitable_at_ask=None,
+            recommendation=(
+                "Reach is known, but click-through and signup conversion assumptions are missing. "
+                "Add both before estimating clicks, signups, or return."
+            ),
+            sensitivity_table=[],
+            counter_draft=None,
+        )
+
     expected_clicks = estimated_reach * (assumed_ctr_pct / 100.0)
     expected_signups = round(expected_clicks * (assumed_signup_conv_pct / 100.0), 2)
     expected_gross_profit = round(expected_signups * gross_profit_per_signup, 2)

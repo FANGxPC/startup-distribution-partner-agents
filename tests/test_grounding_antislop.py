@@ -142,3 +142,31 @@ def test_antislop_passes_clean_grounded_pitch():
     violations = validate_pitch_antislop(good_proposal, cand, profile, limits)
     assert violations == []
 
+
+def test_antislop_blocks_empty_or_short_citation_bypass():
+    cand = _sample_candidate()
+    profile = _sample_profile()
+    limits = compute_margin_limits(profile)
+
+    empty_citation = DealProposal(
+        partner_id="nl_1",
+        deal_format="Audience Swap",
+        offer_summary="Cross-promo newsletter swap (€0 cash)",
+        proposed_cpa_eur=0.0,
+        proposed_rev_share_pct=0.0,
+        cited_episode_title="",
+        pitch_subject="Newsletter collaboration idea",
+        pitch_body=(
+            "Hi Alex, at SyncPulse we automate engineering meeting follow-ups with two-way Linear sync "
+            "and timestamped call evidence. Happy to share a short workflow breakdown with your readers."
+        ),
+        newsletter_blurb="SyncPulse turns engineering calls into timestamped Linear tickets automatically.",
+        talking_points=["Monday triage bottlenecks", "Preventing unverified ticket drift"],
+        day5_followup="Hi Alex — following up on a short audience swap note for your readers.",
+        day12_followup="Final note on the audience swap idea — happy to send the blurb anytime.",
+    )
+    assert any("MISSING_REAL_CITATION" in v for v in validate_pitch_antislop(empty_citation, cand, profile, limits))
+
+    tiny_fragment = empty_citation.model_copy(update={"cited_episode_title": "is"})
+    assert any("MISSING_REAL_CITATION" in v for v in validate_pitch_antislop(tiny_fragment, cand, profile, limits))
+

@@ -4,14 +4,13 @@ export type WorkspaceId = "overview" | "discovery" | "checkpoint" | "kits" | "br
 
 export type GraphFilter = "viable" | "all" | "green" | "amber" | "red";
 
-export type DrawerKind = "settings" | "guardrails" | "trace" | "demo";
-export type DemoTab = "presets" | "trace" | "eval" | "keys";
+export type DrawerKind = "guardrails" | "tools";
+export type ToolTab = "runs" | "disclosure" | "model";
 
 export interface DrawerState {
   title: string;
   kind: DrawerKind;
-  nodeId?: string;
-  demoTab?: DemoTab;
+  toolTab?: ToolTab;
 }
 
 export type ReachOverrides = Record<string, number | null>;
@@ -23,7 +22,6 @@ export interface ProviderCredentials {
   huggingface: string;
   ollama_url: string;
   use_local_ollama: boolean;
-  allow_zero_key_fallback: boolean;
 }
 
 export interface StartupProfile {
@@ -77,6 +75,12 @@ export interface SignalBreakdown {
   verified_claims_count: number;
   unverified_claims_count: number;
   logged_outcome_wins: number;
+  historical_completed_outcomes?: number;
+  historical_published?: number;
+  historical_declined?: number;
+  historical_published_rate_pct?: number | null;
+  historical_rank_adjustment?: number;
+  historical_rank_explanation?: string;
   estimated_reach?: number | null;
   reach_status: string;
 }
@@ -89,6 +93,7 @@ export interface RunParameters {
   max_pitch_words: number;
   max_critic_revisions: number;
   counter_base_fee_ratio: number;
+  quota_mode?: "auto" | "minimal" | "full";
   manual_baseline_mins?: number | null;
 }
 
@@ -159,11 +164,23 @@ export interface HumanDecision {
   offer_type: string;
   offer_value: string;
   edited_pitch: string;
+  evidence_reviewed?: boolean;
+  offer_reviewed?: boolean;
+  pitch_reviewed?: boolean;
+  critic_flags_reviewed?: boolean;
   rationale: string;
   allocated_minutes: number;
-  predicted_outcome: "no_reply" | "replied" | "published" | "declined";
-  predicted_signups: number;
+  predicted_outcome: "no_reply" | "replied" | "published" | "declined" | null;
+  predicted_signups: number | null;
   prediction_notes?: string;
+}
+
+export interface HumanDecisionDraft extends Omit<HumanDecision, "decision"> {
+  decision: HumanDecision["decision"] | "";
+  evidence_reviewed: boolean;
+  offer_reviewed: boolean;
+  pitch_reviewed: boolean;
+  critic_flags_reviewed: boolean;
 }
 
 export interface UsageModelStats {
@@ -241,6 +258,8 @@ export interface NegotiationResult {
 export interface RunDataPayload {
   run_id: string;
   thread_id: string;
+  human_gate_pending?: boolean;
+  decision_drafts?: Record<string, Partial<HumanDecisionDraft>>;
   state: {
     startup_profile?: StartupProfile;
     parameters?: RunParameters;
@@ -280,7 +299,8 @@ export const DEFAULT_PARAMETERS: RunParameters = {
   max_pitch_words: 145,
   max_critic_revisions: 2,
   counter_base_fee_ratio: 0.7,
-  manual_baseline_mins: 390,
+  quota_mode: "auto",
+  manual_baseline_mins: null,
 };
 
 export const DEFAULT_CREDS: ProviderCredentials = {
@@ -290,5 +310,4 @@ export const DEFAULT_CREDS: ProviderCredentials = {
   huggingface: "",
   ollama_url: "http://localhost:11434",
   use_local_ollama: true,
-  allow_zero_key_fallback: true,
 };

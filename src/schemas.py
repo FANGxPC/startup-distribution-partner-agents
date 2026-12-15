@@ -62,7 +62,8 @@ class RunParameters(BaseModel):
     max_pitch_words: int = Field(default=145, ge=50, le=500)
     max_critic_revisions: int = Field(default=2, ge=1, le=5)
     counter_base_fee_ratio: float = Field(default=0.70, ge=0.10, le=1.0)
-    manual_baseline_mins: Optional[float] = Field(default=390.0, ge=0.0, le=2400.0)
+    quota_mode: Literal["auto", "minimal", "full"] = "auto"
+    manual_baseline_mins: Optional[float] = Field(default=None, ge=0.0, le=2400.0)
 
 
 class MarginLimits(BaseModel):
@@ -88,6 +89,12 @@ class SignalBreakdown(BaseModel):
     verified_claims_count: int = 0
     unverified_claims_count: int = 0
     logged_outcome_wins: int = 0
+    historical_completed_outcomes: int = 0
+    historical_published: int = 0
+    historical_declined: int = 0
+    historical_published_rate_pct: Optional[float] = None
+    historical_rank_adjustment: int = 0
+    historical_rank_explanation: str = "No resolved historical outcomes; no rank adjustment."
     estimated_reach: Optional[int] = None
     reach_status: str = "unknown"
 
@@ -219,11 +226,35 @@ class HumanDecision(BaseModel):
     offer_type: Literal["Zero-Cash Swap", "Capped Rev-Share", "Performance Bounty", "Free Community Accounts"]
     offer_value: str
     edited_pitch: str
+    evidence_reviewed: bool = False
+    offer_reviewed: bool = False
+    pitch_reviewed: bool = False
+    critic_flags_reviewed: bool = False
     rationale: str = Field(..., min_length=3, max_length=500)
-    allocated_minutes: int = Field(default=25, ge=5, le=180)
-    predicted_outcome: Literal["no_reply", "replied", "published", "declined"] = "replied"
-    predicted_signups: int = Field(default=0, ge=0, le=10000)
+    allocated_minutes: int = Field(default=25, ge=0, le=180)
+    predicted_outcome: Optional[Literal["no_reply", "replied", "published", "declined"]] = None
+    predicted_signups: Optional[int] = Field(default=None, ge=0, le=10000)
     prediction_notes: str = ""
+
+
+class HumanDecisionDraft(BaseModel):
+    """Partially completed founder decisions that can be saved before commit."""
+
+    partner_id: str
+    decision: Optional[Literal["approve", "override_approve", "reject"]] = None
+    deal_format: Optional[DealFormat] = None
+    offer_type: Optional[Literal["Zero-Cash Swap", "Capped Rev-Share", "Performance Bounty", "Free Community Accounts"]] = None
+    offer_value: str = Field(default="", max_length=500)
+    edited_pitch: str = Field(default="", max_length=2000)
+    evidence_reviewed: bool = False
+    offer_reviewed: bool = False
+    pitch_reviewed: bool = False
+    critic_flags_reviewed: bool = False
+    rationale: str = Field(default="", max_length=500)
+    allocated_minutes: Optional[int] = Field(default=None, ge=0, le=180)
+    predicted_outcome: Optional[Literal["no_reply", "replied", "published", "declined"]] = None
+    predicted_signups: Optional[int] = Field(default=None, ge=0, le=10000)
+    prediction_notes: str = Field(default="", max_length=1000)
 
 
 class SensitivityRow(BaseModel):

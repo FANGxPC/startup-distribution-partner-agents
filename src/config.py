@@ -1,9 +1,9 @@
-"""Configuration, free-tier model registry, and real startup quick-fill inputs."""
+"""Configuration and free-tier model registry."""
 
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List
 
@@ -19,7 +19,6 @@ RISK_BUFFER = 0.35
 MAX_REV_SHARE_CAP_PCT = 30.0
 MARGIN_REV_SHARE_FRACTION = 0.40
 COUNTER_BASE_FEE_RATIO = 0.70
-MANUAL_BASELINE_MINS_DEFAULT = 390.0
 HTTP_TIMEOUT_SECONDS = 8.0
 
 PARAMETER_DOCS: Dict[str, Dict[str, Any]] = {
@@ -57,6 +56,11 @@ PARAMETER_DOCS: Dict[str, Dict[str, Any]] = {
         "default": COUNTER_BASE_FEE_RATIO,
         "unit": "ratio (0.1-1.0)",
         "description": "Fraction of max_safe_flat_fee proposed as fixed base in hybrid counter-offers.",
+    },
+    "quota_mode": {
+        "default": "auto",
+        "unit": "mode",
+        "description": "Auto switches to minimal low-token mode when <=1 LLM provider is configured so free quotas are not exceeded.",
     },
 }
 
@@ -110,6 +114,7 @@ class ProviderSpec:
     name: str
     default_models: Dict[str, str]
     free_tier_note: str
+    fallback_models: List[str] = field(default_factory=list)
 
 
 PROVIDER_SPECS: Dict[str, ProviderSpec] = {
@@ -122,6 +127,7 @@ PROVIDER_SPECS: Dict[str, ProviderSpec] = {
             "critic": os.getenv("REACHBRIDGE_CRITIC_MODEL", "llama-3.3-70b-versatile"),
         },
         free_tier_note="Groq Developer Free Tier (~30 RPM, daily token limits; no credit card required)",
+        fallback_models=["llama-3.1-8b-instant", "llama-3.3-70b-versatile"],
     ),
     "gemini": ProviderSpec(
         name="gemini",
@@ -132,6 +138,7 @@ PROVIDER_SPECS: Dict[str, ProviderSpec] = {
             "critic": os.getenv("REACHBRIDGE_CRITIC_MODEL", "gemini-2.5-flash"),
         },
         free_tier_note="Google AI Studio Free Tier (RPM/RPD limits vary by Flash/Flash-Lite model)",
+        fallback_models=["gemini-2.5-flash-lite", "gemini-2.5-flash"],
     ),
     "openrouter": ProviderSpec(
         name="openrouter",
@@ -142,6 +149,7 @@ PROVIDER_SPECS: Dict[str, ProviderSpec] = {
             "critic": os.getenv("REACHBRIDGE_OPENROUTER_CRITIC_MODEL", "meta-llama/llama-3.3-70b-instruct:free"),
         },
         free_tier_note="OpenRouter Free `:free` Models (zero-cost tier with daily request limits)",
+        fallback_models=["meta-llama/llama-3.3-70b-instruct:free"],
     ),
     "huggingface": ProviderSpec(
         name="huggingface",
@@ -152,6 +160,7 @@ PROVIDER_SPECS: Dict[str, ProviderSpec] = {
             "critic": os.getenv("REACHBRIDGE_HF_MODEL", "Qwen/Qwen2.5-72B-Instruct"),
         },
         free_tier_note="Hugging Face Free Inference API (rate-limited free account)",
+        fallback_models=["meta-llama/Llama-3.1-8B-Instruct", "Qwen/Qwen2.5-72B-Instruct"],
     ),
     "ollama": ProviderSpec(
         name="ollama",
@@ -162,6 +171,7 @@ PROVIDER_SPECS: Dict[str, ProviderSpec] = {
             "critic": os.getenv("REACHBRIDGE_OLLAMA_MODEL", "qwen2.5:7b"),
         },
         free_tier_note="Ollama Local Open-Weight Execution (unlimited local inference, $0.00)",
+        fallback_models=["llama3.1:8b", "qwen2.5:7b"],
     ),
 }
 
@@ -171,57 +181,5 @@ ROLE_PROVIDER_PRIORITY: Dict[str, List[str]] = {
     "analyst": ["gemini", "groq", "openrouter", "huggingface", "ollama"],
     "strategist": ["groq", "openrouter", "gemini", "huggingface", "ollama"],
     "critic": ["openrouter", "gemini", "groq", "huggingface", "ollama"],
-}
-
-# Quick-fill INPUT templates ONLY (real startup scenarios & real competitors; always runs live ingestion)
-QUICK_FILL_INPUTS: Dict[str, dict] = {
-    "Cal.com — Open-Source Scheduling (vs Calendly / SavvyCal)": {
-        "name": "Cal.com",
-        "url": "https://cal.com",
-        "one_liner": "Open-source scheduling infrastructure for individuals, teams, and enterprise workflows.",
-        "target_icp": "SaaS founders, agencies, developer teams, and sales/customer success orgs",
-        "niche_keywords": ["scheduling SaaS", "open source", "productivity"],
-        "verified_capabilities": [
-            "Open-source self-hostable scheduling infrastructure",
-            "Team round-robin routing and workflow automations",
-            "API and embeddable booking components",
-        ],
-        "competitors": ["Calendly", "SavvyCal"],
-        "ltv_eur": 240.0,
-        "gross_margin_pct": 82.0,
-        "weekly_hours": 2.5,
-    },
-    "PostHog — Product Analytics & Session Replay (vs Mixpanel / Amplitude)": {
-        "name": "PostHog",
-        "url": "https://posthog.com",
-        "one_liner": "All-in-one developer platform for product analytics, session replay, feature flags, and A/B testing.",
-        "target_icp": "Product engineers, indie builders, and seed-to-Series-B startups",
-        "niche_keywords": ["product analytics", "developer tools", "open source"],
-        "verified_capabilities": [
-            "Product analytics, funnels, and session replay in one SDK",
-            "Feature flags and A/B experimentation",
-            "Generous free tier and open-source core",
-        ],
-        "competitors": ["Mixpanel", "Amplitude"],
-        "ltv_eur": 300.0,
-        "gross_margin_pct": 80.0,
-        "weekly_hours": 2.5,
-    },
-    "Dub.co — Modern Link Attribution (vs Bitly / Short.io)": {
-        "name": "Dub.co",
-        "url": "https://dub.co",
-        "one_liner": "Open-source link management and conversion attribution infrastructure for modern marketing teams.",
-        "target_icp": "Growth marketers, indie founders, and newsletter/creator operators",
-        "niche_keywords": ["growth marketing", "link attribution", "creator tools"],
-        "verified_capabilities": [
-            "Custom short links with real-time click and conversion analytics",
-            "Partner and affiliate conversion tracking",
-            "Open-source core and developer API",
-        ],
-        "competitors": ["Bitly", "Short.io"],
-        "ltv_eur": 180.0,
-        "gross_margin_pct": 82.0,
-        "weekly_hours": 2.0,
-    },
 }
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import {
   AlertTriangle,
@@ -7,27 +7,20 @@ import {
   ChevronRight,
   Copy,
   Download,
-  FileCode2,
   RotateCcw,
   ShieldCheck,
   SlidersHorizontal,
   X,
 } from "lucide-react";
 import { Loader2 } from "lucide-react";
-import { LangGraphFlow } from "./LangGraphFlow";
-import { AnimatedNumber } from "./motion/AnimatedNumber";
-import { SpotlightCard } from "./motion/SpotlightCard";
 import {
   DEFAULT_PARAMETERS,
-  type CritiqueHistoryItem,
-  type DemoTab,
+  type ToolTab,
   type DrawerState,
-  type PartnerCandidate,
   type ProviderCredentials,
   type RunDataPayload,
   type RunParameters,
   type StartupProfile,
-  type UsageSummary,
 } from "../types";
 
 export interface InspectorDrawerProps {
@@ -40,14 +33,10 @@ export interface InspectorDrawerProps {
   onVerifyProviders: (
     creds: ProviderCredentials
   ) => Promise<{ available_providers?: string[]; ollama_models?: string[] }>;
-  activeDebates: CritiqueHistoryItem[];
-  activeCandidates: PartnerCandidate[];
   status: string;
-  stage: string;
   runId: string;
   threadId: string;
   runData: RunDataPayload | null;
-  activeUsage?: UsageSummary;
   profile?: StartupProfile;
   setProfile?: React.Dispatch<React.SetStateAction<StartupProfile>>;
   competitorsText?: string;
@@ -59,29 +48,15 @@ export interface InspectorDrawerProps {
   runParams?: RunParameters;
   setRunParams?: (p: RunParameters) => void;
   paramDocs?: Record<string, { default: number; unit: string; description: string }>;
-  presets: Record<string, StartupProfile>;
-  activePreset: string;
-  onApplyPreset: (key: string, p: StartupProfile) => void;
   pastRuns: Array<Record<string, unknown>>;
   selectedRunThread: string;
   setSelectedRunThread: (t: string) => void;
   onLoadThread: () => void;
-  testers: Array<Record<string, unknown>>;
-  setTesters: (v: Array<Record<string, unknown>>) => void;
-  overrideLogs: Array<Record<string, unknown>>;
   disclosureMd: string;
+  setupNote?: string;
   copiedId: string;
   onCopy: (id: string, text: string) => void;
 }
-
-const WATERFALL_TIERS = [
-  { step: 1, id: "groq", name: "Groq", detail: "Llama-3.3-70B free tier" },
-  { step: 2, id: "gemini", name: "Gemini", detail: "Google AI Studio free tier" },
-  { step: 3, id: "openrouter", name: "OpenRouter", detail: ":free routes" },
-  { step: 4, id: "huggingface", name: "HuggingFace", detail: "Free Inference API" },
-  { step: 5, id: "ollama", name: "Local Ollama", detail: "Local weights" },
-  { step: 6, id: "zero_key", name: "Zero-Key NLP", detail: "Deterministic fallback" },
-] as const;
 
 export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
   drawer,
@@ -91,14 +66,10 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
   availableProviders,
   ollamaModels,
   onVerifyProviders,
-  activeDebates,
-  activeCandidates,
   status,
-  stage,
   runId,
   threadId,
   runData,
-  activeUsage,
   profile,
   setProfile,
   competitorsText,
@@ -110,56 +81,27 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
   runParams,
   setRunParams,
   paramDocs = {},
-  presets,
-  activePreset,
-  onApplyPreset,
   pastRuns,
   selectedRunThread,
   setSelectedRunThread,
   onLoadThread,
-  testers,
-  setTesters,
-  overrideLogs,
   disclosureMd,
+  setupNote = "",
   copiedId,
   onCopy,
 }) => {
-  const initialTab: DemoTab =
-    drawer.kind === "settings"
-      ? "keys"
-      : drawer.kind === "trace"
-      ? "trace"
-      : drawer.demoTab || "presets";
+  const initialTab: ToolTab = drawer.toolTab || "runs";
 
-  const [activeTab, setActiveTab] = useState<DemoTab>(initialTab);
-  const [selectedNode, setSelectedNode] = useState<string>(
-    drawer.nodeId === "human_checkpoint" ? "checkpoint" : drawer.nodeId || "scout"
-  );
+  const [activeTab, setActiveTab] = useState<ToolTab>(initialTab);
   const [verifying, setVerifying] = useState(false);
   const [verifiedMsg, setVerifiedMsg] = useState("");
   const [verifyError, setVerifyError] = useState("");
   const [showRawDisclosure, setShowRawDisclosure] = useState(false);
 
-  const [tLabel, setTLabel] = useState("");
-  const [tStartup, setTStartup] = useState("");
-  const [tManual, setTManual] = useState(360);
-  const [tAgent, setTAgent] = useState(10);
-  const [tFeedback, setTFeedback] = useState("");
-  const [testerSaved, setTesterSaved] = useState(false);
-
   const panelRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    setActiveTab(
-      drawer.kind === "settings"
-        ? "keys"
-        : drawer.kind === "trace"
-        ? "trace"
-        : drawer.demoTab || "presets"
-    );
-    if (drawer.nodeId) {
-      setSelectedNode(drawer.nodeId === "human_checkpoint" ? "checkpoint" : drawer.nodeId);
-    }
+    setActiveTab(drawer.toolTab || "runs");
   }, [drawer]);
 
   // Escape key & dialog focus trap
@@ -203,30 +145,14 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
       setVerifiedMsg(
         list.length > 0
           ? `Active: ${list.join(", ")}${res.ollama_models?.length ? ` (${res.ollama_models.join(", ")})` : ""}`
-          : "No remote keys detected. Zero-Key Extractive NLP ($0.00) is active."
+          : "No model provider found. Add a free-tier key or start a local Ollama model. Live analysis requires a connected model."
       );
     } catch (e) {
-      setVerifyError(`Provider check failed: ${(e as Error).message}. Keys stay saved locally — try again.`);
+      setVerifyError(`Provider check failed: ${(e as Error).message}. Your key remains in this browser session — try again.`);
     } finally {
       setVerifying(false);
     }
   };
-
-  const manualBaselineMins = Number(
-    runData?.run_meta?.manual_baseline_mins ||
-      runData?.state?.parameters?.manual_baseline_mins ||
-      390
-  );
-  const agentDurationSecs = Number(runData?.run_meta?.agent_duration_secs ?? 0);
-  const runSpeedup =
-    agentDurationSecs > 0 && manualBaselineMins > 0
-      ? (manualBaselineMins * 60) / agentDurationSecs
-      : null;
-
-  const modelEntries = useMemo(() => {
-    if (!activeUsage?.by_model) return [];
-    return Object.entries(activeUsage.by_model);
-  }, [activeUsage]);
 
   const renderGuardrails = () => {
     const activeProfile = profile ?? runData?.state?.startup_profile;
@@ -246,7 +172,7 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
     if (!activeProfile) {
       return (
         <div className="p-4 rounded-xl bg-slate-700/[0.06] border border-slate-700/[0.15] text-xs text-[#5c6770]">
-          Startup profile not initialized. Fetch a URL or load a preset from Judge mode.
+          Add your company details in Startup setup before configuring a search.
         </div>
       );
     }
@@ -254,30 +180,39 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
     return (
       <div className="space-y-4 text-xs">
         <p className="text-[#5c6770] leading-relaxed">
-          Define verified startup capabilities, tracked competitors, and hard unit-economics guardrails enforced across all AI drafts.
+          Set your product, target customers, competitors, and unit economics. ReachBridge uses these details to find relevant public channels and keep offers within your margin. Use facts you know; partner reach stays unknown until you verify it.
+          <span className="block mt-1 font-medium text-[#3F3F46]">Changes apply to your next scan. No outreach is sent without your approval.</span>
         </p>
+
+        {setupNote && (
+          <div role="status" className="status-callout status-callout--verified px-3.5 py-2.5 text-[11.5px] leading-relaxed">
+            {setupNote}
+          </div>
+        )}
 
         <div className="space-y-3">
           <div className="grid grid-cols-2 gap-2.5">
             <div>
-              <label htmlFor="gr-name" className="block text-[11px] font-medium text-[#5c6770] mb-1">
-                Startup Name
+              <label htmlFor="gr-name" className="block text-[11.5px] font-medium text-[#5c6770] mb-1">
+                Startup name
               </label>
               <input
                 id="gr-name"
                 value={activeProfile.name}
+                placeholder="Your company name"
                 disabled={!setProfile}
                 onChange={(e) => setProfile?.({ ...activeProfile, name: e.target.value })}
                 className="input-clean w-full px-3 py-1.5 text-xs outline-none disabled:opacity-65"
               />
             </div>
             <div>
-              <label htmlFor="gr-url" className="block text-[11px] font-medium text-[#5c6770] mb-1">
-                Startup URL
+              <label htmlFor="gr-url" className="block text-[11.5px] font-medium text-[#5c6770] mb-1">
+                Startup website
               </label>
               <input
                 id="gr-url"
                 value={activeProfile.url}
+                placeholder="https://your-company.com"
                 disabled={!setProfile}
                 onChange={(e) => setProfile?.({ ...activeProfile, url: e.target.value })}
                 className="input-clean w-full px-3 py-1.5 text-xs font-mono outline-none disabled:opacity-65"
@@ -286,54 +221,61 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
           </div>
 
           <div>
-            <label htmlFor="gr-oneliner" className="block text-[11px] font-medium text-[#5c6770] mb-1">
-              One-Liner Value Proposition
+            <label htmlFor="gr-oneliner" className="block text-[11.5px] font-medium text-[#5c6770] mb-1">
+              What your startup does
             </label>
             <textarea
               id="gr-oneliner"
               rows={2}
               value={activeProfile.one_liner}
+              placeholder="What does your product help people do?"
               disabled={!setProfile}
               onChange={(e) => setProfile?.({ ...activeProfile, one_liner: e.target.value })}
               className="input-clean w-full px-3 py-1.5 text-xs outline-none disabled:opacity-65"
             />
+            <p className="mt-1 text-[11px] leading-relaxed text-[#68727D]">One short sentence is enough.</p>
           </div>
 
           <div>
-            <label htmlFor="gr-icp" className="block text-[11px] font-medium text-[#5c6770] mb-1">
-              Target ICP
+            <label htmlFor="gr-icp" className="block text-[11.5px] font-medium text-[#5c6770] mb-1">
+              Who you sell to
             </label>
             <input
               id="gr-icp"
               value={activeProfile.target_icp}
+              placeholder="Who pays for or uses your product?"
               disabled={!setProfile}
               onChange={(e) => setProfile?.({ ...activeProfile, target_icp: e.target.value })}
               className="input-clean w-full px-3 py-1.5 text-xs outline-none disabled:opacity-65"
             />
+            <p className="mt-1 text-[11px] leading-relaxed text-[#68727D]">For example: early-stage SaaS founders or finance teams at 50–200 person companies.</p>
           </div>
 
           <div className="grid grid-cols-3 gap-2">
             <div>
-              <label htmlFor="gr-ltv" className="block text-[11px] font-medium text-[#5c6770] mb-1">
-                LTV (€)
+              <label htmlFor="gr-ltv" className="block text-[11.5px] font-medium text-[#5c6770] mb-1">
+                Customer lifetime value (€)
               </label>
               <input
                 id="gr-ltv"
                 type="number"
-                value={activeProfile.ltv_eur}
+                min="0.01"
+                value={activeProfile.ltv_eur || ""}
                 disabled={!setProfile}
                 onChange={(e) => setProfile?.({ ...activeProfile, ltv_eur: Number(e.target.value) })}
                 className="input-clean w-full px-2.5 py-1.5 text-xs font-mono outline-none disabled:opacity-65"
               />
             </div>
             <div>
-              <label htmlFor="gr-margin" className="block text-[11px] font-medium text-[#5c6770] mb-1">
-                Margin (%)
+              <label htmlFor="gr-margin" className="block text-[11.5px] font-medium text-[#5c6770] mb-1">
+                Gross margin (%)
               </label>
               <input
                 id="gr-margin"
                 type="number"
-                value={activeProfile.gross_margin_pct}
+                min="1"
+                max="100"
+                value={activeProfile.gross_margin_pct || ""}
                 disabled={!setProfile}
                 onChange={(e) =>
                   setProfile?.({ ...activeProfile, gross_margin_pct: Number(e.target.value) })
@@ -342,50 +284,58 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
               />
             </div>
             <div>
-              <label htmlFor="gr-hours" className="block text-[11px] font-medium text-[#5c6770] mb-1">
-                Weekly Hrs
+              <label htmlFor="gr-hours" className="block text-[11.5px] font-medium text-[#5c6770] mb-1">
+                Outreach hours / week
               </label>
               <input
                 id="gr-hours"
                 type="number"
                 step="0.5"
-                value={activeProfile.weekly_hours}
+                min="0.5"
+                max="40"
+                value={activeProfile.weekly_hours || ""}
                 disabled={!setProfile}
                 onChange={(e) => setProfile?.({ ...activeProfile, weekly_hours: Number(e.target.value) })}
                 className="input-clean w-full px-2.5 py-1.5 text-xs font-mono outline-none disabled:opacity-65"
               />
             </div>
           </div>
+          <p className="-mt-2 text-[11px] leading-relaxed text-[#68727D]">
+            Customer lifetime value is expected revenue from one customer. Gross margin is the share left after delivery costs; together they set your safe spend per signup. Weekly hours limit how much outreach work to plan.
+          </p>
 
           <div>
-            <label htmlFor="gr-comps" className="block text-[11px] font-medium text-[#5c6770] mb-1">
-              Tracked Competitors (comma-separated)
+            <label htmlFor="gr-comps" className="block text-[11.5px] font-medium text-[#5c6770] mb-1">
+              Competitors to track
             </label>
             <input
               id="gr-comps"
               value={compsValue}
               disabled={!setCompetitorsText}
               onChange={(e) => setCompetitorsText?.(e.target.value)}
+              placeholder="Competitor names, comma separated"
               className="input-clean w-full px-3 py-1.5 text-xs outline-none disabled:opacity-65"
             />
+            <p className="mt-1 text-[11px] leading-relaxed text-[#68727D]">Separate names with commas. ReachBridge looks for public mentions of these competitors.</p>
           </div>
 
           <div>
-            <label htmlFor="gr-kw" className="block text-[11px] font-medium text-[#5c6770] mb-1">
-              Niche Keywords
+            <label htmlFor="gr-kw" className="block text-[11.5px] font-medium text-[#5c6770] mb-1">
+              Topics to search
             </label>
             <input
               id="gr-kw"
               value={kwValue}
               disabled={!setKeywordsText}
               onChange={(e) => setKeywordsText?.(e.target.value)}
+              placeholder="Topics you want to find in public sources"
               className="input-clean w-full px-3 py-1.5 text-xs outline-none disabled:opacity-65"
             />
           </div>
 
           <div>
-            <label htmlFor="gr-caps" className="block text-[11px] font-medium text-[#5c6770] mb-1">
-              Verified Capabilities (Anti-Hallucination Truth-Base)
+            <label htmlFor="gr-caps" className="block text-[11.5px] font-medium text-[#5c6770] mb-1">
+              Verified product facts
             </label>
             <textarea
               id="gr-caps"
@@ -395,25 +345,31 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
               onChange={(e) => setCapsText?.(e.target.value)}
               className="input-clean w-full px-3 py-1.5 text-xs outline-none disabled:opacity-65"
             />
+            <p className="mt-1 text-[11px] leading-relaxed text-[#68727D]">Only facts you can confirm may appear in partner drafts.</p>
           </div>
         </div>
 
-        <div className="pt-3 border-t border-slate-700/[0.15] space-y-2.5">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold text-[#17243d]">Guardrail Constants</span>
-            {setRunParams && (
-              <button
-                type="button"
-                onClick={() => setRunParams({ ...DEFAULT_PARAMETERS })}
-                className="inline-flex items-center gap-1 text-[11px] font-medium text-[#17243d] hover:underline cursor-pointer"
-              >
-                <RotateCcw className="w-3 h-3" /> Reset defaults
-              </button>
-            )}
-          </div>
+        <details className="group rounded-xl border border-slate-700/[0.15] bg-slate-700/[0.04] overflow-hidden">
+          <summary className="px-3.5 py-3 cursor-pointer flex items-center justify-between gap-3 text-[12px] font-semibold text-[#17243d]">
+            <span>Advanced scan settings</span>
+            <ChevronRight className="w-3.5 h-3.5 shrink-0 transition-transform group-open:rotate-90" aria-hidden="true" />
+          </summary>
+          <div className="px-3.5 pb-3.5 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[11px] leading-relaxed text-[#5c6770]">Most founders can keep these defaults.</span>
+              {setRunParams && (
+                <button
+                  type="button"
+                  onClick={() => setRunParams({ ...DEFAULT_PARAMETERS })}
+                  className="inline-flex items-center gap-1 text-[11px] font-medium text-[#17243d] hover:underline cursor-pointer"
+                >
+                  <RotateCcw className="w-3 h-3" aria-hidden="true" /> Reset defaults
+                </button>
+              )}
+            </div>
 
-          <div className="grid grid-cols-2 gap-2">
-            {(
+            <div className="grid grid-cols-2 gap-2">
+              {(
               [
                 ["inactive_cutoff_days", "Inactive Cutoff (days)", 1],
                 ["risk_buffer", "Risk Buffer (0 to 0.8)", 0.05],
@@ -422,95 +378,78 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
                 ["max_pitch_words", "Max Pitch Words", 5],
                 ["max_critic_revisions", "Critic Rounds", 1],
                 ["counter_base_fee_ratio", "Counter Base Ratio", 0.05],
-                ["manual_baseline_mins", "Manual Baseline (mins)", 15],
               ] as const
-            ).map(([key, label, step]) => (
-              <div key={key} className="p-2.5 rounded-lg bg-slate-700/[0.06] border border-slate-700/[0.15]">
-                <label className="block text-[11.5px] font-medium text-[#5c6770]">{label}</label>
-                <input
-                  type="number"
-                  step={step}
+              ).map(([key, label, step]) => (
+                <div key={key} className="p-2.5 rounded-lg bg-slate-700/[0.06] border border-slate-700/[0.15]">
+                  <label className="block text-[11.5px] font-medium text-[#5c6770]">{label}</label>
+                  <input
+                    type="number"
+                    step={step}
+                    disabled={!setRunParams}
+                    value={Number(activeParams[key] ?? 0)}
+                    onChange={(e) => setRunParams?.({ ...activeParams, [key]: Number(e.target.value) })}
+                    className="input-clean w-full mt-1 px-2 py-1 text-xs font-mono outline-none disabled:opacity-65"
+                  />
+                  {paramDocs[key] && (
+                    <div className="text-[11px] text-[#5c6770] mt-1 leading-snug">
+                      Default: {paramDocs[key].default} {paramDocs[key].unit}. {paramDocs[key].description}
+                    </div>
+                  )}
+                </div>
+              ))}
+              <div className="col-span-2 p-2.5 rounded-lg bg-slate-700/[0.06] border border-slate-700/[0.15]">
+                <label htmlFor="gr-quota-mode" className="block text-[11.5px] font-medium text-[#5c6770]">
+                  Quota &amp; scan depth
+                </label>
+                <select
+                  id="gr-quota-mode"
                   disabled={!setRunParams}
-                  value={Number(activeParams[key] ?? 0)}
-                  onChange={(e) => setRunParams?.({ ...activeParams, [key]: Number(e.target.value) })}
-                  className="input-clean w-full mt-1 px-2 py-1 text-xs font-mono outline-none disabled:opacity-65"
-                />
-                {paramDocs[key] && (
-                  <div className="text-[11px] text-[#5c6770] mt-1 leading-snug">
-                    Default: {paramDocs[key].default} {paramDocs[key].unit}. {paramDocs[key].description}
-                  </div>
-                )}
+                  value={activeParams.quota_mode || "auto"}
+                  onChange={(e) =>
+                    setRunParams?.({
+                      ...activeParams,
+                      quota_mode: e.target.value as "auto" | "minimal" | "full",
+                    })
+                  }
+                  className="input-clean w-full mt-1 px-2 py-1 text-xs outline-none disabled:opacity-65"
+                >
+                  <option value="auto">Auto (minimal on &lt;=1 API; discovery-only on 0)</option>
+                  <option value="minimal">Minimal (save API quota — top 1, compact)</option>
+                  <option value="full">Full depth (top 4 analyzed, standard tokens)</option>
+                </select>
+                <div className="text-[11px] text-[#5c6770] mt-1 leading-snug">
+                  Minimal mode skips extra Scout LLM calls, caps at 1 channel (or discovery-only with 0 APIs), and paces calls.
+                </div>
               </div>
-            ))}
+            </div>
           </div>
-        </div>
+        </details>
       </div>
     );
   };
 
-  const renderPresetsTab = () => {
-    const presetEntries = Object.entries(presets);
+  const renderSavedScansTab = () => {
     return (
       <div className="space-y-5 text-xs">
         <div className="p-3.5 rounded-xl bg-slate-700/[0.06] border border-slate-700/[0.15] text-[#5c6770] leading-relaxed">
-          Load sample startup benchmarks or revisit saved verification threads without leaving your current view.
+          Only your saved live scans appear here. Start a new scan from your own verified company details.
         </div>
-
-        <div className="space-y-2">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#5c6770]">
-            Sample Startup Presets
-          </div>
-          {presetEntries.length === 0 ? (
-            <div className="p-3 rounded-xl bg-slate-700/[0.06] border border-slate-700/[0.15] text-[#5c6770]">
-              No sample presets loaded.
-            </div>
-          ) : (
-            <div className="space-y-2">
-              {presetEntries.map(([key, p]) => {
-                const isActive = activePreset === key;
-                return (
-                  <SpotlightCard
-                    key={key}
-                    className={`transition-[border-color,background-color,box-shadow,transform,opacity] ${
-                      isActive ? "!border-[#17243d]/70 ring-1 ring-[#17243d]/40 !bg-[#0E2A2E]" : "hover:!border-slate-700/[0.34]"
-                    }`}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => onApplyPreset(key, p)}
-                      className="w-full text-left p-3 flex items-center justify-between gap-2 cursor-pointer outline-none"
-                    >
-                      <div className="min-w-0">
-                        <div className="font-semibold text-[#17243d] truncate" title={p.name}>
-                          {p.name}
-                        </div>
-                        <div className="text-[11px] font-mono text-[#5c6770] truncate" title={p.url}>
-                          {p.url}
-                        </div>
-                      </div>
-                      <span className="font-mono text-[11.5px] text-[#0E7A52] shrink-0 tnum">
-                        €{p.ltv_eur} LTV
-                      </span>
-                    </button>
-                  </SpotlightCard>
-                );
-              })}
-            </div>
-          )}
-        </div>
-
         <div className="pt-3 border-t border-slate-700/[0.15] space-y-2.5">
           <div className="text-[11px] font-semibold uppercase tracking-wider text-[#5c6770]">
-            Saved Verification Threads ({pastRuns.length})
+            Saved live scans ({pastRuns.length})
           </div>
-          <div className="flex gap-2">
+          {pastRuns.length === 0 ? (
+            <div className="rounded-xl border border-slate-700/[0.15] bg-white/60 p-3 text-[#5c6770]">
+              No live scans yet.
+            </div>
+          ) : <div className="flex gap-2">
             <select
-              aria-label="Select run thread"
+              aria-label="Select saved live scan"
               value={selectedRunThread}
               onChange={(e) => setSelectedRunThread(e.target.value)}
               className="input-clean flex-1 min-w-0 px-2.5 py-2 text-xs font-mono outline-none"
             >
-              <option value="">Select run thread...</option>
+              <option value="">Select a saved scan…</option>
               {pastRuns.map((r) => (
                 <option key={String(r.thread_id)} value={String(r.thread_id)}>
                   {String(r.startup_name)} ({String(r.status)})
@@ -525,7 +464,7 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
             >
               Load
             </button>
-          </div>
+          </div>}
           {runId && (
             <div className="text-[11px] font-mono text-[#5c6770]">
               Active thread: <span className="text-[#101c30]">{runId}</span> ({status})
@@ -536,284 +475,31 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
     );
   };
 
-  const renderTraceTab = () => {
-    const proposals = runData?.state?.proposals || {};
-    const decisions = runData?.state?.human_decisions || [];
-    const strippedCount = runData?.state?.stripped_quotes_count ?? 0;
-
-    const rawJsonPayload = (() => {
-      switch (selectedNode) {
-        case "scout":
-          return activeCandidates.map((c) => ({
-            id: c.id,
-            name: c.name,
-            type: c.channel_type,
-            http_status: c.http_status,
-            fetch_status: c.fetch_status,
-          }));
-        case "filter":
-          return activeCandidates.map((c) => ({
-            id: c.id,
-            name: c.name,
-            status: c.status,
-            days_inactive: c.days_inactive,
-            kill_reason: c.kill_reason,
-          }));
-        case "analyst":
-          return { stripped_quotes_count: strippedCount, candidates: activeCandidates.length };
-        case "strategist":
-          return { proposal_count: Object.keys(proposals).length, proposals };
-        case "critic":
-          return { debates: activeDebates };
-        case "checkpoint":
-          return { status, human_decisions: decisions };
-        case "finalize":
-          return { status, run_meta: runData?.run_meta, usage: activeUsage };
-        default:
-          return runData;
-      }
-    })();
-
-    return (
-      <div className="space-y-4 text-xs">
-        <LangGraphFlow
-          stage={stage}
-          status={status}
-          revisionCount={runData?.state?.revision_count || 0}
-          selectedNodeId={selectedNode}
-          onSelectNode={(nid) => setSelectedNode(nid)}
-          candidatesCount={activeCandidates.length}
-          flaggedCount={activeCandidates.filter((c) => c.status === "killed_critic").length}
-        />
-
-        <SpotlightCard className="p-3.5 space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="font-semibold text-[#17243d] uppercase text-[11px] font-mono">
-              Stage: {selectedNode}
-            </span>
-            <span className="font-mono text-[11.5px] text-[#5c6770]">
-              {activeCandidates.length} candidates · {activeDebates.length} debates
-            </span>
-          </div>
-
-          {selectedNode === "critic" && activeDebates.length > 0 && (
-            <div className="space-y-1.5 max-h-48 overflow-y-auto">
-              {activeDebates.map((item, idx) => (
-                <div
-                  key={idx}
-                  className="p-2.5 rounded-lg bg-[#f8f8f5] border border-slate-700/[0.15] text-[11px] space-y-0.5"
-                >
-                  <div className="flex justify-between gap-2 font-mono font-semibold">
-                    <span className="min-w-0 truncate text-[#17243d]" title={item.partner_id}>
-                      {item.partner_id}
-                    </span>
-                    <span className={`shrink-0 ${item.passed ? "text-[#0E7A52]" : "text-[#17243d]"}`}>
-                      Iter {item.iteration} · {item.passed ? "PASS" : "REVISE"}
-                    </span>
-                  </div>
-                  {item.critic_issues.length > 0 && (
-                    <div className="text-[#5c6770]">{item.critic_issues.join("; ")}</div>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-
-          {selectedNode === "filter" && activeCandidates.length > 0 && (
-            <div className="space-y-1 max-h-48 overflow-y-auto">
-              {activeCandidates.map((c) => (
-                <div key={c.id} className="flex justify-between gap-2 text-[11px] font-mono">
-                  <span className="min-w-0 truncate text-[#101c30]" title={c.name}>
-                    {c.name}
-                  </span>
-                  <span className={`shrink-0 ${c.status.startsWith("killed") ? "text-[#C22E1E]" : "text-[#0E7A52]"}`}>
-                    {c.status}
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-        </SpotlightCard>
-
-        <details className="group rounded-xl border border-slate-700/[0.19] bg-slate-700/[0.06] overflow-hidden">
-          <summary className="px-3.5 py-2.5 cursor-pointer flex items-center justify-between text-[11px] font-medium text-[#5c6770] hover:text-[#17243d]">
-            <span className="inline-flex items-center gap-1.5">
-              <FileCode2 className="w-3.5 h-3.5 text-[#17243d]" /> Raw Stage JSON
-            </span>
-            <ChevronRight className="w-3.5 h-3.5 group-open:rotate-90 transition-transform" />
-          </summary>
-          <pre className="p-3 border-t border-slate-700/[0.15] text-[11.5px] font-mono text-[#101c30] whitespace-pre-wrap break-words max-h-72 overflow-y-auto bg-[#f8f8f5]">
-            {JSON.stringify(rawJsonPayload, null, 2)}
-          </pre>
-        </details>
-      </div>
-    );
-  };
-
-  const renderEvalTab = () => (
-    <div className="space-y-5 text-xs">
-      {/* Time Compression Benchmark Metric */}
-      <SpotlightCard className="p-4 space-y-2">
-        <div className="flex items-center justify-between">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#5c6770]">
-            Time Compression Ratio
-          </span>
-          <span className="font-mono text-[11px] font-bold text-[#0E7A52] tnum">
-            ${(activeUsage?.estimated_cost_usd ?? 0).toFixed(2)} AI Spend
-          </span>
-        </div>
-        <div className="flex items-baseline gap-2.5 font-mono tnum">
-          <span className="text-2xl font-bold text-[#17243d]">
-            {runSpeedup ? (
-              <AnimatedNumber value={runSpeedup} decimals={1} suffix="x" />
-            ) : (
-              `${manualBaselineMins}m`
-            )}
-          </span>
-          <span className="text-[11px] text-[#5c6770]">
-            {agentDurationSecs > 0
-              ? `${manualBaselineMins}m manual -> ${agentDurationSecs.toFixed(1)}s automated`
-              : `${manualBaselineMins}m manual baseline`}
-          </span>
-        </div>
-      </SpotlightCard>
-
-      {/* Outside-Tester Timing Log */}
-      <div className="space-y-2.5">
-        <div className="text-[11px] font-semibold uppercase tracking-wider text-[#5c6770]">
-          Outside-Tester Timing Log ({testers.length})
-        </div>
-        <div className="grid grid-cols-2 gap-2">
-          <input
-            aria-label="Tester label"
-            value={tLabel}
-            onChange={(e) => setTLabel(e.target.value)}
-            placeholder="Tester #1"
-            className="input-clean h-8 px-2.5 text-xs outline-none"
-          />
-          <input
-            aria-label="Startup tested"
-            value={tStartup}
-            onChange={(e) => setTStartup(e.target.value)}
-            placeholder="Startup tested"
-            className="input-clean h-8 px-2.5 text-xs outline-none"
-          />
-          <input
-            type="number"
-            aria-label="Manual baseline minutes"
-            value={tManual}
-            onChange={(e) => setTManual(Number(e.target.value))}
-            title="Manual baseline mins"
-            className="input-clean h-8 px-2.5 text-xs font-mono outline-none"
-          />
-          <input
-            type="number"
-            aria-label="ReachBridge minutes"
-            value={tAgent}
-            onChange={(e) => setTAgent(Number(e.target.value))}
-            title="ReachBridge mins"
-            className="input-clean h-8 px-2.5 text-xs font-mono outline-none"
-          />
-        </div>
-        <div className="flex gap-2">
-          <input
-            aria-label="Tester feedback"
-            value={tFeedback}
-            onChange={(e) => setTFeedback(e.target.value)}
-            placeholder="Unassisted tester notes..."
-            className="input-clean flex-1 h-8 px-2.5 text-xs outline-none"
-          />
-          <button
-            type="button"
-            onClick={async () => {
-              const resp = await fetch("/api/testers", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  tester_label: tLabel || "Tester",
-                  startup_tested: tStartup || profile?.name || "Demo",
-                  manual_mins: tManual,
-                  agent_mins: tAgent,
-                  completed_unassisted: true,
-                  feedback: tFeedback,
-                }),
-              });
-              if (resp.ok) {
-                const d = await resp.json();
-                setTesters(d.tester_logs || []);
-                setTesterSaved(true);
-                setTimeout(() => setTesterSaved(false), 1400);
-              }
-            }}
-            className="btn-primary h-8 px-3.5 text-xs font-bold cursor-pointer"
-          >
-            {testerSaved ? "Logged" : "Log Run"}
-          </button>
-        </div>
-
-        {testers.length > 0 && (
-          <div className="divide-y divide-slate-700/[0.15] border border-slate-700/[0.19] rounded-xl bg-[#f8f8f5]">
-            {testers.map((t, idx) => (
-              <div key={idx} className="px-3 py-2 flex justify-between gap-2 text-[11px]">
-                <span className="font-medium text-[#101c30]">
-                  {String(t.tester_label)} ({String(t.startup_tested)})
-                </span>
-                <span className="font-mono text-[#0E7A52] tnum">
-                  {String(t.manual_mins)}m -&gt; {String(t.agent_mins)}m
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
+  const renderDisclosureTab = () => (
+    <div className="space-y-4 text-xs">
+      <div className="rounded-xl border border-slate-700/[0.15] bg-white/70 p-4 space-y-2">
+        <h3 className="font-display text-[14px] font-semibold text-[#17243d]">How ReachBridge uses AI</h3>
+        <p className="leading-relaxed text-[#5c6770]">
+          When a model is connected, ReachBridge can use it to analyze public channel information and prepare partner offers and outreach drafts. You review every offer. The app does not send messages or make commitments for you.
+        </p>
+        <p className="leading-relaxed text-[#5c6770]">
+          Public source links and verified quotes are shown with partner findings. Reach, clicks, signups, and other outcomes stay unknown until supported by recorded data.
+        </p>
       </div>
 
-      {/* Override Ledger & Model Telemetry */}
-      <div className="pt-3 border-t border-slate-700/[0.15] space-y-2">
-        <div className="text-[11px] font-semibold uppercase tracking-wider text-[#5c6770]">
-          Telemetry &amp; Overrides ({overrideLogs.length})
-        </div>
-        {modelEntries.length > 0 && (
-          <div className="space-y-1.5">
-            {modelEntries.map(([m, s]) => (
-              <div
-                key={m}
-                className="px-3 py-2 rounded-lg bg-slate-700/[0.06] border border-slate-700/[0.15] flex justify-between font-mono text-[11.5px] text-[#101c30]"
-              >
-                <span className="min-w-0 truncate" title={m}>
-                  {m}
-                </span>
-                <span className="text-[#5c6770]">
-                  {s.calls} calls · {s.prompt_tokens + s.completion_tokens} tok
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
-        {overrideLogs.slice(0, 4).map((ol, i) => (
-          <div
-            key={i}
-            className="p-2.5 rounded-lg bg-[#17243d]/10 border border-[#17243d]/30 text-[11px] text-[#5c6770]"
-          >
-            <strong>{String(ol.partner_name)}:</strong> {String(ol.ai_verdict)} -&gt;{" "}
-            {String(ol.founder_action)}
-          </div>
-        ))}
-      </div>
-
-      {/* AI Disclosure Statement Export */}
-      <div className="pt-3 border-t border-slate-700/[0.15] space-y-2">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#5c6770]">
-            AI Disclosure (.md)
-          </span>
-          <div className="flex items-center gap-2.5">
+      <section className="rounded-xl border border-slate-700/[0.15] bg-white/50 p-3.5 space-y-2.5" aria-labelledby="disclosure-file-heading">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 id="disclosure-file-heading" className="text-[11px] font-semibold uppercase tracking-wider text-[#5c6770]">
+            AI use disclosure
+          </h3>
+          <div className="flex items-center gap-3">
             {disclosureMd && (
               <button
                 type="button"
-                onClick={() => setShowRawDisclosure((v) => !v)}
+                onClick={() => setShowRawDisclosure((value) => !value)}
                 className="text-[11px] text-[#5c6770] hover:text-[#17243d] cursor-pointer"
               >
-                {showRawDisclosure ? "Hide" : "Preview"}
+                {showRawDisclosure ? "Hide preview" : "Preview"}
               </button>
             )}
             {disclosureMd && (
@@ -841,135 +527,128 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
             {disclosureMd}
           </pre>
         )}
-      </div>
+        {!disclosureMd && (
+          <p className="text-[11px] leading-relaxed text-[#68727D]">
+            A run-specific disclosure will be available after your first saved scan.
+          </p>
+        )}
+      </section>
     </div>
   );
 
-  const renderKeysTab = () => (
-    <div className="space-y-4 text-xs">
-      <p className="text-[#5c6770] leading-relaxed">
-        Configure any free inference provider or run strictly key-free using local Extractive NLP. Keys live in memory only.
-      </p>
+  const renderKeysTab = () => {
+    const activeSet = new Set(availableProviders);
+    if (creds.groq.trim()) activeSet.add("groq");
+    if (creds.gemini.trim()) activeSet.add("gemini");
+    if (creds.openrouter.trim()) activeSet.add("openrouter");
+    if (creds.huggingface.trim()) activeSet.add("huggingface");
+    if (creds.use_local_ollama && ollamaModels.length > 0) activeSet.add("ollama");
+    const effectiveCount = activeSet.size;
+    const connectionLabel = effectiveCount
+      ? Array.from(activeSet).join(", ")
+      : "No model connected";
 
-      <SpotlightCard className="p-3.5 space-y-2">
-        <div className="flex items-center justify-between text-[11.5px] font-mono text-[#5c6770] uppercase">
-          <span>6-Step Zero-Cost Waterfall</span>
-          <span className="text-[#0E7A52] font-bold">$0.00 ceiling</span>
+    return (
+      <div className="space-y-4 text-xs">
+        <div className="rounded-xl border border-slate-700/[0.15] bg-white/70 p-3.5 space-y-1.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-semibold text-[#17243d]">Model connection</span>
+            <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${effectiveCount ? "bg-[#EEF4F0] text-[#355B50]" : "bg-[#F7F4EC] text-[#716343]"}`}>
+              {connectionLabel}
+            </span>
+          </div>
+          <p className="leading-relaxed text-[#5c6770]">
+            {effectiveCount === 0
+              ? "0 LLM providers active — live scans still run public discovery and 0-token verification (no AI pitches)."
+              : effectiveCount === 1
+              ? "1 provider active — automatically covers all roles in minimal output mode (top 1 channel + deterministic Scout) to protect quota."
+              : effectiveCount === 2
+              ? "2 providers active — covers all roles in balanced mode with cross-model Critic checking."
+              : "Multi-provider mode is active with full channel depth, cross-model Critic checking, and failover."}
+          </p>
         </div>
-        {WATERFALL_TIERS.map((tier) => {
-          const isActive =
-            tier.id === "zero_key"
-              ? creds.allow_zero_key_fallback
-              : availableProviders.includes(tier.id);
-          const isPrimary =
-            availableProviders.length > 0
-              ? availableProviders[0] === tier.id
-              : tier.id === "zero_key" && creds.allow_zero_key_fallback;
-          return (
-            <div
-              key={tier.id}
-              className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#ffffff] border border-slate-700/[0.11] text-[11px]"
-            >
-              <span className="truncate font-medium text-[#17243d]">
-                0{tier.step} {tier.name}{" "}
-                <span className="text-[#5c6770] font-normal">· {tier.detail}</span>
-              </span>
-              <span
-                className={`font-mono text-[9.5px] px-1.5 py-0.5 rounded font-semibold ${
-                  isPrimary
-                    ? "bg-[#12855C] text-[#FFFFFF]"
-                    : isActive
-                    ? "bg-[#17243d]/20 text-[#5c6770] border border-[#17243d]/40"
-                    : "text-[#5c6770]"
-                }`}
-              >
-                {isPrimary ? "ACTIVE" : isActive ? "READY" : "OFF"}
-              </span>
+
+        <section className="space-y-3" aria-labelledby="hosted-model-heading">
+          <div>
+            <h3 id="hosted-model-heading" className="font-display text-[14px] font-semibold text-[#17243d]">Connect a hosted model</h3>
+            <p role="note" className="mt-1.5 text-[11px] font-semibold leading-relaxed text-[#A61F15]">
+              Attention: Missing APIs will not break your scan — whichever API is active covers all other roles automatically. When only 1 API is present, ReachBridge reduces to minimal output (top 1 channel, compact tokens) to avoid exceeding quotas; with 0 APIs, only live channel discovery &amp; verification run (no AI offers drafted). Add keys for multiple providers for full-depth multi-channel output.
+            </p>
+          </div>
+          {(
+            [
+              ["groq", "Groq API key"],
+              ["gemini", "Google AI Studio key"],
+              ["openrouter", "OpenRouter key"],
+              ["huggingface", "Hugging Face token"],
+            ] as const
+          ).map(([key, label]) => (
+            <div key={key}>
+              <label htmlFor={`key-${key}`} className="block text-[11px] font-medium text-[#5c6770] mb-1">{label}</label>
+              <input
+                id={`key-${key}`}
+                type="password"
+                autoComplete="new-password"
+                value={creds[key]}
+                onChange={(event) => setCreds({ ...creds, [key]: event.target.value })}
+                placeholder="Paste key"
+                className="input-clean w-full px-3 py-1.5 text-xs outline-none"
+              />
             </div>
-          );
-        })}
-      </SpotlightCard>
+          ))}
+        </section>
 
-      {(
-        [
-          ["groq", "Groq API Key (Free Tier)"],
-          ["gemini", "Google AI Studio Key (Free Tier)"],
-          ["openrouter", "OpenRouter API Key (:free)"],
-          ["huggingface", "Hugging Face Inference Token"],
-        ] as const
-      ).map(([k, label]) => (
-        <div key={k}>
-          <label htmlFor={`key-${k}`} className="block text-[11px] font-medium text-[#5c6770] mb-1">
-            {label}
-          </label>
-          <input
-            id={`key-${k}`}
-            type="password"
-            value={creds[k]}
-            onChange={(e) => setCreds({ ...creds, [k]: e.target.value })}
-            placeholder={`Optional ${k} key`}
-            className="input-clean w-full px-3 py-1.5 text-xs outline-none"
-          />
-        </div>
-      ))}
+        <details className="group rounded-xl border border-slate-700/[0.15] bg-white/40 overflow-hidden">
+          <summary className="px-3.5 py-3 cursor-pointer flex items-center justify-between gap-3 text-[12px] font-semibold text-[#17243d]">
+            <span>Use local Ollama</span>
+            <ChevronRight className="w-3.5 h-3.5 shrink-0 transition-transform group-open:rotate-90" aria-hidden="true" />
+          </summary>
+          <div className="px-3.5 pb-3.5 space-y-2.5">
+            <p className="text-[11px] leading-relaxed text-[#68727D]">Run Ollama on your machine, then connect its local address here.</p>
+            <label htmlFor="key-ollama-url" className="block text-[11px] font-medium text-[#5c6770]">Ollama URL</label>
+            <input
+              id="key-ollama-url"
+              value={creds.ollama_url}
+              onChange={(event) => setCreds({ ...creds, ollama_url: event.target.value })}
+              className="input-clean w-full px-3 py-1.5 text-xs font-mono outline-none"
+            />
+            <label className="flex items-center gap-2 text-[#101c30] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={creds.use_local_ollama}
+                onChange={(event) => setCreds({ ...creds, use_local_ollama: event.target.checked })}
+                className="accent-[#17243d]"
+              />
+              <span>Use detected local model{ollamaModels.length ? ` · ${ollamaModels.join(", ")}` : ""}</span>
+            </label>
+          </div>
+        </details>
 
-      <div>
-        <label htmlFor="key-ollama-url" className="block text-[11px] font-medium text-[#5c6770] mb-1">
-          Local Ollama URL
-        </label>
-        <input
-          id="key-ollama-url"
-          value={creds.ollama_url}
-          onChange={(e) => setCreds({ ...creds, ollama_url: e.target.value })}
-          className="input-clean w-full px-3 py-1.5 text-xs font-mono outline-none"
-        />
+        {verifiedMsg && (
+          <div role="status" className="p-2.5 rounded-lg bg-[#1FA36B]/12 border border-[#1FA36B]/35 text-[11px] text-[#0B7A55] flex items-center gap-1.5">
+            <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+            <span>{verifiedMsg}</span>
+          </div>
+        )}
+        {verifyError && (
+          <div role="alert" className="p-2.5 rounded-lg bg-[#D63A2A]/12 border border-[#D63A2A]/35 text-[11px] text-[#C22E1E] flex items-center gap-1.5">
+            <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+            <span>{verifyError}</span>
+          </div>
+        )}
+
+        <button
+          type="button"
+          onClick={handleVerify}
+          disabled={verifying}
+          className="btn-primary w-full py-2.5 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
+        >
+          {verifying && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+          Check model connection
+        </button>
       </div>
-
-      <div className="space-y-2 pt-1">
-        <label className="flex items-center gap-2 text-[#101c30] cursor-pointer">
-          <input
-            type="checkbox"
-            checked={creds.use_local_ollama}
-            onChange={(e) => setCreds({ ...creds, use_local_ollama: e.target.checked })}
-            className="accent-[#17243d]"
-          />
-          <span>Use local Ollama ({ollamaModels[0] || "auto-detect"})</span>
-        </label>
-        <label className="flex items-center gap-2 text-[#101c30] cursor-pointer">
-          <input
-            type="checkbox"
-            checked={creds.allow_zero_key_fallback}
-            onChange={(e) => setCreds({ ...creds, allow_zero_key_fallback: e.target.checked })}
-            className="accent-[#17243d]"
-          />
-          <span>Allow Zero-Key Extractive NLP Fallback</span>
-        </label>
-      </div>
-
-      {verifiedMsg && (
-        <div className="p-2.5 rounded-lg bg-[#1FA36B]/12 border border-[#1FA36B]/35 text-[11px] text-[#0B7A55] flex items-center gap-1.5">
-          <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-          <span>{verifiedMsg}</span>
-        </div>
-      )}
-      {verifyError && (
-        <div role="alert" className="p-2.5 rounded-lg bg-[#D63A2A]/12 border border-[#D63A2A]/35 text-[11px] text-[#C22E1E] flex items-center gap-1.5">
-          <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-          <span>{verifyError}</span>
-        </div>
-      )}
-
-      <button
-        type="button"
-        onClick={handleVerify}
-        disabled={verifying}
-        className="btn-primary w-full py-2.5 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
-      >
-        {verifying && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-        Verify Providers
-      </button>
-    </div>
-  );
+    );
+  };
 
   const isGuardrailMode = drawer.kind === "guardrails";
 
@@ -979,7 +658,7 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.2 }}
-      className="fixed inset-0 z-50 bg-black/65 flex justify-end"
+      className="fixed inset-0 z-50 bg-[#3F3F46]/20 flex justify-end"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -991,7 +670,8 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
         animate={{ x: 0 }}
         exit={{ x: "100%" }}
         transition={{ type: "spring", stiffness: 380, damping: 34 }}
-        className="w-full max-w-lg h-full paper-shell border-l border-slate-700/[0.23] flex flex-col shadow-[-24px_0_60px_rgba(0,0,0,0.7)]"
+        className="w-full max-w-lg h-full paper-shell border-l border-[rgba(63,63,70,0.12)] flex flex-col"
+        style={{ boxShadow: "-10px -10px 30px #FFFFFF, 10px 10px 30px #D0D0D0" }}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Drawer Top Bar */}
@@ -1003,7 +683,13 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
               <ShieldCheck className="w-4 h-4 text-[#17243d] shrink-0" />
             )}
             <h2 className="font-display text-[19px] font-bold tracking-tight text-[#17243d] truncate">
-              {isGuardrailMode ? "Target & Guardrails" : "Demo, Pipeline Trace & Evaluation"}
+            {isGuardrailMode
+              ? "Startup setup"
+              : activeTab === "runs"
+              ? "Saved scans"
+              : activeTab === "disclosure"
+              ? "AI disclosure"
+              : "Model setup"}
             </h2>
           </div>
           <button
@@ -1017,7 +703,7 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
           </button>
         </div>
 
-        {/* Sub-Tabs for Unified Demo/Eval Drawer */}
+        {/* Secondary workspace tools */}
         {!isGuardrailMode && (
           <div
             role="tablist"
@@ -1026,10 +712,9 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
           >
             {(
               [
-                ["presets", "Presets & Runs"],
-                ["trace", "Pipeline Trace"],
-                ["eval", "Eval & Disclosure"],
-                ["keys", "Model Keys"],
+                ["runs", "Saved scans"],
+                ["disclosure", "AI disclosure"],
+                ["model", "Model setup"],
               ] as const
             ).map(([id, label]) => {
               const active = activeTab === id;
@@ -1040,15 +725,16 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
                   role="tab"
                   aria-selected={active}
                   onClick={() => setActiveTab(id)}
-                  className={`relative px-2.5 py-1.5 rounded-md text-xs font-medium cursor-pointer shrink-0 transition-colors ${
-                    active ? "text-[#FFFFFF] font-semibold" : "text-[#5c6770] hover:text-[#17243d]"
+                  className={`relative px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer shrink-0 transition-colors ${
+                    active ? "text-[#3F3F46] font-semibold" : "text-[#52525B] hover:text-[#3F3F46]"
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="drawer-tab-pill"
                       transition={{ type: "spring", stiffness: 450, damping: 35 }}
-                      className="absolute inset-0 rounded-md bg-[#17243d]"
+                      className="absolute inset-0 rounded-full bg-[#C8E0F4]"
+                      style={{ boxShadow: "var(--neu-control-pressed)" }}
                       aria-hidden="true"
                     />
                   )}
@@ -1063,12 +749,10 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
         <div className="p-5 overflow-y-auto flex-1">
           {isGuardrailMode
             ? renderGuardrails()
-            : activeTab === "presets"
-            ? renderPresetsTab()
-            : activeTab === "trace"
-            ? renderTraceTab()
-            : activeTab === "eval"
-            ? renderEvalTab()
+            : activeTab === "runs"
+            ? renderSavedScansTab()
+            : activeTab === "disclosure"
+            ? renderDisclosureTab()
             : renderKeysTab()}
         </div>
       </motion.div>

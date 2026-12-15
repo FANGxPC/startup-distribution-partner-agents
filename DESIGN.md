@@ -1,61 +1,40 @@
 ---
 name: ReachBridge
-description: "Distribution Partner Verification & Deal Workbench — Vaulto Mist Command design system"
+description: "Founder distribution intelligence and decision workspace"
 colors:
-  primary: "#14213d"
-  primary-deep: "#0A5E6B"
-  primary-ink: "#14213d"
-  primary-bright: "#3d4a63"
-  positive: "#1FA36B"
-  positive-deep: "#12855C"
-  positive-text: "#0B7A55"
-  warn: "#9A621F"
-  warn-text: "#8A551C"
-  danger: "#D63A2A"
-  danger-text: "#C22E1E"
-  canvas: "#e5e5e5"
-  rail: "#e5e5e5"
-  surface: "#ededed"
-  surface-elevated: "#DCE9E5"
-  surface-inset: "#FFFFFF"
-  border-hairline: "rgba(255,255,255,0.08)"
-  border-strong: "rgba(255,255,255,0.14)"
-  text-ink: "#14213d"
-  text-body: "#0d1830"
-  text-secondary: "#3d4a63"
-  text-muted: "#3d4a63"
-  text-label: "#3d4a63"
+  canvas: "#E8E8E8"
+  surface: "#E8E8E8"
+  highlight: "#FFFFFF"
+  shadow: "#D0D0D0"
+  accent-blue: "#C8E0F4"
+  accent-pink: "#F5E0E8"
+  accent-violet: "#7B68EE"
+  ink: "#3F3F46"
+  ink-secondary: "#52525B"
+  ink-muted: "#52525B"
+  verified: "#066747"
+  caution: "#7A4814"
+  blocked: "#A61F15"
+  link: "#5342BD"
+  border: "rgba(63,63,70,0.12)"
 typography:
   display:
-    fontFamily: "Manrope, Inter, -apple-system, sans-serif"
+    fontFamily: "Inter, system-ui, sans-serif"
     fontSize: "2rem"
-    fontWeight: 740
-    letterSpacing: "-0.035em"
-  headline:
-    fontFamily: "Manrope, Inter, -apple-system, sans-serif"
-    fontSize: "1.25rem"
-    fontWeight: 700
-    letterSpacing: "-0.02em"
-  title:
-    fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif"
-    fontSize: "0.875rem"
-    fontWeight: 600
+    fontWeight: 650
+    letterSpacing: "-0.03em"
   body:
-    fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif"
-    fontSize: "0.75rem"
+    fontFamily: "Inter, system-ui, sans-serif"
+    fontSize: "0.875rem"
     fontWeight: 400
-  label:
-    fontFamily: "JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace"
+  telemetry:
+    fontFamily: "JetBrains Mono, ui-monospace, monospace"
     fontSize: "0.6875rem"
     fontWeight: 500
 rounded:
-  sm: "6px"
-  brand: "7px"
-  md: "8px"
-  lg: "10px"
-  xl: "12px"
+  control: "9999px"
+  field: "12px"
   panel: "16px"
-  full: "9999px"
 spacing:
   xs: "4px"
   sm: "8px"
@@ -65,73 +44,71 @@ spacing:
   2xl: "24px"
 ---
 
-# Design System: ReachBridge
+# ReachBridge design system
 
-## Overview
+ReachBridge is a founder's distribution intelligence and decision workspace. It finds active public channels where competitors already earn attention, verifies the evidence, checks offers against unit economics, and prepares outreach for a founder to review. The interface keeps those steps visible and treats evidence and human judgment as first-class product features.
 
-**Creative North Star: "Vaulto Mist Command"**
+## Visual direction
 
-ReachBridge is a pale petrol-mist partner-verification desk modelled on the Vaulto reference dashboard: smoked panels over a deep canvas, a grouped navigation rail, a centred URL omnibox, large white headline numbers over sentence-case muted labels, and one deep-teal primary action per screen. Every number, quote, and verdict is ReachBridge's own verified evidence — the reference supplies the craft (density, panel rhythm, chart discipline), never invented finance widgets. **Manrope** carries display/numbers and **Inter** carries reading copy; **JetBrains Mono** carries only real telemetry (HTTP codes, CPA, timestamps, word counts) with tabular numerals.
+Use soft neumorphism on an `#E8E8E8` canvas, with paired white highlights and `#D0D0D0` shadows to lift panels, navigation, and controls. Major panels use a diffuse `10px / 30px` shadow pair; compact controls use a `3px / 8px` pair, and fields press inward with a tight `2px / 4px` inset pair and a visible control edge. Use `#C8E0F4` and `#F5E0E8` only for compact icon tiles and subtle selection cues; use `#7B68EE` for focus and measured progress. Keep primary and secondary buttons on the neutral base, using stronger raised depth for the primary action. Keep headings `#3F3F46` and body copy `#52525B` for contrast. Verified, caution, and blocked states retain green, amber, and red semantic colors paired with clear labels; large status surfaces stay neutral and use color only on a slim accent rail, icon, and heading.
 
-**Key Characteristics:**
-- Graphite canvas (`#e5e5e5`) with a soft top-centre luminance; translucent smoked-glass panels (alpha gradients + backdrop blur over an ambient orange/emerald glow field, 16px radius, 1px `white/10` hairlines, inset top specular).
-- Deep teal (`#14213d` solid — white bold text at AA 4.6:1; `#14213d` for text/accents on dark) reserved for the single primary action (`.btn-primary` pill). Active filters/tabs use soft white pills, never orange.
-- Semantic verdict triad, always with explicit tier words: Verified Emerald (`#0B7A55`), Caution Amber (`#9A621F` / `#8A551C` text), Blocked Crimson (`#D63A2A` / `#C22E1E` text); solid verdict fills deepen for white text (`#12855C`, `#B45309`, `#C02718`).
-- Full `prefers-reduced-motion` parity; graph edges stay still (layout is the information).
+Use Inter for interface and reading copy. Use JetBrains Mono only for real telemetry, URLs, timestamps, identifiers, and financial values. Keep the evidence workspace calm: shallow shadows on dense lists, stronger paired shadows on major panels, inset fields, rounded pill controls, and no decorative effect that competes with evidence.
 
-## Colors
+## Palette
 
-### Primary (Deep Teal)
-- **Signal** (`#14213d`): `.btn-primary` fill, brand marks, active conduit, slider thumbs, focus-adjacent accents.
-- **Deep** (`#0A5E6B`): pressed/active orange, stronger borders.
-- **Ink** (`#14213d`): links and accent text on dark (7.1:1 on panel).
-- **Bright** (`#3d4a63`): hover accents, selected graph nodes.
+| Role | Token | Use |
+| --- | --- | --- |
+| Canvas and surface | `#E8E8E8` | Shared neutral ground for extruded and inset surfaces |
+| Highlight | `#FFFFFF` | Upper-left neumorphic shadow pair |
+| Shadow | `#D0D0D0` | Lower-right neumorphic shadow pair |
+| Blue accent | `#C8E0F4` | Compact icon tiles and selection cues |
+| Pink accent | `#F5E0E8` | Compact secondary icon tiles |
+| Violet | `#7B68EE` | Focus ring and progress accent |
+| Heading | `#3F3F46` | Headings and key values |
+| Supporting ink | `#52525B` | Body copy and secondary labels |
+| Muted ink | `#52525B` | Quiet metadata with readable contrast on neutral and pastel surfaces |
+| Verified ink | `#066747` | Verified status labels |
+| Caution ink | `#7A4814` | Pending and adjacent status labels |
+| Blocked ink | `#A61F15` | Rejected and unsafe status labels |
+| Link | `#5342BD` | Interactive links and brand accent |
+| Hairline | `rgba(63,63,70,0.12)` | Subtle separators |
 
-### Neutral (Graphite Stack)
-- **Canvas** (`#e5e5e5`): root background; body adds faint top luminance, orange corner wash, emerald lower wash, fine grain (soft-light, 3%).
-- **Rail** (`#e5e5e5`): navigation rail and workflow strip.
-- **Surface / Elevated / Inset**: `#ededed` panels, `#DCE9E5` raised/selected, `#FFFFFF` inputs and tracks.
-- **Ink hierarchy**: `#14213d` primary, `#0d1830` body, `#3d4a63` labels, `#3d4a63` secondary, `#3d4a63` muted (all ≥5.4:1 on panel).
+## Contrast checks
 
-### Semantic Verdicts
-- **Verified**: emerald text `#0B7A55`, solid `#12855C`, bg `rgba(62,207,142,0.10–0.13)`.
-- **Adjacent / Gate-paused**: amber `#9A621F`, text `#8A551C`, solid override `#B45309`, bg `rgba(240, 184, 126,0.10)`.
-- **Blocked / Dropped**: red `#D63A2A`, text `#C22E1E`, solid reject `#C02718`, bg `rgba(214, 58, 42,0.10)`.
+Measured from the declared solid colors using the WCAG relative-luminance formula:
 
-### Chart Telemetry
-ProfitChart on graphite: white/emerald profit zones, signal-red net line, luminous cyan gross line (`#33C6D9`), grid `white/7`, axis labels muted mono (real values only, locale-formatted). OverlapNetwork: emerald overlap edges, amber adjacent, white/24 startup edges, red dropped; nodes are dark panels (`#151619`, startup `#1D1E22` with orange border).
+| Pair | Contrast |
+| --- | ---: |
+| Heading `#3F3F46` on canvas `#E8E8E8` | 8.52:1 |
+| Body `#52525B` on canvas `#E8E8E8` | 6.31:1 |
+| Body on blue cue `#C8E0F4` | 5.68:1 |
+| Link `#5342BD` on canvas | 5.95:1 |
+| Focus ring `#7B68EE` on canvas / blue cue | 3.39:1 / 3.05:1 |
+| Control edge `#82828A` on canvas | 3.11:1 |
+| Verified, caution, and blocked text on their soft state fills | 5.90:1, 6.47:1, 6.04:1 |
+| White text on link, verified, caution, and blocked fills | 7.29:1, 6.91:1, 7.60:1, 7.43:1 |
 
-## Typography
+## Application structure
 
-- **Display & UI Sans:** `Manrope` (500–700, display/numbers) + `Inter` (400–900, UI/body) via Fontshare, `JetBrains Mono` for telemetry. Headline numbers are large (`32–40px`, tight tracking, tabular) in near-white; labels above them are sentence-case 11px muted sans with a small icon — never tracked-caps kickers except true telemetry/status records (`HTTP 200`, `PAUSED AT HUMAN DECISION GATE`, serials).
-- **Telemetry Mono:** `JetBrains Mono` + `.tnum` for prices, CPA, HTTP status, timestamps, counts in chips/tables.
+- **Workspace:** Overview, Discovery, Decision Desk, Partner Kits, Outcomes.
+- **Tools:** Negotiation Calculator and founder guardrails.
+- **System:** AI Usage & Disclosure, demo/pipeline trace, and provider configuration.
+- The contextual header shows the current startup, scan state, startup URL, and the current workspace action.
+- The overview gives the weekly mission, startup profile, configured time budget, real scan counts, and agent progression.
+- Discovery is a full-width searchable candidate workspace with channel, activity, tier, and sort filters. Selecting a candidate opens a focused evidence inspector; the list remains available behind it.
+- The Decision Desk preserves the durable human checkpoint, critique context, margin limits, time cap, rationale, and explicit commit action.
+- Partner Kits and Outcomes use only existing decisions and tracking data. Missing results stay empty rather than becoming invented metrics.
+- Negotiation results come from the existing deterministic backend. Editable assumptions remain distinct from calculated outputs.
+- AI disclosures distinguish live scans, cached demo snapshots, measured usage, and estimates.
 
-## Motion
+## Evidence and product truth
 
-- **View Transitions API** with a `transitionActive` guard so rapid navigation commits directly; flag resets on `finished`.
-- **Spring shared pills** (`layoutId`, stiffness 420–450) for rail, workflow strip, filters, tabs.
-- **Spotlight cards** (`--spot-x/--spot-y` DOM refs, 60fps, no re-renders); containers stay put, hover lifts 2px with an orange top rule (`lift-card`).
-- **AnimatedNumber** exponential count-ups; **chart draw-in** 1150ms; graph edges still; accordion/drawer springs.
-- **Reduced motion:** CSS kills spins, pulses, scans, lifts, conduit flow, radar sweep, seal orbit; state still reads via fill/border/text.
+- Never invent reach, citations, dates, source links, conversion, or revenue.
+- Preserve the distinction between verified overlap, adjacent opportunity, and dropped channel. Missing citation does not prove that a competitor has no relationship with a channel.
+- Keep original evidence links, verification status, and drop reasons easy to inspect.
+- No external message or commercial commitment occurs without explicit founder approval.
+- Preserve LangGraph pause/resume, SQLite state, deterministic margin calculations, exports, and demo presets.
 
-## Components
+## Interaction and accessibility
 
-- **Primary pill (`.btn-primary`)**: the one orange action per screen; height 36px (44px touch), bold 12–13px white, ≤1px lift on hover, `scale(0.985)` press, graphite disabled fill (`#CBDCD7`). Never two primaries competing in one viewport region (repeated row actions like Save-per-outcome-card are row-local).
-- **Secondary pill (`.btn-secondary`)**: graphite `#DCE9E5`, white/12 border, near-white text; Fetch URL, Mark as Reviewed, Pitch Page.
-- **Filter/tab pills**: inactive = white/[0.035] fill + white/6 border, muted text; active = soft white (`#14213d`) fill with `#FFFFFF` text (Discovery tiers, Audit claim filters, Kits tabs, drawer tabs). Active nav rail item = white/9 pill, white icon/label, badge right-aligned.
-- **Panels (`.vault-panel` / `.paper-card`)**: 14–16px radius, gradient `#e5e5e5 → #ffffff`, white/8 border, inset top specular, soft black drop. One panel per idea; never card-in-card.
-- **KPI cards (Calculator)**: icon + sentence-case muted label, 32px white value (`stat-number`), mono subline with the real constraint (GP/signup, rev cap, max bounty). "Needs reach" is an honest empty state, never `unknown` grey text.
-- **Verdict segmented control (Approvals)**: Approve emerald solid / Override AI amber solid / Reject red solid when chosen (white text), graphite segments when not; decision-missing hint is amber, rationale/minutes errors turn red only after a commit attempt or user input.
-- **Tier chips & KPI band (Discovery)**: 29 real candidates as waffle cells (emerald/amber/red-45) with per-cell titles; tier words (`OVERLAP`, `ADJACENT`, `DROPPED`, `PASS`, `FLAGGED`) always accompany color.
-- **Verification seal**: dark disc, tier-colored arc + dashed orbit, centre = count + "of N verified" (never color alone).
-- **Inputs (`.input-clean`)**: inset `#FFFFFF`, white/12 border, orange focus ring; sliders thin track + orange thumb; selects inherit `color-scheme: dark`.
-
-## Do's and Don'ts
-
-- **Do** keep exactly one deep-teal primary action prominent per screen region; filters/tabs go white.
-- **Do** pair every verdict color with its word; label unverified data honestly (`unknown` reach shown as "Needs reach", stripped claims counted).
-- **Do** keep mono for measurement telemetry only; sentence-case sans for labels.
-- **Do** preserve reduced-motion fallbacks and AA contrast on every new surface (check orange text on panel, amber/red text on alpha fills).
-- **Don't** copy Vaulto finance widgets (balances, sparklines, fake % deltas) — translate the craft, keep ReachBridge facts.
-- **Don't** add violet/lavender, generic gradients, glow halos, or decorative motion (flowing edges, scanning sweeps beyond the dossier entrance).
-- **Don't** fabricate reach figures or auto-approve the human gate.
+Use restrained workspace transitions, clear selected and focus states, and progress feedback only while a scan is active. Clickable cards lift `2px` on hover where hover exists; compact buttons press to `0.96` over `150ms`. Honor reduced-motion preferences and keep hover travel off when reduction is requested. Keep navigation and dialogs keyboard operable, text contrast accessible, and interactive targets comfortable on touch screens. At tablet and mobile widths, stack the workflow in reading order and make candidate evidence a focused full-screen detail view.

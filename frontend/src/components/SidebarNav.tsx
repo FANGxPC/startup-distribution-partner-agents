@@ -2,20 +2,20 @@ import React, { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   Calculator,
-  ChevronRight,
   ClipboardCheck,
   Compass,
-  FlaskConical,
+  History,
   KeyRound,
   LayoutDashboard,
   Mail,
   Menu,
   PanelLeft,
+  ShieldCheck,
   SlidersHorizontal,
   UserCheck,
   X,
 } from "lucide-react";
-import type { WorkspaceId } from "../types";
+import type { ToolTab, WorkspaceId } from "../types";
 
 export interface SidebarNavProps {
   workspace: WorkspaceId;
@@ -28,11 +28,11 @@ export interface SidebarNavProps {
   approvedCount: number;
   auditCount: number;
   availableProviders: string[];
-  onOpenDemoEval: (tab?: "presets" | "trace" | "eval" | "keys") => void;
+  onOpenToolTab: (tab?: ToolTab) => void;
   onOpenGuardrails: () => void;
 }
 
-/** Minimal geometric bridge mark — arc deck with hangers on a deep emerald tile. */
+/** Minimal bridge mark — the connection at the centre of ReachBridge. */
 const BrandMark: React.FC<{ size?: number }> = ({ size = 32 }) => (
   <svg
     width={size}
@@ -42,10 +42,10 @@ const BrandMark: React.FC<{ size?: number }> = ({ size = 32 }) => (
     aria-hidden="true"
     className="shrink-0"
   >
-    <rect x="1" y="1" width="30" height="30" rx="8" fill="#24483C" />
-    <path d="M7 21c3-6 6-9 9-9s6 3 9 9" stroke="#54A88A" strokeWidth="2.2" strokeLinecap="round" />
-    <path d="M7 21h18" stroke="#EAF5F0" strokeWidth="2.2" strokeLinecap="round" />
-    <path d="M11 21v-4.5M16 21v-6.5M21 21v-4.5" stroke="#A7B4AC" strokeWidth="1.6" strokeLinecap="round" />
+    <rect x="1" y="1" width="30" height="30" rx="8" fill="#C8E0F4" />
+    <path d="M7 21c3-6 6-9 9-9s6 3 9 9" stroke="#7B68EE" strokeWidth="2.2" strokeLinecap="round" />
+    <path d="M7 21h18" stroke="#3F3F46" strokeWidth="2.2" strokeLinecap="round" />
+    <path d="M11 21v-4.5M16 21v-6.5M21 21v-4.5" stroke="#3F3F46" strokeWidth="1.6" strokeLinecap="round" />
   </svg>
 );
 
@@ -68,7 +68,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
   approvedCount,
   auditCount,
   availableProviders,
-  onOpenDemoEval,
+  onOpenToolTab,
   onOpenGuardrails,
 }) => {
   const awaitingHuman = status === "awaiting_human";
@@ -84,20 +84,20 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
     },
     {
       id: "discovery",
-      label: "Discovery",
+      label: "Find channels",
       Icon: Compass,
       badge: activeCandidatesCount || undefined,
     },
     {
       id: "checkpoint",
-      label: "Decision Desk",
+      label: "Review offers",
       Icon: UserCheck,
       badge: proposalsCount || undefined,
       paused: awaitingHuman,
     },
     {
       id: "kits",
-      label: "Partner Kits",
+      label: "Outreach drafts",
       Icon: Mail,
       badge: approvedCount || undefined,
     },
@@ -109,7 +109,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
     },
     {
       id: "breakeven",
-      label: "Negotiation Calculator",
+      label: "Offer calculator",
       Icon: Calculator,
     },
   ];
@@ -123,7 +123,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
     audit: 5,
   };
 
-  const isZeroKey = availableProviders.length === 0;
+  const noModelProvider = availableProviders.length === 0;
 
   const closeMobile = () => {
     setMobileOpen(false);
@@ -148,7 +148,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
 
   const sectionHeading = (text: string, first: boolean) => (
     <div
-      className={`px-3 ${first ? "pt-1" : "pt-4"} pb-2 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#8FA398]`}
+      className={`px-3 ${first ? "pt-1" : "pt-4"} pb-2 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#52525B]`}
     >
       {text}
     </div>
@@ -173,33 +173,36 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
             ? `Go to ${label} (press ${stepNo[id] ?? 6})`
             : `${label}${badge ? ` (${badge})` : ""}${paused ? " · Pending verdict" : ""} — press ${stepNo[id] ?? 6}`
         }
-        className={`group relative w-full h-10 rounded-lg flex items-center ${
-          opts.showLabel ? "justify-between px-3" : "justify-center"
-        } text-[14px] font-medium transition-colors cursor-pointer ${
-          active ? "text-[#FFFFFF]" : "text-[#A7B4AC] hover:text-white"
-        }`}
+        className={`group relative w-full h-10 rounded-full flex items-center ${opts.showLabel ? "justify-between px-3.5" : "justify-center"
+          } text-[14px] font-medium transition-colors cursor-pointer ${active ? "text-[#3F3F46] font-semibold" : "text-[#52525B] hover:text-[#3F3F46]"
+          }`}
       >
         {active &&
           (opts.animated ? (
             <motion.span
               layoutId="sidebar-active-pill"
               transition={{ type: "spring", stiffness: 420, damping: 34 }}
-              className="absolute inset-0 rounded-lg bg-[#24483C]"
+              className="absolute inset-0 rounded-full bg-[#C8E0F4]"
+              style={{ boxShadow: "var(--neu-control-pressed)" }}
               aria-hidden="true"
             />
           ) : (
-            <span className="absolute inset-0 rounded-lg bg-[#24483C]" aria-hidden="true" />
+            <span
+              className="absolute inset-0 rounded-full bg-[#C8E0F4]"
+              style={{ boxShadow: "var(--neu-control-pressed)" }}
+              aria-hidden="true"
+            />
           ))}
         {active && (
           <span
-            className="absolute left-0 inset-y-2 w-[2.5px] rounded-full bg-[#54A88A] z-10"
+            className="absolute left-1.5 inset-y-2.5 w-[3px] rounded-full bg-[#7B68EE] z-10"
             aria-hidden="true"
           />
         )}
 
         {!active && (
           <span
-            className="absolute inset-0 rounded-lg bg-white/[0.06] opacity-0 group-hover:opacity-100 transition-opacity"
+            className="absolute inset-0 rounded-full bg-[#DFE9F1]/60 opacity-0 group-hover:opacity-100 transition-opacity"
             aria-hidden="true"
           />
         )}
@@ -207,20 +210,18 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
         <span className="relative z-10 flex items-center gap-2.5 min-w-0">
           <Icon
             strokeWidth={1.75}
-            className={`w-[18px] h-[18px] shrink-0 transition-colors ${
-              paused
-                ? "text-[#E8B25A]"
-                : active
-                ? "text-[#54A88A]"
-                : "text-[#A7B4AC] group-hover:text-white"
-            }`}
+            className={`w-[18px] h-[18px] shrink-0 transition-colors ${paused
+              ? "text-[#7A4814]"
+              : active
+                ? "text-[#5342BD]"
+                : "text-[#52525B] group-hover:text-[#3F3F46]"
+              }`}
           />
           {opts.showLabel && stepNo[id] && (
             <span
               aria-hidden="true"
-              className={`tnum shrink-0 text-[10px] font-semibold w-3 text-center ${
-                active ? "text-[#54A88A]" : "text-[#5F7166]"
-              }`}
+              className={`tnum shrink-0 text-[10px] font-semibold w-3 text-center ${active ? "text-[#5342BD]" : "text-[#52525B]"
+                }`}
             >
               {stepNo[id]}
             </span>
@@ -230,20 +231,19 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
 
         {opts.showLabel && badge !== undefined && badge > 0 && (
           <span
-            className={`relative z-10 font-mono text-[11px] px-1.5 py-0.5 rounded-md border tnum ${
-              paused
-                ? "bg-[#9A621F]/20 border-[#E8B25A]/40 text-[#E8B25A] font-semibold"
-                : active
-                ? "bg-[#54A88A]/15 border-[#54A88A]/35 text-[#9FD8C0] font-semibold"
-                : "bg-white/[0.04] border-white/[0.12] text-[#A7B4AC]"
-            }`}
+            className={`relative z-10 font-mono text-[11px] px-1.5 py-0.5 rounded-full border tnum ${paused
+              ? "bg-[#F7EBDD] border-[#7A4814]/35 text-[#7A4814] font-semibold"
+              : active
+                ? "bg-[#E8E8E8] border-[rgba(63,63,70,0.14)] text-[#5342BD] font-semibold"
+                : "bg-[#E8E8E8] border-[rgba(63,63,70,0.12)] text-[#52525B]"
+              }`}
           >
             {badge}
           </span>
         )}
 
         {!opts.showLabel && badge !== undefined && badge > 0 && (
-          <span className="z-10 absolute bottom-1 right-1 font-mono text-[9px] font-bold text-[#E8B25A] tnum">
+          <span className="z-10 absolute bottom-1 right-1 font-mono text-[9px] font-bold text-[#7A4814] tnum">
             {badge}
           </span>
         )}
@@ -253,8 +253,8 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
             className="z-10 absolute top-1.5 right-1.5 flex h-2 w-2"
             aria-label="Awaiting human verdict"
           >
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#E8B25A] opacity-75" />
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-[#E8B25A]" />
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#7A4814] opacity-50" />
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-[#7A4814]" />
           </span>
         )}
       </button>
@@ -276,8 +276,8 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
   const renderSystemBlock = (showLabel: boolean, onNavigate?: () => void) => (
     <div className="space-y-1">
       {showLabel && (
-        <div className="px-3 pt-1 pb-2 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#8FA398]">
-          System
+        <div className="px-3 pt-1 pb-2 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#52525B]">
+          Settings
         </div>
       )}
       <button
@@ -286,73 +286,61 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
           onOpenGuardrails();
           onNavigate?.();
         }}
-        aria-label="Target and Limits"
-        title={!showLabel ? "Target & Guardrails" : undefined}
-        className={`w-full h-10 rounded-lg flex items-center ${
-          showLabel ? "gap-2.5 px-3" : "justify-center"
-        } text-[13.5px] font-medium text-[#A7B4AC] hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer`}
+        aria-label="Startup setup and offer limits"
+        title={!showLabel ? "Startup setup" : undefined}
+        className={`w-full h-10 rounded-full flex items-center ${showLabel ? "gap-2.5 px-3.5" : "justify-center"
+          } text-[13.5px] font-medium text-[#52525B] hover:text-[#3F3F46] hover:bg-[#DFE9F1]/60 transition-colors cursor-pointer`}
       >
-        <SlidersHorizontal strokeWidth={1.75} className="w-[18px] h-[18px] shrink-0 text-[#A7B4AC]" />
-        {showLabel && <span className="truncate">Target &amp; Limits</span>}
+        <SlidersHorizontal strokeWidth={1.75} className="w-[18px] h-[18px] shrink-0 text-[#52525B]" />
+        {showLabel && <span className="truncate">Startup setup</span>}
       </button>
-
-      {showLabel ? (
-        <button
-          type="button"
-          onClick={() => {
-            onOpenDemoEval("presets");
-            onNavigate?.();
-          }}
-          aria-label="AI Usage and Disclosure — demo snapshot, pipeline trace and evaluation"
-          className="w-full text-left rounded-xl border border-white/[0.08] bg-[#1E2F28] p-3 flex items-center gap-2.5 hover:border-[#54A88A]/40 transition-colors cursor-pointer"
-        >
-          <span className="w-8 h-8 rounded-lg bg-[#24483C] border border-white/[0.06] flex items-center justify-center shrink-0">
-            <FlaskConical strokeWidth={1.75} className="w-4 h-4 text-[#54A88A]" />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-[13px] font-semibold text-white">AI Usage &amp; Disclosure</span>
-            <span className="block text-[11.5px] leading-snug text-[#A7B4AC] mt-0.5">
-              Demo snapshot, pipeline trace, eval — $0.00 AI spend
-            </span>
-          </span>
-          <ChevronRight className="w-4 h-4 shrink-0 text-[#A7B4AC]" />
-        </button>
-      ) : (
-        <button
-          type="button"
-          onClick={() => {
-            onOpenDemoEval("presets");
-            onNavigate?.();
-          }}
-          aria-label="Demo and Eval"
-          title="Demo, Pipeline Trace & Evaluation"
-          className="w-full h-10 rounded-lg flex items-center justify-center text-[#A7B4AC] hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
-        >
-          <FlaskConical strokeWidth={1.75} className="w-[18px] h-[18px] shrink-0 text-[#A7B4AC]" />
-        </button>
-      )}
 
       <button
         type="button"
         onClick={() => {
-          onOpenDemoEval("keys");
+          onOpenToolTab("runs");
           onNavigate?.();
         }}
-        aria-label={`Model Keys — ${isZeroKey ? "zero-key mode active" : `active: ${availableProviders.join(", ")}`}`}
-        title={!showLabel ? `Provider Keys (${isZeroKey ? "Zero-Key Mode" : availableProviders.join(", ")})` : undefined}
-        className={`relative w-full h-10 rounded-lg flex items-center ${
-          showLabel ? "justify-between px-3" : "justify-center"
-        } text-[13.5px] font-medium text-[#A7B4AC] hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer`}
+        aria-label="Saved scans"
+        title={!showLabel ? "Saved scans" : undefined}
+        className={`w-full h-10 rounded-full flex items-center ${showLabel ? "gap-2.5 px-3.5" : "justify-center"} text-[13.5px] font-medium text-[#52525B] hover:text-[#3F3F46] hover:bg-[#DFE9F1]/60 transition-colors cursor-pointer`}
+      >
+        <History strokeWidth={1.75} className="w-[18px] h-[18px] shrink-0 text-[#52525B]" />
+        {showLabel && <span className="truncate">Saved scans</span>}
+      </button>
+
+      <button
+        type="button"
+        onClick={() => {
+          onOpenToolTab("disclosure");
+          onNavigate?.();
+        }}
+        aria-label="AI disclosure and data use"
+        title={!showLabel ? "AI disclosure and data use" : undefined}
+        className={`w-full h-10 rounded-full flex items-center ${showLabel ? "gap-2.5 px-3.5" : "justify-center"} text-[13.5px] font-medium text-[#52525B] hover:text-[#3F3F46] hover:bg-[#DFE9F1]/60 transition-colors cursor-pointer`}
+      >
+        <ShieldCheck strokeWidth={1.75} className="w-[18px] h-[18px] shrink-0 text-[#52525B]" />
+        {showLabel && <span className="truncate">AI disclosure</span>}
+      </button>
+
+      <button
+        type="button"
+        onClick={() => {
+          onOpenToolTab("model");
+          onNavigate?.();
+        }}
+        aria-label={`Model setup — ${noModelProvider ? "no model connected" : `connected: ${availableProviders.join(", ")}`}`}
+        title={!showLabel ? `Model setup (${noModelProvider ? "no model connected" : availableProviders.join(", ")})` : undefined}
+        className={`relative w-full h-10 rounded-full flex items-center ${showLabel ? "justify-between px-3.5" : "justify-center"
+          } text-[13.5px] font-medium text-[#52525B] hover:text-[#3F3F46] hover:bg-[#DFE9F1]/60 transition-colors cursor-pointer`}
       >
         <span className="flex items-center gap-2.5 min-w-0">
-          <KeyRound strokeWidth={1.75} className="w-[18px] h-[18px] shrink-0 text-[#A7B4AC]" />
-          {showLabel && <span className="truncate">Model Keys</span>}
+          <KeyRound strokeWidth={1.75} className="w-[18px] h-[18px] shrink-0 text-[#52525B]" />
+          {showLabel && <span className="truncate">Model setup</span>}
         </span>
         <span
           className={`w-2 h-2 rounded-full ${
-            isZeroKey
-              ? "bg-[#E8B25A] shadow-[0_0_8px_rgba(232,178,90,0.5)]"
-              : "bg-[#54A88A] shadow-[0_0_8px_rgba(84,168,138,0.6)]"
+            noModelProvider ? "bg-[#7A4814]" : "bg-[#066747]"
           } ${showLabel ? "" : "absolute top-2 right-2"}`}
         />
       </button>
@@ -361,23 +349,21 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
 
   return (
     <>
-      {/* Desktop Rail — fixed 248px expanded / 72px collapsed */}
+      {/* Desktop Rail — 248px expanded / 72px collapsed */}
       <aside
-        className={`hidden lg:flex flex-col shrink-0 bg-[#17231F] h-screen sticky top-0 transition-[width] duration-200 ease-out z-20 ${
-          expanded ? "w-[248px]" : "w-[72px]"
-        }`}
+        className={`hidden lg:flex flex-col shrink-0 bg-[#E8E8E8] h-screen sticky top-0 transition-[width] duration-200 ease-out z-20 border-r border-[rgba(63,63,70,0.12)] ${expanded ? "w-[248px]" : "w-[72px]"
+          }`}
       >
         <div className="flex-1 min-h-0 overflow-y-auto px-3 pt-4 pb-2">
-          {/* Brand + collapse toggle */}
           <div className={`flex items-center h-11 ${expanded ? "justify-between px-1" : "justify-center"}`}>
             {expanded ? (
               <div className="flex items-center gap-2.5 min-w-0">
                 <BrandMark size={32} />
                 <div className="flex flex-col leading-tight min-w-0">
-                  <span className="font-display text-[16px] font-semibold tracking-tight text-white truncate">
+                  <span className="font-display text-[16px] font-semibold tracking-tight text-[#3F3F46] truncate">
                     ReachBridge
                   </span>
-                  <span className="text-[11px] text-[#A7B4AC] truncate">Partner desk</span>
+                  <span className="text-[11px] text-[#52525B] truncate">Partner desk</span>
                 </div>
               </div>
             ) : null}
@@ -388,7 +374,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
               aria-expanded={expanded}
               title={expanded ? "Collapse navigation rail" : "Expand navigation rail (ReachBridge)"}
               aria-label={expanded ? "Collapse navigation rail" : "Expand navigation rail"}
-              className="w-8 h-8 rounded-lg flex items-center justify-center text-[#A7B4AC] hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer shrink-0"
+              className="w-8 h-8 rounded-full flex items-center justify-center text-[#52525B] hover:text-[#3F3F46] hover:bg-[#DFE9F1]/60 transition-colors cursor-pointer shrink-0"
             >
               {expanded ? <PanelLeft strokeWidth={1.75} className="w-[18px] h-[18px]" /> : <BrandMark size={28} />}
             </button>
@@ -397,26 +383,27 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
           <div className="mt-2">{renderNav(expanded, true)}</div>
         </div>
 
-        {/* Bottom-anchored system block */}
-        <div className="shrink-0 px-3 pb-3 pt-2 border-t border-white/[0.07]">
+        <div className="shrink-0 px-3 pb-3 pt-2 border-t border-[rgba(63,63,70,0.12)]">
           {renderSystemBlock(expanded)}
         </div>
       </aside>
 
-      {/* Mobile top bar (< lg) — brand, utilities, drawer trigger */}
-      <div className="lg:hidden bg-[#17231F] sticky top-0 z-30 flex h-14 items-center justify-between gap-2 px-3">
+      {/* Mobile top bar (< lg) */}
+      <div className="lg:hidden bg-[#E8E8E8] sticky top-0 z-30 flex h-14 items-center justify-between gap-2 px-3 border-b border-[rgba(63,63,70,0.12)]">
         <div className="flex items-center gap-2.5 min-w-0">
           <BrandMark size={30} />
-          <span className="font-display text-[15px] font-semibold tracking-tight text-white truncate">ReachBridge</span>
+          <span className="font-display text-[15px] font-semibold tracking-tight text-[#3F3F46] truncate">
+            ReachBridge
+          </span>
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
             onClick={onOpenGuardrails}
-            aria-label="Target and Limits"
-            className="px-2.5 py-1.5 rounded-lg border border-white/[0.14] text-[11px] font-medium text-[#A7B4AC] hover:text-white flex items-center gap-1 cursor-pointer whitespace-nowrap transition-colors"
+            aria-label="Startup setup and offer limits"
+            className="btn-secondary h-9 px-3 text-[11px] font-medium flex items-center gap-1 cursor-pointer whitespace-nowrap"
           >
-            <SlidersHorizontal strokeWidth={1.75} className="w-3.5 h-3.5 shrink-0" /> Limits
+            <SlidersHorizontal strokeWidth={1.75} className="w-3.5 h-3.5 shrink-0" /> Setup
           </button>
           <button
             type="button"
@@ -425,9 +412,9 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
             aria-expanded={mobileOpen}
             aria-controls="rb-mobile-nav"
             aria-label="Open navigation"
-            className="w-9 h-9 rounded-lg border border-white/[0.14] flex items-center justify-center text-[#A7B4AC] hover:text-white cursor-pointer transition-colors"
+            className="btn-secondary w-9 h-9 flex items-center justify-center cursor-pointer"
           >
-            <Menu strokeWidth={1.75} className="w-5 h-5 text-[#A7B4AC]" aria-hidden="true" />
+            <Menu strokeWidth={1.75} className="w-5 h-5 text-[#52525B]" aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -444,7 +431,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.18, ease: "easeOut" }}
-              className="absolute inset-0 bg-black/55 cursor-default"
+              className="absolute inset-0 bg-[#3F3F46]/20 cursor-default"
             />
             <motion.div
               id="rb-mobile-nav"
@@ -457,12 +444,13 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
               animate={{ x: 0 }}
               exit={{ x: -284 }}
               transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-              className="absolute inset-y-0 left-0 w-[248px] max-w-[85vw] bg-[#17231F] flex flex-col outline-none"
+              className="absolute inset-y-0 left-0 w-[248px] max-w-[85vw] bg-[#E8E8E8] flex flex-col outline-none"
+              style={{ boxShadow: "10px 10px 30px #D0D0D0" }}
             >
               <div className="flex items-center justify-between px-4 pt-4 pb-2 shrink-0">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <BrandMark size={30} />
-                  <span className="font-display text-[15px] font-semibold tracking-tight text-white truncate">
+                  <span className="font-display text-[15px] font-semibold tracking-tight text-[#3F3F46] truncate">
                     ReachBridge
                   </span>
                 </div>
@@ -470,23 +458,23 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
                   type="button"
                   onClick={closeMobile}
                   aria-label="Close navigation"
-                  className="w-9 h-9 rounded-lg flex items-center justify-center text-[#A7B4AC] hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer shrink-0"
+                  className="w-9 h-9 rounded-full flex items-center justify-center text-[#52525B] hover:text-[#3F3F46] hover:bg-[#DFE9F1]/60 transition-colors cursor-pointer shrink-0"
                 >
                   <X strokeWidth={1.75} className="w-5 h-5" aria-hidden="true" />
                 </button>
               </div>
 
-              <div className="flex-1 min-h-0 overflow-y-auto px-3 pb-2">
-                {renderNav(true, false, closeMobile)}
-              </div>
+                            <div className="flex-1 min-h-0 overflow-y-auto px-3 pb-2">
+                              {renderNav(true, false, closeMobile)}
+                            </div>
 
-              <div className="shrink-0 px-3 pb-3 pt-2 border-t border-white/[0.07]">
-                {renderSystemBlock(true, closeMobile)}
-              </div>
-            </motion.div>
-          </div>
+                            <div className="shrink-0 px-3 pb-3 pt-2 border-t border-[rgba(63,63,70,0.12)]">
+                              {renderSystemBlock(true, closeMobile)}
+                            </div>
+                          </motion.div>
+                        </div>
         )}
-      </AnimatePresence>
-    </>
-  );
+                      </AnimatePresence>
+                    </>
+                    );
 };

@@ -1,45 +1,51 @@
-/* ReachBridge — Vaulto mist workbench · all colour/type through :root tokens · mono is telemetry material (HTTP, CPA, timestamps), never costume */
+/* ReachBridge soft UI system; mono is reserved for measured data and telemetry. */
 @import "tailwindcss";
 @import "@xyflow/react/dist/style.css";
 
 @theme {
-  --font-sans: "Geist", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Geist", "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Inter", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 @layer base {
   :root {
     color-scheme: light;
-    /* Warm light system — canvas #f8f8f5, snow-white surfaces,
-       midnight navy ink #17243d, restrained emerald #0f766e accent,
-       muted amber pending, soft red unsafe. Secondary text is
-       muted slate #5c6770 (AA on every surface); #679436 sage is
-       graphical only. */
-    --bg-canvas: #f8f8f5;
-    --bg-rail: #f1efe9;
-    --bg-surface: #f5f4f0;
-    --bg-surface-elevated: #e7e3d8;
-    --bg-surface-hover: #dcd8cb;
-
-    --ink: #17243d;
-    --ink-secondary: #5c6770;
-    --ink-muted: #5c6770;
-
-    --border-subtle: rgba(23, 36, 61, 0.10);
-    --border-strong: rgba(23, 36, 61, 0.20);
-
-    /* Midnight navy is the single primary action colour; emerald
-       is reserved for focus and verified/safe state. */
-    --accent-brand: #17243d;
-    --accent-brand-deep: #000000;
-    --accent-brand-ink: #0f766e;
-    --accent-brand-bright: #0f766e;
-    --accent-brand-tint: rgba(23, 36, 61, 0.08);
-    --accent-emerald: #1FA36B;
-    --accent-amber: #9A621F;
-    --accent-danger: #D63A2A;
-    --accent-cyan: #679436;
+    --neu-base: #E8E8E8;
+    --neu-highlight: #FFFFFF;
+    --neu-shadow: #D0D0D0;
+    --neu-blue: #C8E0F4;
+    --neu-pink: #F5E0E8;
+    --neu-violet: #7B68EE;
+    --ink-heading: #3F3F46;
+    --ink-body: #52525B;
+    --ink-muted: #52525B;
+    --brand-link: #5342BD;
+    --state-verified: #066747;
+    --state-caution: #7A4814;
+    --state-blocked: #A61F15;
+    --state-verified-soft: #E4F0E9;
+    --state-caution-soft: #F7EBDD;
+    --state-blocked-soft: #F5E4E2;
+    --neu-hairline: rgba(63, 63, 70, 0.12);
+    --bg-canvas: var(--neu-base);
+    --bg-rail: var(--neu-base);
+    --bg-surface: var(--neu-base);
+    --bg-surface-elevated: var(--neu-base);
+    --bg-surface-hover: #DFE9F1;
+    --ink: var(--ink-heading);
+    --ink-secondary: var(--ink-body);
+    --border-subtle: var(--neu-hairline);
+    --border-strong: #85858E;
+    --accent-brand: var(--brand-link);
+    --accent-brand-deep: #4435A2;
+    --accent-brand-ink: var(--brand-link);
+    --accent-brand-bright: var(--neu-violet);
+    --accent-brand-tint: var(--neu-blue);
+    --accent-emerald: var(--state-verified);
+    --accent-amber: var(--state-caution);
+    --accent-danger: var(--state-blocked);
+    --accent-cyan: var(--neu-blue);
 
   }
 
@@ -49,16 +55,10 @@
   }
 
   body {
-    font-family: "Geist", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
     font-variant-numeric: tabular-nums;
-    /* Mist canvas — static layered gradient, deep enough at the edges
-       that white panels read as raised surfaces. No photo, no fixed
-       attachment (both forced full-viewport repaints). */
-    background-image:
-      radial-gradient(ellipse 80% 52% at 50% -20%, rgba(252, 252, 252, 0.85), transparent 62%),
-      radial-gradient(ellipse 55% 40% at 92% -10%, rgba(15, 118, 110, 0.07), transparent 60%),
-      linear-gradient(178deg, #f8f8f5 0%, #f3f2ec 48%, #eceae3 100%);
+    background-image: none;
     color: var(--ink);
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
@@ -80,14 +80,14 @@
   }
 
   ::selection {
-    background: rgba(15, 118, 110, 0.18);
-    color: #000000;
+    background: var(--neu-blue);
+    color: var(--ink-heading);
   }
 }
 
 /* A quiet fixed-rem type scale for the workbench */
 .display-xl {
-  font-family: "Geist", "Inter", sans-serif;
+  font-family: "Inter", system-ui, sans-serif;
   font-size: 3rem;
   line-height: 0.98;
   font-weight: 700;
@@ -96,7 +96,7 @@
 }
 
 .display-lg {
-  font-family: "Geist", "Inter", sans-serif;
+  font-family: "Inter", system-ui, sans-serif;
   font-size: 2.125rem;
   line-height: 1.04;
   font-weight: 600;
@@ -105,7 +105,7 @@
 }
 
 .stat-number {
-  font-family: "Geist", "Inter", sans-serif;
+  font-family: "Inter", system-ui, sans-serif;
   font-size: 2.125rem;
   line-height: 1;
   font-weight: 700;
@@ -117,9 +117,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Solid zones — opaque surfaces, no backdrop blur (perf).
-   Rail sits deepest, list panes one step lighter, dossier is the
-   white reading sheet: three zones read at a glance. */
+/* Opaque work zones share the neumorphic canvas; depth comes from paired shadows. */
 .paper-shell {
   background: var(--bg-rail);
 }
@@ -128,7 +126,7 @@
   background: #f5f4f0;
 }
 
-/* Dossier page: white sheet under the masthead — the focal surface. */
+/* Evidence inspector: a raised sheet over the candidate workspace. */
 .dossier-stage {
   background: #ffffff;
 }
@@ -142,7 +140,7 @@
   border-radius: 10px;
 }
 
-/* Vaulto panel: the raised dashboard surface (KPI cards, chart decks). */
+/* Raised dashboard surface for panels, charts, and review decks. */
 .vault-panel {
   background: #ffffff;
   border: 1px solid rgba(23, 36, 61, 0.1);
@@ -219,29 +217,29 @@
 /* Highlighted competitor keyword inside verbatim quotes */
 mark.competitor-mark {
   background: rgba(240, 184, 126, 0.35);
-  color: #8A551C;
+  color: #7A4814;
   border-bottom: 1.5px solid #9A621F;
   border-radius: 3px;
   padding: 0 4px;
   font-weight: 600;
 }
 
-/* Break-even heatmap triads calibrated for AA on graphite */
+/* Break-even heatmap cells pair semantic fills with high-contrast status inks. */
 .heatmap-cell-safe {
   background: rgba(62, 207, 142, 0.13);
-  color: #0B7A55;
+  color: #066747;
   border-color: rgba(62, 207, 142, 0.38);
 }
 
 .heatmap-cell-warn {
   background: rgba(240, 184, 126, 0.13);
-  color: #8A551C;
+  color: #7A4814;
   border-color: rgba(240, 184, 126, 0.38);
 }
 
 .heatmap-cell-danger {
   background: rgba(214, 58, 42, 0.13);
-  color: #C22E1E;
+  color: #A61F15;
   border-color: rgba(214, 58, 42, 0.36);
 }
 
@@ -283,7 +281,7 @@ mark.competitor-mark {
   color: #5C766F;
 }
 
-/* Range sliders: thin graphite track, signal-orange thumb */
+/* Range sliders use the same inset track and violet thumb as other controls. */
 input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
@@ -327,7 +325,7 @@ input[type="range"]::-moz-range-track {
   background: rgba(23, 36, 61, 0.18);
 }
 
-/* Primary pill — the single deep-teal action on any screen (Vaulto "Add Funds"). */
+/* Primary controls use stronger raised depth and sink inward when pressed. */
 .btn-primary {
   background: #17243d;
   color: #ffffff;
@@ -571,78 +569,6 @@ input[type="range"]::-moz-range-track {
   }
 }
 
-/* ---------------------------------- Intro --------------------------------- */
-.intro-grid {
-  background-image:
-    linear-gradient(rgba(23, 36, 61, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(23, 36, 61, 0.06) 1px, transparent 1px);
-  background-size: 56px 56px;
-  mask-image: radial-gradient(ellipse 70% 65% at 50% 45%, #000 25%, transparent 78%);
-  -webkit-mask-image: radial-gradient(ellipse 70% 65% at 50% 45%, #000 25%, transparent 78%);
-}
-
-.intro-aurora {
-  background:
-    radial-gradient(ellipse 55% 45% at 16% 8%, rgba(23, 36, 61, 0.2), transparent 62%),
-    radial-gradient(ellipse 44% 38% at 86% 88%, rgba(62, 207, 142, 0.1), transparent 62%),
-    radial-gradient(ellipse 60% 45% at 50% 118%, rgba(240, 184, 126, 0.18), transparent 62%);
-  animation: intro-drift 9s ease-in-out infinite alternate;
-}
-
-.intro-dot {
-  animation: intro-dot-pulse 1.6s ease-in-out infinite;
-}
-
-@keyframes intro-dot-pulse {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.28);
-  }
-}
-
-@keyframes intro-drift {
-  from {
-    transform: scale(1) translate3d(0, 0, 0);
-  }
-  to {
-    transform: scale(1.06) translate3d(-1.5%, -1%, 0);
-  }
-}
-
-.intro-scanline {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 1px;
-  top: 0;
-  background: linear-gradient(90deg, transparent, rgba(23, 36, 61, 0.6), rgba(62, 207, 142, 0.4), transparent);
-  box-shadow: 0 0 26px 3px rgba(23, 36, 61, 0.14);
-  animation: intro-scan 2.1s cubic-bezier(0.4, 0, 0.2, 1) both;
-  pointer-events: none;
-}
-
-@keyframes intro-scan {
-  0% {
-    top: 0%;
-    opacity: 0;
-  }
-  12% {
-    opacity: 0.85;
-  }
-  100% {
-    top: 100%;
-    opacity: 0;
-  }
-}
-
-.intro-outline {
-  color: transparent;
-  -webkit-text-stroke: 1.5px rgba(23, 36, 61, 0.38);
-}
-
 /* ------------------------------- Seal / scan ------------------------------ */
 .seal-arc {
   animation: seal-draw 1.15s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -721,68 +647,6 @@ input[type="range"]::-moz-range-track {
   }
 }
 
-/* ------------------------------- Telemetry clock ---------------------------- */
-.signal-bars {
-  display: inline-flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 10px;
-  color: #5c6770;
-}
-
-.signal-bars i {
-  display: block;
-  width: 2px;
-  border-radius: 1px;
-  background: currentColor;
-  height: 3px;
-  opacity: 0.6;
-}
-
-.signal-bars i:nth-child(2) {
-  height: 6px;
-}
-
-.signal-bars i:nth-child(3) {
-  height: 9px;
-}
-
-.signal-bars i:nth-child(4) {
-  height: 5px;
-}
-
-.signal-bars.is-live {
-  color: #0B7A55;
-}
-
-.signal-bars.is-live i {
-  animation: signal-jump 1.1s ease-in-out infinite;
-}
-
-.signal-bars.is-live i:nth-child(2) {
-  animation-delay: 0.14s;
-}
-
-.signal-bars.is-live i:nth-child(3) {
-  animation-delay: 0.28s;
-}
-
-.signal-bars.is-live i:nth-child(4) {
-  animation-delay: 0.42s;
-}
-
-@keyframes signal-jump {
-  0%,
-  100% {
-    opacity: 0.45;
-    transform: scaleY(0.6);
-  }
-  50% {
-    opacity: 1;
-    transform: scaleY(1);
-  }
-}
-
 /* ------------------------------- Verdict stamp ---------------------------- */
 .verdict-stamp {
   border: 1px solid transparent;
@@ -840,7 +704,7 @@ input[type="range"]::-moz-range-track {
   filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
 }
 
-/* ReactFlow graphite calibration */
+/* ReactFlow soft surface calibration */
 .react-flow {
   color-scheme: light;
   background-color: transparent;
@@ -854,7 +718,7 @@ input[type="range"]::-moz-range-track {
   box-shadow: 0 10px 26px -18px rgba(0, 0, 0, 0.8) !important;
   border-radius: 8px !important;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border: 1px solid rgba(23, 36, 61, 0.14) !important;
 }
 
 .react-flow__controls button {
@@ -869,7 +733,7 @@ input[type="range"]::-moz-range-track {
   color: #17243d !important;
 }
 
-/* Custom graphite scrollbars */
+/* Soft neutral scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -967,16 +831,11 @@ html {
   .seal-orbit,
   .seal-node,
   .scan-sweep,
-  .intro-aurora,
-  .intro-dot,
-  .intro-scanline,
-  .signal-bars i,
   .timeline-flow,
   .radar-deck .radar-sweep {
     animation: none !important;
   }
 
-  .intro-scanline,
   .scan-sweep {
     opacity: 0;
   }
@@ -993,3 +852,438 @@ html {
   }
 }
 
+
+/* Neumorphic workspace system: depth stays quiet so evidence remains the focus. */
+.app-shell {
+  --neu-raised:
+    -10px -10px 30px var(--neu-highlight),
+    10px 10px 30px var(--neu-shadow);
+  --neu-raised-soft:
+    -6px -6px 18px var(--neu-highlight),
+    6px 6px 18px var(--neu-shadow);
+  --neu-pressed:
+    inset 5px 5px 15px var(--neu-shadow),
+    inset -5px -5px 15px var(--neu-highlight);
+  --neu-control-raised:
+    -3px -3px 8px var(--neu-highlight),
+    3px 3px 8px var(--neu-shadow);
+  --neu-control-pressed:
+    inset 2px 2px 4px rgba(208, 208, 208, 0.65),
+    inset -2px -2px 4px rgba(255, 255, 255, 0.95);
+  --neu-hover:
+    -12px -12px 32px var(--neu-highlight),
+    12px 12px 32px var(--neu-shadow);
+  --neu-control-hover:
+    -5px -5px 12px var(--neu-highlight),
+    5px 5px 12px var(--neu-shadow);
+  --color-bg-canvas: var(--neu-base);
+  --color-bg-surface: var(--neu-base);
+  --color-bg-inset: #E1E1E3;
+  --color-text-primary: var(--ink-heading);
+  --color-text-secondary: var(--ink-body);
+  --color-text-muted: var(--ink-muted);
+  --color-text-link: var(--brand-link);
+  --color-border: var(--neu-hairline);
+  --color-control-edge: #82828A;
+  --color-accent: #5342BD;
+  --color-verified: var(--state-verified);
+  --color-caution: var(--state-caution);
+  --color-blocked: var(--state-blocked);
+  background: var(--neu-base);
+  color: var(--ink-heading);
+  font-family: "Inter", system-ui, sans-serif;
+  line-height: 1.55;
+}
+
+/* Shared neutral ground; panels rise and inputs sink from this same surface. */
+.app-shell .paper-shell,
+.app-shell .paper-pane,
+.app-shell .dossier-stage,
+.app-shell .discovery-inspector,
+.app-shell .neu-network-canvas {
+  background-color: var(--neu-base) !important;
+  color: var(--ink-heading);
+}
+.app-shell .paper-shell {
+  box-shadow: inset -1px -1px 2px rgba(255, 255, 255, 0.42);
+}
+.app-shell .paper-pane {
+  box-shadow: var(--neu-pressed);
+}
+.app-shell .paper-card,
+.app-shell .vault-panel {
+  background: var(--neu-base) !important;
+  border: 1px solid transparent !important;
+  border-radius: 16px !important;
+  box-shadow: var(--neu-raised-soft) !important;
+}
+.app-shell .vault-panel { box-shadow: var(--neu-raised) !important; }
+.app-shell .vault-inset {
+  background: var(--neu-base) !important;
+  border: 1px solid transparent !important;
+  border-radius: 12px !important;
+  box-shadow: var(--neu-pressed) !important;
+}
+.app-shell .masthead-glow { border-color: var(--neu-hairline); }
+.app-shell .masthead-glow::after,
+.app-shell .spotlight-card::before { display: none !important; }
+.app-shell .discovery-inspector {
+  border: 0 !important;
+  border-radius: 20px 0 0 20px !important;
+  box-shadow: -10px -10px 30px var(--neu-highlight), 10px 10px 30px var(--neu-shadow) !important;
+  overscroll-behavior: contain;
+}
+.app-shell .discovery-inspector::backdrop { background: rgba(63, 63, 70, 0.2); }
+
+/* Large status surfaces stay neutral; color is limited to a slim rail and title. */
+.app-shell .status-callout,
+.app-shell .decision-brief-card {
+  position: relative;
+  overflow: hidden;
+  background: var(--neu-base) !important;
+  border: 1px solid transparent !important;
+  border-radius: 16px !important;
+  box-shadow: var(--neu-raised-soft) !important;
+  color: var(--ink-body) !important;
+}
+.app-shell .status-callout { padding-left: 18px; }
+.app-shell .status-callout::before,
+.app-shell .decision-brief-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 3px;
+  border-radius: 0 999px 999px 0;
+  background: var(--status-accent, var(--brand-link));
+}
+.app-shell .status-callout--caution,
+.app-shell .decision-brief-card--caution { --status-accent: var(--state-caution); }
+.app-shell .status-callout--verified,
+.app-shell .decision-brief-card--verified { --status-accent: var(--state-verified); }
+.app-shell .status-callout--blocked,
+.app-shell .decision-brief-card--blocked { --status-accent: var(--state-blocked); }
+.app-shell .status-callout__title { color: var(--status-accent) !important; }
+.app-shell .decision-brief-card__title { color: var(--status-accent) !important; }
+.app-shell .decision-brief-card ul { color: var(--ink-body) !important; }
+
+/* Small pastel tiles carry navigation and product identity; large surfaces stay neutral. */
+.app-shell .neu-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  box-shadow: var(--neu-raised-soft);
+}
+.app-shell .neu-chip--blue { background: var(--neu-blue) !important; }
+.app-shell .neu-chip--pink { background: var(--neu-pink) !important; }
+
+/* Purpose-built graph and workflow elements follow the same raised / pressed language. */
+.app-shell .neu-network-canvas {
+  border: 1px solid transparent !important;
+  border-radius: 16px !important;
+  box-shadow: var(--neu-pressed) !important;
+}
+.app-shell .neu-network-node,
+.app-shell .neu-flow-step {
+  background: var(--neu-base) !important;
+  border: 1px solid transparent !important;
+  border-radius: 14px !important;
+  color: var(--ink-heading) !important;
+  box-shadow: var(--neu-raised-soft) !important;
+}
+.app-shell .neu-network-node--target { background: var(--neu-blue) !important; }
+.app-shell .neu-network-node--selected {
+  background: #DFE9F1 !important;
+  box-shadow: var(--neu-pressed), 0 0 0 1px rgba(83,66,189,0.45) !important;
+}
+.app-shell .neu-network-node--green {
+  background: var(--state-verified-soft) !important;
+  color: var(--state-verified) !important;
+}
+.app-shell .neu-network-node--amber {
+  background: var(--state-caution-soft) !important;
+  color: var(--state-caution) !important;
+}
+.app-shell .neu-network-node--red {
+  background: var(--state-blocked-soft) !important;
+  color: var(--state-blocked) !important;
+}
+
+/* Bring legacy color utilities onto explicit semantic roles. */
+.app-shell [class~="bg-white"],
+.app-shell [class~="bg-[#ffffff]"],
+.app-shell [class~="bg-[#FFFFFF]"],
+.app-shell [class*="bg-[#e8e8e8]"],
+.app-shell [class*="bg-[#eeeeee]"],
+.app-shell [class*="bg-[#e3e3e3]"],
+.app-shell [class*="bg-[#f8f8f5]"],
+.app-shell [class*="bg-[#f5f4f0]"],
+.app-shell [class*="bg-[#F6F8F5]"],
+.app-shell [class*="bg-[#F0F2EE]"],
+.app-shell [class*="bg-[#F8F8F5]"],
+.app-shell [class*="bg-[#e9e6dd]"],
+.app-shell [class*="bg-[#dedede]"],
+.app-shell [class*="bg-[#f5f1e8]"],
+.app-shell [class*="bg-slate-"] {
+  background-color: var(--neu-base) !important;
+}
+.app-shell [class*="bg-[#e7e3d8]"] {
+  background-color: #D0D0D0 !important;
+}
+.app-shell [class*="bg-[#E4ECE7]"],
+.app-shell [class*="bg-[#e4ece7]"],
+.app-shell [class*="bg-[#eaf2ed]"],
+.app-shell [class*="bg-[#EAF2ED]"],
+.app-shell [class*="bg-[#e8f2ed]"],
+.app-shell [class*="bg-[#e9f2ec]"] {
+  background-color: var(--neu-blue) !important;
+  box-shadow: var(--neu-pressed) !important;
+}
+.app-shell [class*="bg-[#E1F1EA]"] { background-color: var(--state-verified-soft) !important; }
+.app-shell [class*="bg-[#FBF2DF]"],
+.app-shell [class*="bg-[#F7EBDD]"] { background-color: var(--state-caution-soft) !important; }
+.app-shell [class*="bg-[#1FA36B]/"],
+.app-shell [class*="bg-[#0f766e]/"],
+.app-shell [class*="bg-[#0F766E]/"] { background-color: var(--state-verified-soft) !important; }
+.app-shell [class*="bg-[#9A621F]/"] { background-color: var(--state-caution-soft) !important; }
+.app-shell [class*="bg-[#D63A2A]/"] { background-color: var(--state-blocked-soft) !important; }
+.app-shell [class*="bg-[#17243d]/"],
+.app-shell [class*="bg-[#17243D]/"],
+.app-shell [class*="bg-[#101c30]/"] { background-color: rgba(83,66,189,0.1) !important; }
+.app-shell [class~="bg-[#17243d]"],
+.app-shell [class~="bg-[#17243D]"],
+.app-shell [class~="bg-[#101c30]"],
+.app-shell [class~="bg-[#5342BD]"] { background-color: var(--brand-link) !important; }
+.app-shell [class~="bg-[#7B68EE]"] { background-color: var(--neu-violet) !important; }
+.app-shell [class~="bg-[#1FA36B]"],
+.app-shell [class~="bg-[#0f766e]"],
+.app-shell [class~="bg-[#0F766E]"] { background-color: var(--state-verified) !important; }
+.app-shell [class~="bg-[#9A621F]"] { background-color: var(--state-caution) !important; }
+.app-shell [class~="bg-[#D63A2A]"],
+.app-shell [class~="bg-[#C02718]"] { background-color: var(--state-blocked) !important; }
+
+/* Text and status colors keep their meaning across every workspace. */
+.app-shell [class~="text-[#17243d]"],
+.app-shell [class~="text-[#17243D]"],
+.app-shell [class~="text-[#101c30]"],
+.app-shell [class~="text-[#3F3F46]"],
+.app-shell [class~="text-[#353736]"] { color: var(--ink-heading) !important; }
+.app-shell [class~="text-[#5c6770]"],
+.app-shell [class~="text-[#596371]"],
+.app-shell [class~="text-[#68727D]"],
+.app-shell [class~="text-[#5C766F]"],
+.app-shell [class~="text-[#A0AAA4]"],
+.app-shell [class*="text-slate-"] { color: var(--ink-body) !important; }
+.app-shell [class~="text-[#0f766e]"],
+.app-shell [class~="text-[#0F766E]"],
+.app-shell [class~="text-[#7B68EE]"],
+.app-shell [class~="text-[#5342BD]"] { color: var(--brand-link) !important; }
+.app-shell [class~="text-[#0B7A55]"],
+.app-shell [class~="text-[#0E7A52]"],
+.app-shell [class~="text-[#14654F]"],
+.app-shell [class~="text-[#137A64]"] { color: var(--state-verified) !important; }
+.app-shell [class~="text-[#8A551C]"],
+.app-shell [class~="text-[#775315]"],
+.app-shell [class~="text-[#94651E]"],
+.app-shell [class~="text-[#9A621F]"],
+.app-shell [class~="text-[#7A4814]"] { color: var(--state-caution) !important; }
+.app-shell [class~="text-[#C22E1E]"],
+.app-shell [class~="text-[#C9402F]"],
+.app-shell [class~="text-[#A33D32]"],
+.app-shell [class~="text-[#A61F15]"] { color: var(--state-blocked) !important; }
+
+.app-shell [class*="border-slate-"],
+.app-shell [class*="divide-slate-"],
+.app-shell [class*="border-[#17243d]/"],
+.app-shell [class*="border-[#17243D]/"],
+.app-shell [class*="border-[rgba(23,36,61"] { border-color: var(--neu-hairline) !important; }
+.app-shell [class*="border-[#1FA36B]/"],
+.app-shell [class*="border-[#0f766e]/"] { border-color: rgba(6,103,71,0.38) !important; }
+.app-shell [class*="border-[#9A621F]/"] { border-color: rgba(122,72,20,0.42) !important; }
+.app-shell [class*="border-[#D63A2A]/"] { border-color: rgba(166,31,21,0.4) !important; }
+
+.app-shell h1,
+.app-shell h2,
+.app-shell h3,
+.app-shell h4 { color: var(--ink-heading); }
+.app-shell .font-display { font-family: "Inter", system-ui, sans-serif !important; }
+.app-shell .font-mono { font-family: "JetBrains Mono", ui-monospace, monospace !important; }
+.app-shell .font-mono,
+.app-shell .tnum { font-variant-numeric: tabular-nums; }
+
+/* Primary emphasis is expressed through depth and press state, not a second accent hue. */
+.app-shell .btn-primary,
+.app-shell .btn-secondary {
+  min-height: 2.75rem;
+  border: 1px solid transparent !important;
+  border-radius: 9999px !important;
+  color: var(--ink-heading) !important;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  transition: box-shadow 150ms cubic-bezier(0.2, 0, 0, 1), transform 150ms cubic-bezier(0.2, 0, 0, 1) !important;
+}
+.app-shell .btn-primary {
+  background: var(--neu-base) !important;
+  box-shadow: -5px -5px 12px var(--neu-highlight), 5px 5px 12px var(--neu-shadow) !important;
+}
+.app-shell .btn-secondary {
+  background: var(--neu-base) !important;
+  box-shadow: var(--neu-control-raised) !important;
+}
+@media (hover: hover) {
+  .app-shell .btn-primary:hover:not(:disabled),
+  .app-shell .btn-secondary:hover:not(:disabled) {
+    box-shadow: var(--neu-control-hover) !important;
+  }
+}
+.app-shell .btn-primary:active:not(:disabled),
+.app-shell .btn-secondary:active:not(:disabled),
+.app-shell button[aria-pressed="true"]:not(.neu-network-node),
+.app-shell [role="tab"][aria-selected="true"] {
+  box-shadow: var(--neu-control-pressed) !important;
+}
+.app-shell .btn-primary:active:not(:disabled),
+.app-shell .btn-secondary:active:not(:disabled) { transform: scale(0.96); }
+.app-shell .btn-primary:disabled,
+.app-shell .btn-secondary:disabled {
+  opacity: 0.55;
+  box-shadow: none !important;
+  cursor: not-allowed;
+}
+
+/* Inset fields keep a visible edge, keyboard focus, and a tactile pressed surface. */
+.app-shell .input-clean,
+.app-shell input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+.app-shell select,
+.app-shell textarea {
+  border: 1px solid var(--color-control-edge) !important;
+  border-radius: 12px !important;
+  background: var(--neu-base) !important;
+  color: var(--ink-heading) !important;
+  box-shadow: var(--neu-control-pressed) !important;
+  transition: box-shadow 150ms ease, border-color 150ms ease !important;
+}
+.app-shell .input-clean::placeholder,
+.app-shell input::placeholder,
+.app-shell textarea::placeholder { color: var(--ink-body) !important; opacity: 1; }
+.app-shell select option { color: var(--ink-heading); background: var(--neu-base); }
+.app-shell .input-clean:focus,
+.app-shell input:focus,
+.app-shell select:focus,
+.app-shell textarea:focus {
+  border-color: var(--brand-link) !important;
+  box-shadow: var(--neu-control-pressed) !important;
+}
+.app-shell input[type="range"] { accent-color: var(--brand-link); }
+.app-shell input[type="range"]::-webkit-slider-thumb,
+.app-shell input[type="range"]::-moz-range-thumb {
+  background: var(--brand-link);
+  border-color: var(--neu-base);
+  box-shadow: var(--neu-raised-soft);
+}
+.app-shell :focus-visible {
+  outline: 3px solid var(--neu-violet) !important;
+  outline-offset: 3px !important;
+}
+
+/* Progress and graph controls share inset tracks and raised controls. */
+.app-shell .progress,
+.app-shell [role="progressbar"] {
+  background: var(--neu-base) !important;
+  border: 1px solid transparent;
+  box-shadow: var(--neu-pressed) !important;
+}
+.app-shell .progress__fill,
+.app-shell .scan-bar { background: var(--brand-link) !important; }
+.app-shell .react-flow { color-scheme: light; background: var(--neu-base) !important; }
+.app-shell .react-flow__controls {
+  border: 1px solid transparent !important;
+  border-radius: 12px !important;
+  background: var(--neu-base) !important;
+  box-shadow: var(--neu-raised-soft) !important;
+  overflow: hidden;
+}
+.app-shell .react-flow__controls button {
+  border-color: transparent !important;
+  background: var(--neu-base) !important;
+  color: var(--ink-heading) !important;
+  fill: var(--ink-heading) !important;
+}
+@media (hover: hover) {
+  .app-shell .react-flow__controls button:hover { box-shadow: var(--neu-pressed) !important; }
+}
+.app-shell .react-flow__edge path { filter: none !important; }
+.app-shell .timeline-flow { background-color: var(--brand-link) !important; }
+.app-shell .animate-spin { color: var(--brand-link); }
+.app-shell ::-webkit-scrollbar-track { background: var(--neu-base); }
+.app-shell ::-webkit-scrollbar-thumb { background: #B4B4BC; border-radius: 999px; }
+.app-shell ::-webkit-scrollbar-thumb:hover { background: #777780; }
+.app-shell hr { border-color: var(--neu-hairline); }
+
+/* Evidence state is carried by a quiet marker, not a green badge fill. */
+.app-shell .evidence-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid rgba(82, 82, 91, 0.14) !important;
+  background: var(--neu-base) !important;
+  color: var(--ink-body) !important;
+  box-shadow:
+    inset 1px 1px 2px rgba(208, 208, 208, 0.5),
+    inset -1px -1px 2px rgba(255, 255, 255, 0.8) !important;
+  letter-spacing: 0.015em;
+}
+.app-shell .evidence-status__dot {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 6px;
+  border-radius: 50%;
+  background: #668876;
+  box-shadow: 0 0 0 2px rgba(102, 136, 118, 0.12);
+}
+
+/* A small lift makes clickable cards feel physical without adding another visual accent. */
+.app-shell .lift-card {
+  transition: transform 180ms cubic-bezier(0.2, 0, 0, 1), box-shadow 180ms ease !important;
+}
+.app-shell .lift-card::after { display: none !important; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .app-shell .lift-card:hover:not(.neu-network-node) {
+    transform: translateY(-2px);
+    box-shadow: var(--neu-hover) !important;
+  }
+  .app-shell .neu-network-node:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--neu-control-hover) !important;
+  }
+}
+@media (hover: none) {
+  .app-shell .lift-card:hover { box-shadow: var(--neu-raised-soft) !important; }
+}
+
+@media (forced-colors: active) {
+  .app-shell .paper-card,
+  .app-shell .vault-panel,
+  .app-shell .vault-inset,
+  .app-shell .btn-primary,
+  .app-shell .btn-secondary,
+  .app-shell input,
+  .app-shell select,
+  .app-shell textarea {
+    border: 1px solid CanvasText !important;
+    box-shadow: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell *,
+  .app-shell *::before,
+  .app-shell *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

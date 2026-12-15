@@ -82,30 +82,33 @@ def extract_startup_from_url(
                     "niche_keywords": extracted.niche_keywords,
                     "verified_capabilities": extracted.verified_capabilities,
                     "competitors": extracted.suggested_competitors,
-                    "ltv_eur": 180.0,
-                    "gross_margin_pct": 80.0,
-                    "weekly_hours": 2.0,
+                    "ltv_eur": 0.0,
+                    "gross_margin_pct": 0.0,
+                    "weekly_hours": 0.0,
                 },
                 "source_status": f"Extracted via {provider}:{model} (HTTP {status_code})",
             }
         except Exception:
             pass
 
-    # Deterministic HTML fallback (0 tokens)
+    # Deterministic HTML metadata extraction (0 tokens; leaves unknown fields blank for founder input)
+    kw_tag = soup.find("meta", attrs={"name": "keywords"})
+    raw_keywords = str(kw_tag.get("content", "")).strip() if kw_tag else ""
+    parsed_keywords = [k.strip() for k in raw_keywords.split(",") if k.strip()][:5]
     fallback_caps = headings[:3] if headings else [raw_title]
     return {
         "profile": {
             "name": raw_title.split("|")[0].split("-")[0].strip()[:40] or domain_name,
             "url": norm_url,
             "one_liner": (meta_desc or (headings[0] if headings else raw_title))[:300],
-            "target_icp": "Early-stage teams & builders",
-            "niche_keywords": [domain_name],
+            "target_icp": "",
+            "niche_keywords": parsed_keywords,
             "verified_capabilities": [c[:120] for c in fallback_caps],
             "competitors": [],
-            "ltv_eur": 180.0,
-            "gross_margin_pct": 80.0,
-            "weekly_hours": 2.0,
+            "ltv_eur": 0.0,
+            "gross_margin_pct": 0.0,
+            "weekly_hours": 0.0,
         },
-        "source_status": f"Extracted deterministically from HTML (HTTP {status_code})",
+        "source_status": f"Extracted HTML metadata (HTTP {status_code})",
     }
 

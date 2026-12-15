@@ -26,19 +26,23 @@ web
   partners are still active and credible, decide a margin-safe offer, and
   send outreach they can defend.
 - **Evaluation audience (confirmed in repo docs, not the primary user):**
-  Hackathon judges and outside testers who must be able to run the product
-  unassisted, zero-setup and at zero API cost (see `README.md` Quick Start
-  and the demo-snapshot seeding on an empty database).
+  Hackathon judges and outside testers who need a reproducible live scan at
+  zero paid runtime cost. The workspace starts empty; a free-tier provider
+  key or local Ollama model is required for model-generated analysis.
 
 ## Product Purpose
 
-ReachBridge turns hours of weekly distribution-partner hunting into minutes
-of verified, margin-safe partner work. Manual partner hunting is documented
-at a 390-minute (6.5-hour) weekly baseline; success means a founder can run a
-scan, inspect per-partner evidence, pass the human Decision Gate, and export
-ready-to-send partner kits — measurably faster than that baseline, with no
-fabricated channels, quotes, reach figures, or margin-unsafe offers. The
-longer-term success signal recorded in the product is outcome memory
+ReachBridge helps small founders find media partners for collaborations,
+sponsorships, or cross-promotion by finding public channels where competitors
+are mentioned. It verifies evidence, helps assess a margin-safe experiment,
+prepares founder-controlled drafts, and records actual outcomes for later
+review. The app's 390-minute (6.5-hour) manual-work value is a planning
+default, not a measured user baseline. Product success requires outside users
+to complete the same defined task faster without sacrificing evidence quality;
+that comparison has not yet been established. The product must not claim
+measured time saved until those observations exist. It must avoid fabricated
+channels, quotes, reach figures, and margin-unsafe offers. The longer-term
+success signal recorded in the product is outcome memory
 calibrating future weeks (pitched → replied → published → signups driven),
 not merely producing a list of leads.
 
@@ -63,15 +67,17 @@ not truthfully copy as a bundle:
 - Execution physically pauses at a LangGraph `interrupt()` Decision Gate;
   the founder approves, vetoes, or explicitly overrides the AI, and that
   judgment is persisted in SQLite.
-- A zero-key deterministic extractive fallback keeps the product runnable
-  with no API key at all.
+- A deterministic extractive/template fallback is available only by explicit
+  opt-in; it does not provide LLM reasoning and is disabled for live scans by
+  default.
 
 ## Operating Context
 
 The weekly ritual the product supports:
 
-1. **Mission setup** — startup profile, 1–2 competitors, LTV/COGS, weekly
-   outreach time budget; 3 built-in presets plus custom startup input.
+1. **Mission setup** — founder enters their startup profile, competitors,
+   LTV/gross margin, and weekly outreach time. No profile or financial values
+   are prefilled.
 2. **Automated pipeline** — Scout → deterministic Firewall → Evidence
    Analyst (verbatim quote/citation verification) → Deal Strategist
    (margin-capped offers and partner kits) → Red-Team Critic, looping back
@@ -86,11 +92,10 @@ The weekly ritual the product supports:
 
 Operating facts: SQLite-backed state and caches (HTTP cache 6h TTL, LLM
 cache 24h TTL); runs locally via `uvicorn server:app` on port 8000 or via
-Docker/Hugging Face Spaces on port 7860 (`README.md`); on first boot with an
-empty database it hydrates `data/demo_snapshot.json` so reviewers can
-inspect a real `awaiting_human` run immediately. Optional free-provider keys
-are supplied via environment variables, HF Space secrets, or the in-UI
-provider drawer — never committed.
+Docker/Hugging Face Spaces on port 7860 (`README.md`). A blank workspace is
+shown when there are no saved live runs. Free-tier provider keys are supplied
+via environment variables, HF Space secrets, or the in-UI provider drawer —
+never committed. The old Cal.com snapshot is not loaded into the workspace.
 
 ## Capabilities and Constraints
 
@@ -99,21 +104,40 @@ Confirmed capabilities (implemented in `server.py`, `src/`, and
 
 - Live multi-agent verification runs with durable human-in-the-loop
   pause/resume, progress streaming, and audit-log/disclosure export.
+- Founder review is a server-enforced gate with linked source evidence shown
+  beside the brief: each proposal needs one unique verdict, evidence review is confirmed for every decision, approvals require
+  offer/margin and pitch review, and critic-flag overrides require an explicit
+  risk acknowledgement and rationale. Draft decisions persist in SQLite across
+  reloads; incomplete, duplicate, out-of-queue, and replayed commits are
+  rejected.
 - Deterministic dead-channel elimination (>45 days), public-path discovery
   (`/guest`, `/sponsor`, `/partners`, etc.), leverage scoring, and
   break-even/margin math.
 - Evidence inspection per partner, agent debate log, Decision Gate briefs,
   partner-kit preview and exports (pitches, pipeline CSV), and weekly
-  outcome/tester logging.
-- Multi-provider free-tier routing with failover (Groq, Gemini, OpenRouter,
-  Hugging Face, Ollama) plus the zero-key extractive fallback; per-run
-  token/call telemetry exported as an AI Disclosure Statement.
+  founder-recorded outcome tracking. Outside-tester usability comparisons are
+  collected separately for the hackathon demo, not inside the founder workspace.
+- Multi-provider routing with failover (Groq, Gemini, OpenRouter, Hugging
+  Face, Ollama); model-less runs are blocked unless the founder explicitly
+  enables the deterministic template fallback. Per-run token/call telemetry
+  is exported as an AI Disclosure Statement.
+- Approval records an immutable experiment receipt with the agent proposal,
+  critic findings, evidence references, human verdict and rationale, forecast
+  (unknown until entered), and margin guardrails. Approval is not a sent pitch.
+- Founders can log observed outreach time, spend, signups, clicks, impressions,
+  and status. Rates require recorded denominators; CPA requires spend and a
+  positive signup count. Missing actuals remain unknown.
+- Future candidate ranking uses a bounded, sample-gated publication signal:
+  only resolved `published`/`declined` outcomes count, a Beta(1, 1) smoothed
+  channel rate is compared with the pooled rate, and a ±2-point tie-break is
+  enabled only after five resolved outcomes per channel. This is directional,
+  observational evidence, not a causal claim.
 
 Hard constraints future work must preserve:
 
-- **$0.00 paid runtime:** free-to-access models, open-weight/local models,
-  or the deterministic extractive fallback only; free-tier limits are
-  disclosed, not assumed.
+- **$0.00 paid runtime:** configure only currently free-to-access models,
+  open-weight/local models, or explicitly opt into the deterministic template
+  fallback; free-tier limits are disclosed, not assumed.
 - **Public data only, zero PII:** public RSS/podcast/newsletter directories,
   HN posts, and public web pages only — no private email/phone scraping or
   social-login-walled data.
@@ -141,11 +165,12 @@ Open/undecided (inferred gaps — not confirmed facts):
 ## Brand Commitments
 
 - **Name:** ReachBridge.
-- **Descriptor:** "Distribution Partner Verification & Deal Workbench"
+- **Descriptor:** "Founder-Controlled Partner Experiments"
   (`README.md`); page title "ReachBridge | Startup Distribution Partner
   Desk" (`frontend/index.html`).
-- **Tagline:** "Turn hours of weekly partner hunting into minutes of
-  verified, margin-safe distribution." (`ReachBridge_Project_Blueprint.md`)
+- **Product statement:** "Turn public competitor evidence into a founder-
+  approved, margin-safe partner experiment, then record outcomes for later
+  review." (`README.md`)
 - **Voice/commitments:** evidence-first, anti-slop, and honest about
   limits; the founder retains final commercial authority; responsible-AI
   disclosures (public-only data, no fabricated reach, disclosed model
@@ -156,12 +181,13 @@ Open/undecided (inferred gaps — not confirmed facts):
 
 ## Evidence on Hand
 
-- `data/demo_snapshot.json` — authentic Cal.com verification run paused at
-  `awaiting_human`, hydrated on first boot against an empty database.
-- `benchmark/results_table.md` and `benchmark/results.csv` — live
-  3-preset benchmark (Cal.com, PostHog, Dub.co) across baseline and ablation
-  modes; the full pipeline records 9/9 channels active and 26/26 claims with
-  a verifiable source and 0 fabricated quotes (`README.md` summary table).
+- `data/demo_snapshot.json` — retained historical public-source snapshot;
+  it is not loaded or displayed by the app.
+- `benchmark/results_table.md` and `benchmark/results.csv` — one exploratory
+  live 3-preset run (Cal.com, PostHog, Dub.co). The single-prompt baseline had
+  18 ungrounded claims; full and ablation modes tied on verifiable claims and
+  fabricated-quote count. The run does not establish an incremental advantage
+  for the full pipeline.
 - `tests/` — pytest suites covering deterministic filters, grounding/
   anti-slop, LLM-router failover, graph human-in-the-loop behaviour, the
   server API, and the benchmark.
@@ -174,10 +200,13 @@ Absences future work must not fabricate:
 
 - Team roster names/roles are still `TODO` placeholders in `README.md`
   (challenge requires 2–4 members).
-- The ≥2 outside-tester timing logs are still `TODO` in `README.md` — no
-  tester testimonials, time-saved results beyond the documented manual
-  baseline (390 min) and measured snapshot/benchmark runtimes, customers,
-  or press may be invented.
+- The ≥2 outside-tester timing records are still `TODO` in `README.md` — no
+  outside-user time-saving result has been measured. Collect these separately
+  for the demo; they are not part of the founder workspace. The 390-minute
+  planning default and measured system runtimes are not user-time evidence.
+  No tester testimonials, customer claims, or press may be invented.
+- The 390-minute manual baseline is an application default for planning. It is
+  not external-user evidence and must not be reported as measured time saved.
 - No verified audience-reach figures for partners exist unless a founder
   enters them; the product's own rule is to display `unknown`.
 
@@ -192,8 +221,8 @@ Absences future work must not fabricate:
 3. **Margin-safe by construction.** Deterministic unit economics cap every
    offer before drafting; negotiation answers come from break-even math,
    not persuasion alone.
-4. **Zero-cost equal access.** The product must run at $0.00 runtime cost —
-   free tiers, local open-weight models, caching, or the extractive
-   fallback — so any founder or judge can run it without a paid key.
+4. **Zero-cost equal access.** Runtime must use a currently free provider
+   tier or local open-weight model. The deterministic fallback is optional
+   and visibly disclosed; paid runtime is out of scope.
 5. **Public-only and privacy-respecting.** Discovery uses only public feeds
    and public pages; no private personal data is collected or inferred.

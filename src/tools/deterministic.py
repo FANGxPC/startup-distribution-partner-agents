@@ -170,11 +170,18 @@ def build_signal_breakdown(
     candidate: PartnerCandidate,
     channel_wins: Optional[Dict[str, float]] = None,
     cutoff_days: int = INACTIVE_CUTOFF_DAYS,
+    channel_learning: Optional[Dict[str, Dict[str, object]]] = None,
 ) -> SignalBreakdown:
     """Construct transparent breakdown from strictly verifiable HTTP/RSS/DB signals."""
     verified_claims = sum(1 for cl in candidate.claims if cl.verified)
     unverified_claims = sum(1 for cl in candidate.claims if not cl.verified)
-    wins = int((channel_wins or {}).get(candidate.channel_type, 0))
+    history = (channel_learning or {}).get(candidate.channel_type, {})
+    wins = int(history.get("published_count", (channel_wins or {}).get(candidate.channel_type, 0)))
+    history_n = int(history.get("resolved_outcome_count", 0))
+    rank_adjustment = int(history.get("rank_adjustment", 0))
+    rank_explanation = str(
+        history.get("rank_explanation", "No resolved historical outcomes; no rank adjustment.")
+    )
     reach_val = candidate.estimated_reach if (candidate.estimated_reach and candidate.estimated_reach > 0) else None
 
     effective_http = candidate.http_status or next(
@@ -195,6 +202,12 @@ def build_signal_breakdown(
         verified_claims_count=verified_claims,
         unverified_claims_count=unverified_claims,
         logged_outcome_wins=wins,
+        historical_completed_outcomes=history_n,
+        historical_published=wins if history else 0,
+        historical_declined=int(history.get("declined_count", 0)),
+        historical_published_rate_pct=history.get("published_rate_pct"),
+        historical_rank_adjustment=rank_adjustment,
+        historical_rank_explanation=rank_explanation,
         estimated_reach=reach_val,
         reach_status=f"{reach_val:,} (founder-entered)" if reach_val else "unknown",
     )
@@ -206,7 +219,7 @@ def _signal_sort_key(c: PartnerCandidate) -> tuple:
         c.status == "active",
         sb.verified_competitor_overlap_count,
         sb.has_public_submission_url,
-        sb.logged_outcome_wins,
+        sb.historical_rank_adjustment,
         sb.posts_per_month,
         -(sb.days_since_last_post if sb.days_since_last_post is not None else 9999),
     )
@@ -221,6 +234,7 @@ def apply_deterministic_filters(
     client: httpx.Client,
     now_utc: Optional[datetime] = None,
     inactive_cutoff_days: int = INACTIVE_CUTOFF_DAYS,
+    channel_learning: Optional[Dict[str, Dict[str, object]]] = None,
 ) -> List[PartnerCandidate]:
     """Run zero-token filters: deduplicate, >cutoff-day kill gate, competitor overlap, public paths, signal breakdown."""
     seen_names: set[str] = set()
@@ -233,7 +247,9 @@ def apply_deterministic_filters(
         seen_names.add(norm_name)
 
         if c.status == "killed_unreachable":
-            c.signal_breakdown = build_signal_breakdown(c, channel_boosts, cutoff_days=inactive_cutoff_days)
+            c.signal_breakdown = build_signal_breakdown(
+                c, channel_boosts, cutoff_days=inactive_cutoff_days, channel_learning=channel_learning
+            )
             processed.append(c)
             continue
 
@@ -241,7 +257,9 @@ def apply_deterministic_filters(
         if partner_key in previously_pitched_keys:
             c.status = "killed_inactive"
             c.kill_reason = "Already pitched in previous weekly memory ledger"
-            c.signal_breakdown = build_signal_breakdown(c, channel_boosts, cutoff_days=inactive_cutoff_days)
+            c.signal_breakdown = build_signal_breakdown(
+                c, channel_boosts, cutoff_days=inactive_cutoff_days, channel_learning=channel_learning
+            )
             processed.append(c)
             continue
 
@@ -253,14 +271,18 @@ def apply_deterministic_filters(
         if days_inactive is None:
             c.status = "killed_unreachable"
             c.kill_reason = "No parseable publish timestamp in fetched feed"
-            c.signal_breakdown = build_signal_breakdown(c, channel_boosts, cutoff_days=inactive_cutoff_days)
+            c.signal_breakdown = build_signal_breakdown(
+                c, channel_boosts, cutoff_days=inactive_cutoff_days, channel_learning=channel_learning
+            )
             processed.append(c)
             continue
 
         if days_inactive > inactive_cutoff_days:
             c.status = "killed_inactive"
             c.kill_reason = f"Inactive channel ({days_inactive} days since last post > {inactive_cutoff_days}d cutoff)"
-            c.signal_breakdown = build_signal_breakdown(c, channel_boosts, cutoff_days=inactive_cutoff_days)
+            c.signal_breakdown = build_signal_breakdown(
+                c, channel_boosts, cutoff_days=inactive_cutoff_days, channel_learning=channel_learning
+            )
             processed.append(c)
             continue
 
@@ -268,7 +290,9 @@ def apply_deterministic_filters(
         c.status = "active"
         if not c.claims:
             c.claims = build_default_claims_from_evidence(c.evidence_items)
-        c.signal_breakdown = build_signal_breakdown(c, channel_boosts, cutoff_days=inactive_cutoff_days)
+        c.signal_breakdown = build_signal_breakdown(
+            c, channel_boosts, cutoff_days=inactive_cutoff_days, channel_learning=channel_learning
+        )
         processed.append(c)
 
     processed.sort(key=_signal_sort_key, reverse=True)
@@ -286,7 +310,9 @@ def apply_deterministic_filters(
                 sub_url, sub_notes = fut.result()
                 cand.submission_url = sub_url
                 cand.submission_guidelines = sub_notes
-                cand.signal_breakdown = build_signal_breakdown(cand, channel_boosts, cutoff_days=inactive_cutoff_days)
+                cand.signal_breakdown = build_signal_breakdown(
+                    cand, channel_boosts, cutoff_days=inactive_cutoff_days, channel_learning=channel_learning
+                )
             except Exception:
                 pass
 

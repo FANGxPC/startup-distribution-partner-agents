@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { motion } from "motion/react";
-import { ArrowRight, ExternalLink, FlaskConical } from "lucide-react";
+import { ArrowRight, ExternalLink } from "lucide-react";
 import { AnimatedNumber } from "../components/motion/AnimatedNumber";
 import { SpotlightCard } from "../components/motion/SpotlightCard";
 import type { PartnerCandidate, RunDataPayload } from "../types";
@@ -10,10 +10,21 @@ interface AuditWorkspaceProps {
   startupName: string;
   outcomes: Array<Record<string, unknown>>;
   setOutcomes: (v: Array<Record<string, unknown>>) => void;
+  channelLearning: Array<Record<string, unknown>>;
+  setChannelLearning: (v: Array<Record<string, unknown>>) => void;
   overrideLogs: Array<Record<string, unknown>>;
   activeCandidates?: PartnerCandidate[];
   runData?: RunDataPayload | null;
-  onOpenEvalDrawer: () => void;
+}
+
+interface OutcomeDraft {
+  status: string;
+  actual_outreach_minutes: number | null;
+  actual_spend_eur: number | null;
+  actual_signups: number | null;
+  actual_clicks: number | null;
+  actual_impressions: number | null;
+  notes: string;
 }
 
 type ClaimFilterTab = "all" | "verified" | "unverified" | "stripped";
@@ -30,7 +41,20 @@ interface LedgerClaimRow {
   category: "verified" | "unverified" | "stripped";
 }
 
-function renderDeltaPill(predicted: number, actual: number) {
+function optionalNumber(value: unknown): number | null {
+  if (value === null || value === undefined || value === "") return null;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function renderDeltaPill(predicted: number | null, actual: number | null) {
+  if (predicted === null || actual === null) {
+    return (
+      <span className="px-2 py-0.5 rounded-md text-[11px] font-mono text-[#5c6770] border border-slate-700/[0.14]">
+        Comparison unknown
+      </span>
+    );
+  }
   const diff = actual - predicted;
   if (diff === 0) {
     return (
@@ -57,13 +81,14 @@ export const AuditWorkspace: React.FC<AuditWorkspaceProps> = ({
   runId,
   outcomes,
   setOutcomes,
+  channelLearning,
+  setChannelLearning,
   overrideLogs,
   activeCandidates,
   runData,
-  onOpenEvalDrawer,
 }) => {
   const [outcomeDrafts, setOutcomeDrafts] = useState<
-    Record<string, { status: string; signups_driven: number; notes: string }>
+    Record<string, OutcomeDraft>
   >({});
   const [savedPid, setSavedPid] = useState<string>("");
   const [outcomeError, setOutcomeError] = useState<Record<string, string>>({});
@@ -79,17 +104,18 @@ export const AuditWorkspace: React.FC<AuditWorkspaceProps> = ({
     [overrideLogs, runData]
   );
 
-  const { totalPredicted, totalActual } = useMemo(() => {
-    let pred = 0;
-    let act = 0;
-    for (const o of outcomes) {
-      const pid = String(o.partner_id);
-      const draft = outcomeDrafts[pid];
-      pred += Number(o.predicted_signups ?? 0);
-      act += draft ? Number(draft.signups_driven ?? 0) : Number(o.signups_driven ?? 0);
-    }
-    return { totalPredicted: pred, totalActual: act };
-  }, [outcomes, outcomeDrafts]);
+  const { totalPredicted, totalActual, comparableCount } = useMemo(() => {
+    const comparable = outcomes.flatMap((o) => {
+      const forecast = optionalNumber(o.predicted_signups);
+      const actual = optionalNumber(o.actual_signups);
+      return forecast !== null && actual !== null ? [{ forecast, actual }] : [];
+    });
+    return {
+      totalPredicted: comparable.reduce((sum, pair) => sum + pair.forecast, 0),
+      totalActual: comparable.reduce((sum, pair) => sum + pair.actual, 0),
+      comparableCount: comparable.length,
+    };
+  }, [outcomes]);
 
   const ledgerClaims: LedgerClaimRow[] = useMemo(() => {
     const rows: LedgerClaimRow[] = [];
@@ -158,13 +184,13 @@ export const AuditWorkspace: React.FC<AuditWorkspaceProps> = ({
               Compare live partner responses and conversions against your initial forecast.
             </p>
           </div>
-          {outcomes.length > 0 && (
+          {comparableCount > 0 && (
             <div className="flex items-center gap-2 font-mono text-xs tnum">
               <span className="text-[#5c6770]">
-                Pred <AnimatedNumber value={totalPredicted} className="text-[#17243d]" /> vs{" "}
+                Forecast <AnimatedNumber value={totalPredicted} className="text-[#17243d]" /> vs{" "}
                 <AnimatedNumber value={totalActual} className="text-[#0E7A52] font-semibold" /> actual
               </span>
-              {renderDeltaPill(totalPredicted, totalActual)}
+              <span className="text-[#5c6770]">({comparableCount} comparable)</span>
             </div>
           )}
         </div>
@@ -178,14 +204,14 @@ export const AuditWorkspace: React.FC<AuditWorkspaceProps> = ({
             { label: "Discovered", value: activeCandidates?.length ?? 0 },
             {
               label: "Approved",
-              value: (runData?.state?.human_decisions || []).filter((d) => d.decision !== "reject").length,
+              value: outcomes.filter((o) => o.status === "approved").length,
             },
-            { label: "Pitched", value: outcomes.length },
-            { label: "Replied", value: outcomes.filter((o) => o.status === "replied" || o.status === "published").length },
+            { label: "Pitched", value: outcomes.filter((o) => o.status !== "approved").length },
+            { label: "Replied", value: outcomes.filter((o) => ["replied", "published", "declined"].includes(String(o.status))).length },
             { label: "Published", value: outcomes.filter((o) => o.status === "published").length },
             {
-              label: "Signups driven",
-              value: outcomes.reduce((sum, o) => sum + Number(o.signups_driven ?? 0), 0),
+              label: "Known signups",
+              value: outcomes.reduce((sum, o) => sum + (optionalNumber(o.actual_signups) ?? 0), 0),
             },
           ].map((stage, i, arr) => (
             <React.Fragment key={stage.label}>
@@ -202,82 +228,111 @@ export const AuditWorkspace: React.FC<AuditWorkspaceProps> = ({
 
         {outcomes.length === 0 ? (
           <SpotlightCard className="p-6 border-dashed !border-slate-700/[0.23] text-xs text-[#5c6770]">
-            <p className="text-[13.5px] font-semibold text-[#17243d]">No outcomes logged yet</p>
+            <p className="text-[13.5px] font-semibold text-[#17243d]">No partner experiments yet</p>
             <p className="mt-1.5 leading-relaxed">
-              Commit partner verdicts in the Decision Desk to begin logging replies, live publications, and
-              signups against your original predictions.
-            </p>
-            <p className="mt-3 font-mono text-[11px] tnum text-[#17243d]">
-              Manual baseline 390 min/week · Measured snapshot 41.5s
+              Approval creates a plan only. Mark a partner as pitched after you send the kit yourself, then
+              record observed results when they are available.
             </p>
           </SpotlightCard>
         ) : (
           <div className="space-y-2.5">
             {outcomes.map((o) => {
               const pid = String(o.partner_id);
-              const predOutcome = String(o.predicted_outcome || "replied");
-              const predSignups = Number(o.predicted_signups ?? 0);
-              const draft = outcomeDrafts[pid] || {
-                status: String(o.status || "pitched"),
-                signups_driven: Number(o.signups_driven || 0),
+              const outcomeKey = `${String(o.run_id || "legacy")}:${pid}`;
+              const predOutcome = o.predicted_outcome ? String(o.predicted_outcome) : "Unknown";
+              const predSignups = optionalNumber(o.predicted_signups);
+              const draft = outcomeDrafts[outcomeKey] || {
+                status: String(o.status || "approved"),
+                actual_outreach_minutes: optionalNumber(o.actual_outreach_minutes),
+                actual_spend_eur: optionalNumber(o.actual_spend_eur),
+                actual_signups: optionalNumber(o.actual_signups),
+                actual_clicks: optionalNumber(o.actual_clicks),
+                actual_impressions: optionalNumber(o.actual_impressions),
                 notes: String(o.notes || ""),
               };
+              const actuals = o.outcome_metrics as Record<string, unknown> | undefined;
+              const snapshot = o.experiment_snapshot as Record<string, unknown> | undefined;
+              const recommendation = snapshot?.agent_recommendation as Record<string, unknown> | undefined;
+              const humanDecision = snapshot?.human_decision as Record<string, unknown> | undefined;
+              const marginLimits = snapshot?.margin_limits as Record<string, unknown> | undefined;
+              const runAssumptions = snapshot?.run_assumptions as Record<string, unknown> | undefined;
+              const partnerSnapshot = snapshot?.partner as Record<string, unknown> | undefined;
+              const evidence = Array.isArray(snapshot?.evidence)
+                ? (snapshot.evidence as Array<Record<string, unknown>>)
+                : [];
+              const actualSignupCount = optionalNumber(o.actual_signups);
+              const statusLabel = draft.status === "approved" ? "Approved · not sent" : draft.status;
 
               return (
-                <SpotlightCard key={pid} className="p-4 space-y-2.5 text-xs">
+                <SpotlightCard key={outcomeKey} className="p-4 space-y-3 text-xs">
                   <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <span className="font-semibold text-[#17243d]">{String(o.partner_name)}</span>
-                    <div className="flex items-center gap-2 font-mono text-[11px]">
-                      <span className="text-[#5c6770]">
-                        Pred: {predOutcome} ({predSignups})
-                      </span>
-                      {renderDeltaPill(predSignups, draft.signups_driven)}
+                    <div>
+                      <span className="font-semibold text-[#17243d]">{String(o.partner_name)}</span>
+                      <span className="ml-2 capitalize text-[10.5px] text-[#5c6770]">{String(o.channel_type)}</span>
                     </div>
+                    <span className="rounded-full border border-slate-700/[0.14] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-[#5c6770]">
+                      {statusLabel}
+                    </span>
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-12 gap-2 items-center">
-                    <select
-                      aria-label={`Outcome status for ${String(o.partner_name)}`}
-                      value={draft.status}
-                      onChange={(e) =>
-                        setOutcomeDrafts({
-                          ...outcomeDrafts,
-                          [pid]: { ...draft, status: e.target.value },
-                        })
-                      }
-                      className="input-clean sm:col-span-3 h-8 px-2 text-xs outline-none"
-                    >
-                      <option value="pitched">pitched</option>
-                      <option value="replied">replied</option>
-                      <option value="published">published</option>
-                      <option value="declined">declined</option>
-                    </select>
-                    <input
-                      type="number"
-                      aria-label={`Actual paid signups for ${String(o.partner_name)}`}
-                      min={0}
-                      value={draft.signups_driven}
-                      onChange={(e) =>
-                        setOutcomeDrafts({
-                          ...outcomeDrafts,
-                          [pid]: { ...draft, signups_driven: Number(e.target.value) },
-                        })
-                      }
-                      title="Actual paid signups"
-                      className="input-clean sm:col-span-2 h-8 px-2 text-xs font-mono outline-none"
-                    />
-                    <input
-                      aria-label={`Outcome notes for ${String(o.partner_name)}`}
-                      value={draft.notes}
-                      onChange={(e) =>
-                        setOutcomeDrafts({
-                          ...outcomeDrafts,
-                          [pid]: { ...draft, notes: e.target.value },
-                        })
-                      }
-                      placeholder="Outcome notes..."
-                      className="input-clean col-span-2 sm:col-span-5 h-8 px-2.5 text-xs outline-none"
-                    />
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-y border-slate-700/[0.1] py-2 text-[11px]">
+                    <span className="text-[#5c6770]">Forecast: {predOutcome}{predSignups === null ? "" : ` · ${predSignups} signups`}</span>
+                    <span className="text-[#5c6770]">Observed signups: {actualSignupCount === null ? "unknown" : actualSignupCount}</span>
+                    {predSignups !== null && actualSignupCount !== null && renderDeltaPill(predSignups, actualSignupCount)}
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                    <label className="text-[10.5px] text-[#5c6770]">
+                      Observed status
+                      <select
+                        aria-label={`Observed outcome status for ${String(o.partner_name)}`}
+                        value={draft.status}
+                        onChange={(e) => setOutcomeDrafts({ ...outcomeDrafts, [outcomeKey]: { ...draft, status: e.target.value } })}
+                        className="input-clean mt-1 w-full h-8 px-2 text-xs outline-none"
+                      >
+                        <option value="approved">Approved · not sent</option>
+                        <option value="pitched">Pitched</option>
+                        <option value="replied">Replied</option>
+                        <option value="published">Published</option>
+                        <option value="declined">Declined</option>
+                      </select>
+                    </label>
+                    {([
+                      ["actual_outreach_minutes", "Actual outreach min", "number", "0.1"],
+                      ["actual_spend_eur", "Actual spend (€)", "number", "0.01"],
+                      ["actual_signups", "Actual signups", "number", "1"],
+                      ["actual_clicks", "Clicks", "number", "1"],
+                      ["actual_impressions", "Impressions", "number", "1"],
+                    ] as const).map(([field, label, type, step]) => (
+                      <label key={field} className="text-[10.5px] text-[#5c6770]">
+                        {label}
+                        <input
+                          type={type}
+                          min={0}
+                          step={step}
+                          aria-label={`${label} for ${String(o.partner_name)}`}
+                          value={draft[field] ?? ""}
+                          onChange={(e) => setOutcomeDrafts({
+                            ...outcomeDrafts,
+                            [outcomeKey]: { ...draft, [field]: e.target.value === "" ? null : Number(e.target.value) },
+                          })}
+                          className="input-clean mt-1 w-full h-8 px-2 text-xs font-mono outline-none"
+                        />
+                      </label>
+                    ))}
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-2 items-end">
+                    <label className="text-[10.5px] text-[#5c6770]">
+                      Notes
+                      <input
+                        aria-label={`Outcome notes for ${String(o.partner_name)}`}
+                        value={draft.notes}
+                        onChange={(e) => setOutcomeDrafts({ ...outcomeDrafts, [outcomeKey]: { ...draft, notes: e.target.value } })}
+                        placeholder="Observed result or context…"
+                        className="input-clean mt-1 w-full h-8 px-2.5 text-xs outline-none"
+                      />
+                    </label>
                     <button
                       type="button"
                       aria-label={`Save outcome for ${String(o.partner_name)}`}
@@ -290,49 +345,87 @@ export const AuditWorkspace: React.FC<AuditWorkspaceProps> = ({
                               run_id: String(o.run_id || runId || "manual"),
                               partner_id: pid,
                               partner_name: String(o.partner_name),
-                              partner_key: String(o.partner_key),
+                              partner_key: String(o.partner_key || ""),
                               channel_type: String(o.channel_type),
                               utm_campaign: String(o.utm_campaign || ""),
                               status: draft.status,
-                              signups_driven: draft.signups_driven,
+                              actuals: {
+                                actual_outreach_minutes: draft.actual_outreach_minutes,
+                                actual_spend_eur: draft.actual_spend_eur,
+                                actual_signups: draft.actual_signups,
+                                actual_clicks: draft.actual_clicks,
+                                actual_impressions: draft.actual_impressions,
+                              },
                               notes: draft.notes,
                             }),
                           });
                           if (!resp.ok) {
-                            setOutcomeError((prev) => ({
-                              ...prev,
-                              [pid]: `Save failed (${resp.status}) — check the connection and try again.`,
-                            }));
+                            setOutcomeError((prev) => ({ ...prev, [outcomeKey]: `Save failed (${resp.status}) — check the connection and try again.` }));
                             return;
                           }
                           const res = await resp.json();
                           setOutcomes(res.outcomes || []);
-                          setOutcomeError((prev) => {
-                            const next = { ...prev };
-                            delete next[pid];
-                            return next;
-                          });
-                          setSavedPid(pid);
+                          setChannelLearning(res.channel_learning || []);
+                          setOutcomeError((prev) => { const next = { ...prev }; delete next[outcomeKey]; return next; });
+                          setSavedPid(outcomeKey);
                           setTimeout(() => setSavedPid(""), 1500);
                         } catch {
-                          setOutcomeError((prev) => ({
-                            ...prev,
-                            [pid]: "Save failed — network error. Check the connection and try again.",
-                          }));
+                          setOutcomeError((prev) => ({ ...prev, [outcomeKey]: "Save failed — network error. Check the connection and try again." }));
                         }
                       }}
-                      className={`btn-secondary col-span-2 sm:col-span-2 h-8 text-xs font-semibold cursor-pointer ${
-                        savedPid === pid
-                          ? "!border-[#1FA36B]/40 text-[#0B7A55]"
-                          : "text-[#5c6770] hover:!border-[#17243d]/50"
-                      }`}
+                      className={`btn-secondary h-8 px-4 text-xs font-semibold cursor-pointer ${savedPid === outcomeKey ? "!border-[#1FA36B]/40 text-[#0B7A55]" : "text-[#5c6770] hover:!border-[#17243d]/50"}`}
                     >
-                      {savedPid === pid ? "Saved" : "Save"}
+                      {savedPid === outcomeKey ? "Saved" : "Save result"}
                     </button>
                   </div>
-                  {outcomeError[pid] && (
+
+                  {actuals && (
+                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-[10.5px] text-[#5c6770]">
+                      <span>Forecast error: {actuals.forecast_signups_error === null || actuals.forecast_signups_error === undefined ? "unknown" : `${Number(actuals.forecast_signups_error) > 0 ? "+" : ""}${actuals.forecast_signups_error} signups`}</span>
+                      <span>CPA: {actuals.actual_cpa_eur === null || actuals.actual_cpa_eur === undefined ? "unknown" : `€${actuals.actual_cpa_eur}`}</span>
+                      <span>Safe CPA at approval: {marginLimits?.max_safe_cpa_eur === undefined ? "unknown" : `€${String(marginLimits.max_safe_cpa_eur)}`}</span>
+                      <span>Margin check: {actuals.within_safe_cpa_cap === true ? "within cap" : actuals.within_safe_cpa_cap === false ? "above cap" : "unknown"}</span>
+                      <span>Click → signup: {actuals.click_to_signup_pct === null || actuals.click_to_signup_pct === undefined ? "unknown" : `${actuals.click_to_signup_pct}%`}</span>
+                      <span>CTR: {actuals.click_through_pct === null || actuals.click_through_pct === undefined ? "unknown" : `${actuals.click_through_pct}%`}</span>
+                      <span>Time vs plan: {actuals.outreach_minutes_vs_plan === null || actuals.outreach_minutes_vs_plan === undefined ? "unknown" : `${Number(actuals.outreach_minutes_vs_plan) > 0 ? "+" : ""}${actuals.outreach_minutes_vs_plan} min`}</span>
+                    </div>
+                  )}
+
+                  <details className="rounded-lg border border-slate-700/[0.12] px-3 py-2">
+                    <summary className="cursor-pointer text-[11px] font-semibold text-[#52525B]">Decision receipt</summary>
+                    {snapshot ? (
+                      <div className="mt-2 space-y-2 text-[11px] leading-relaxed text-[#52525B]">
+                        <p><strong>Agent proposed:</strong> {String(recommendation?.offer_summary || "No recommendation snapshot")}</p>
+                        <p><strong>Founder decided:</strong> {String(humanDecision?.decision || "unknown")} · {String(humanDecision?.rationale || "No rationale recorded")}</p>
+                        <p><strong>Founder review:</strong> evidence {humanDecision?.evidence_reviewed ? "checked" : "not recorded"} · offer/margin {humanDecision?.offer_reviewed ? "checked" : "not recorded"} · pitch {humanDecision?.pitch_reviewed ? "checked" : "not recorded"}{humanDecision?.critic_flags_reviewed ? " · critic risks acknowledged" : ""}</p>
+                        <p><strong>Approved offer:</strong> {String(humanDecision?.offer_type || "unknown")} · {String(humanDecision?.offer_value || "unknown")} · {String(humanDecision?.deal_format || "unknown")}</p>
+                        <p><strong>Founder forecast:</strong> {String(humanDecision?.predicted_outcome || "unknown")} · {humanDecision?.predicted_signups === null || humanDecision?.predicted_signups === undefined ? "signups unknown" : `${String(humanDecision.predicted_signups)} signups`}</p>
+                        <p><strong>Reach:</strong> {partnerSnapshot?.reach === null || partnerSnapshot?.reach === undefined ? "unknown" : `${String(partnerSnapshot.reach)} · ${String(partnerSnapshot.reach_status || "source unknown")}`}</p>
+                        <p><strong>Margin guardrails at approval:</strong> safe CPA {marginLimits?.max_safe_cpa_eur === undefined ? "unknown" : `€${String(marginLimits.max_safe_cpa_eur)}`} · safe rev share {marginLimits?.max_safe_rev_share_pct === undefined ? "unknown" : `${String(marginLimits.max_safe_rev_share_pct)}%`}.</p>
+                        <p className="text-[10px]">Profile economics are carried as entered/defaulted inputs and are not independently verified{runAssumptions?.economics_provenance ? ` (${String(runAssumptions.economics_provenance)})` : ""}.</p>
+                        <p><strong>Critic:</strong> {recommendation?.critic_passed === true ? "passed" : recommendation?.critic_passed === false ? "flagged" : "unknown"}{Array.isArray(recommendation?.critic_issues) && recommendation.critic_issues.length > 0 ? ` · ${(recommendation.critic_issues as string[]).join("; ")}` : ""}</p>
+                        {evidence.length > 0 ? (
+                          <ul className="space-y-1">
+                            {evidence.map((ev, index) => (
+                              <li key={`${String(ev.source_url)}-${index}`}>
+                                <a href={String(ev.source_url)} target="_blank" rel="noreferrer" className="underline underline-offset-2">
+                                  {String(ev.title || ev.source_url)}
+                                </a>
+                                {ev.quote_verified && ev.quote ? <span> · “{String(ev.quote)}”</span> : <span> · No verified quote captured</span>}
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <p>Evidence references were not retained for this older record.</p>
+                        )}
+                      </div>
+                    ) : (
+                      <p className="mt-2 text-[11px] text-[#5c6770]">This older outcome predates decision receipts; its approval snapshot is unavailable.</p>
+                    )}
+                  </details>
+                  {outcomeError[outcomeKey] && (
                     <p role="alert" className="mt-2 text-[11px] text-[#C22E1E]">
-                      {outcomeError[pid]}
+                      {outcomeError[outcomeKey]}
                     </p>
                   )}
                 </SpotlightCard>
@@ -341,22 +434,55 @@ export const AuditWorkspace: React.FC<AuditWorkspaceProps> = ({
           </div>
         )}
 
+        <section className="vault-panel p-4 space-y-3" aria-labelledby="channel-learning-heading">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h3 id="channel-learning-heading" className="text-[12px] font-semibold text-[#3F3F46]">Channel learning</h3>
+              <p className="mt-0.5 text-[10.5px] text-[#5c6770]">Published vs declined outcomes only · directional, not causal</p>
+            </div>
+            <span className="text-[10px] font-mono text-[#5c6770]">min. 5 resolved</span>
+          </div>
+          {channelLearning.length === 0 ? (
+            <p className="text-[11px] text-[#5c6770]">No completed partner outcomes yet. Historical data does not affect ranking.</p>
+          ) : (
+            <div className="space-y-2">
+              {channelLearning.map((item) => {
+                const channel = String(item.channel_type || "Unknown");
+                const n = Number(item.resolved_outcome_count || 0);
+                const rate = optionalNumber(item.published_rate_pct);
+                const spend = optionalNumber(item.recorded_spend_eur);
+                const spendCount = Number(item.spend_observation_count || 0);
+                const published = Number(item.published_count || 0);
+                const declined = Number(item.declined_count || 0);
+                const signups = Number(item.recorded_signups || 0);
+                const clicks = Number(item.measured_clicks || 0);
+                const clickSignupRate = optionalNumber(item.click_to_signup_pct);
+                const ctr = optionalNumber(item.click_through_pct);
+                const impressions = Number(item.measured_impressions || 0);
+                const measuredCpa = optionalNumber(item.measured_cpa_eur);
+                return (
+                  <div key={channel} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-slate-700/[0.1] pt-2 text-[10.5px]">
+                    <span className="font-medium capitalize text-[#3F3F46]">{channel}</span>
+                    <span className="text-[#5c6770]">{n} resolved · {published} published · {declined} declined</span>
+                    <span className="font-mono text-[#52525B]">{rate === null ? "Rate unknown" : `${rate}% published`}</span>
+                    <span className="w-full text-[#5c6770]">
+                      Recorded: {signups} signups · {clicks} measured clicks · {impressions} impressions · spend {spendCount ? `€${spend}` : "unknown"} · CTR {ctr === null ? "unknown" : `${ctr}%`} · click → signup {clickSignupRate === null ? "unknown" : `${clickSignupRate}%`} · CPA {measuredCpa === null ? "unknown" : `€${measuredCpa}`}
+                    </span>
+                    <span className="w-full text-[#68727D]">{String(item.rank_explanation || "No ranking explanation available.")}</span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
         {/* Human Override Log */}
         <div className="pt-4 border-t border-slate-700/[0.15] space-y-2.5">
-          <div className="flex items-center justify-between gap-2 flex-wrap">
-            {effectiveOverrides.length > 0 && (
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#5c6770]">
-                AI Override Ledger ({effectiveOverrides.length})
-              </span>
-            )}
-            <button
-              type="button"
-              onClick={onOpenEvalDrawer}
-              className="text-xs font-medium text-[#17243d] hover:underline inline-flex items-center gap-1.5 cursor-pointer"
-            >
-              <FlaskConical className="w-3.5 h-3.5" /> Open Telemetry &amp; AI Disclosure
-            </button>
-          </div>
+          {effectiveOverrides.length > 0 && (
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#5c6770]">
+              Founder decisions ({effectiveOverrides.length})
+            </div>
+          )}
           {effectiveOverrides.length === 0 ? (
             <p className="sr-only">No AI overrides recorded in this run.</p>
           ) : (
@@ -400,21 +526,22 @@ export const AuditWorkspace: React.FC<AuditWorkspaceProps> = ({
                   type="button"
                   aria-pressed={active}
                   onClick={() => setClaimFilter(id)}
-                  className={`relative px-2.5 py-1 rounded-md text-[11px] font-medium cursor-pointer transition-colors ${
-                    active ? "text-[#FFFFFF] font-semibold" : "text-[#5c6770] hover:text-[#17243d]"
+                  className={`relative px-3 py-1 rounded-full text-[11px] font-medium cursor-pointer transition-colors ${
+                    active ? "text-[#3F3F46] font-semibold" : "text-[#52525B] hover:text-[#3F3F46]"
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="audit-filter-pill"
                       transition={{ type: "spring", stiffness: 450, damping: 35 }}
-                      className="absolute inset-0 rounded-md bg-[#17243d]"
+                      className="absolute inset-0 rounded-full bg-[#C8E0F4]"
+                      style={{ boxShadow: "var(--neu-control-pressed)" }}
                       aria-hidden="true"
                     />
                   )}
                   {!active && (
                     <span
-                      className="absolute inset-0 rounded-md bg-slate-700/[0.07] border border-slate-700/[0.11]"
+                      className="absolute inset-0 rounded-full bg-[#E8E8E8] border border-[rgba(63,63,70,0.12)]"
                       aria-hidden="true"
                     />
                   )}
@@ -432,19 +559,18 @@ export const AuditWorkspace: React.FC<AuditWorkspaceProps> = ({
             </div>
           ) : (
             filteredClaims.map((cl) => (
-              <SpotlightCard key={cl.id} className="p-3.5 text-xs space-y-2">
+              <SpotlightCard key={cl.id} className="lift-card p-3.5 text-xs space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-semibold text-[#17243d] truncate min-w-0" title={cl.partnerName}>
                     {cl.partnerName}
                   </span>
                   <span
-                    className={`font-mono text-[11px] px-2 py-0.5 rounded-md border shrink-0 ${
-                      cl.category === "verified"
-                        ? "bg-[#1FA36B]/12 border-[#1FA36B]/35 text-[#0B7A55]"
-                        : "bg-[#17243d]/12 border-[#17243d]/35 text-[#5c6770]"
+                    className={`evidence-status font-mono text-[10px] px-2 py-1 rounded-full shrink-0 ${
+                      cl.category === "verified" ? "evidence-status--verified" : "evidence-status--unverified"
                     }`}
                   >
-                    HTTP {cl.httpStatus || "?"} · {cl.category.toUpperCase()}
+                    {cl.category === "verified" && <span className="evidence-status__dot" aria-hidden="true" />}
+                    <span>HTTP {cl.httpStatus || "?"} · {cl.category.toUpperCase()}</span>
                   </span>
                 </div>
                 <p className="text-[13px] font-normal text-[#101c30] leading-relaxed break-words">

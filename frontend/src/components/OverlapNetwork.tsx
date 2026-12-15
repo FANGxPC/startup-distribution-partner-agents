@@ -57,22 +57,22 @@ function HubNode({
           : undefined
       }
       onKeyDown={interactive ? handleKeyDown : undefined}
-      className={`px-4 py-2.5 rounded-xl border text-center min-w-[162px] transition-[border-color,background-color,opacity] duration-200 ${
+      className={`neu-network-node px-4 py-2.5 rounded-xl border text-center min-w-[162px] transition-[border-color,background-color,box-shadow,opacity] duration-150 ${
         isStartup
-          ? "bg-[#1D1E22] border-[#17243d]/55 text-[#17243d] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_10px_26px_-14px_rgba(0,0,0,0.85)]"
+          ? "neu-network-node--target"
           : data.selected
-          ? "bg-[#17243d]/12 border-[#17243d]/70 text-[#5c6770]"
-          : "bg-[#151619]/95 border-slate-700/[0.23] text-[#101c30] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] hover:border-[#17243d]/60"
+          ? "neu-network-node--selected"
+          : "neu-network-node--competitor"
       } ${data.clickable ? "cursor-pointer" : ""} ${data.dimmed ? "opacity-40" : ""} ${
         interactive
-          ? "outline-none focus-visible:ring-2 focus-visible:ring-[#17243d] focus-visible:ring-offset-1 focus-visible:ring-offset-[#FFFFFF]"
+          ? "outline-none focus-visible:ring-2 focus-visible:ring-[#7B68EE] focus-visible:ring-offset-1 focus-visible:ring-offset-[#E8E8E8]"
           : ""
       }`}
     >
       <Handle type="target" position={Position.Top} className="!opacity-0" />
       <div className="flex items-center justify-center gap-1.5 text-xs font-semibold">
         {isStartup ? (
-          <span className="w-2 h-2 rounded-full bg-[#17243d]" aria-hidden="true" />
+          <span className="w-2 h-2 rounded-full bg-[#7B68EE]" aria-hidden="true" />
         ) : (
           <Swords className={`w-3.5 h-3.5 ${data.selected ? "text-[#17243d]" : "text-[#5c6770]"}`} />
         )}
@@ -88,7 +88,7 @@ function HubNode({
           <span
             className={`px-1.5 py-0.5 rounded font-semibold tnum ${
               data.selected
-                ? "bg-[#17243d] text-[#FFFFFF]"
+                ? "bg-[#C8E0F4] text-[#3F3F46]"
                 : "bg-slate-700/[0.1] text-[#101c30]"
             }`}
           >
@@ -115,9 +115,9 @@ function PartnerFlowNode({
   const Icon = cand.channel_type === "podcast" ? Mic : Mail;
 
   const palette = {
-    green: "bg-[#1FA36B]/10 border-[#1FA36B]/35 text-[#0B7A55]",
-    amber: "bg-[#9A621F]/10 border-[#9A621F]/35 text-[#8A551C]",
-    red: "bg-[#D63A2A]/10 border-[#D63A2A]/35 text-[#C22E1E]",
+    green: "neu-network-node--green text-[#0B7A55]",
+    amber: "neu-network-node--amber text-[#8A551C]",
+    red: "neu-network-node--red text-[#C22E1E]",
   }[tier];
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -134,10 +134,10 @@ function PartnerFlowNode({
       aria-pressed={selected}
       aria-label={`${cand.name}, ${tier} tier ${cand.channel_type}${tier === "red" ? `, dropped: ${cand.status}` : ""}${selected ? ", selected" : ""}`}
       onKeyDown={handleKeyDown}
-      className={`lift-card px-3 py-2.5 rounded-xl border w-[198px] cursor-pointer transition-[border-color,background-color,box-shadow,transform,opacity] duration-200 outline-none shadow-[0_8px_20px_-12px_rgba(23,36,61,0.25)] focus-visible:ring-2 focus-visible:ring-[#17243d] ${palette} ${
+      className={`neu-network-node lift-card px-3 py-2.5 rounded-xl border w-[198px] cursor-pointer transition-[border-color,background-color,box-shadow,opacity] duration-150 outline-none focus-visible:ring-2 focus-visible:ring-[#7B68EE] ${palette} ${
         selected
-          ? "ring-1 ring-[#17243d]/60 bg-[#E2EDEA] shadow-[0_6px_18px_-14px_rgba(0,0,0,0.55)]"
-          : "hover:bg-[#E2EDEA]/90"
+          ? "neu-network-node--selected"
+          : "neu-network-node--competitor"
       }`}
     >
       <Handle type="target" position={Position.Top} className="!opacity-0" />
@@ -252,7 +252,7 @@ export const OverlapNetwork: React.FC<OverlapProps> = ({
         source: "START",
         target: cid,
         style: {
-          stroke: isSelectedComp ? "#17243d" : "rgba(23, 36, 61, 0.3)",
+          stroke: isSelectedComp ? "#7B68EE" : "rgba(63, 63, 70, 0.3)",
           strokeWidth: isSelectedComp ? 2.2 : 1.4,
           strokeDasharray: isSelectedComp ? undefined : "5 4",
           opacity: selectedCompetitor && !isSelectedComp ? 0.25 : 0.9,
@@ -311,7 +311,7 @@ export const OverlapNetwork: React.FC<OverlapProps> = ({
 
   if (!candidates.length) {
     return (
-      <div className="h-[360px] rounded-xl border border-dashed border-slate-700/[0.27] bg-[#f5f4f0] flex flex-col items-center justify-center text-center p-6">
+      <div className="neu-network-canvas h-[360px] rounded-xl border border-dashed border-slate-700/[0.27] bg-[#f5f4f0] flex flex-col items-center justify-center text-center p-6">
         <p className="text-sm font-semibold text-[#17243d]">No Channel Graph Yet</p>
         <p className="text-xs text-[#5c6770] max-w-xs mt-1">
           Click <strong>Find verified partners</strong> above to crawl feeds and build the competitor overlap graph.
@@ -321,7 +321,7 @@ export const OverlapNetwork: React.FC<OverlapProps> = ({
   }
 
   return (
-    <div className="relative h-[540px] w-full rounded-xl border border-slate-700/[0.19] bg-[#f8f8f5] overflow-hidden shadow-[inset_0_0_24px_rgba(0,0,0,0.35)]">
+    <div className="neu-network-canvas relative h-[540px] w-full rounded-xl border border-slate-700/[0.19] bg-[#f8f8f5] overflow-hidden">
       <ReactFlow
         nodes={nodes}
         edges={edges}
@@ -344,7 +344,7 @@ export const OverlapNetwork: React.FC<OverlapProps> = ({
         }}
         proOptions={{ hideAttribution: true }}
       >
-        <Background color="rgba(23, 36, 61, 0.12)" gap={22} size={1} />
+        <Background color="rgba(63, 63, 70, 0.12)" gap={22} size={1} />
         <Controls showInteractive={false} />
       </ReactFlow>
 

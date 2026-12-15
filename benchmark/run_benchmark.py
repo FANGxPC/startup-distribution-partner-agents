@@ -34,7 +34,7 @@ from benchmark.evaluator import (  # noqa: E402
 from src.agents.critic import run_critic_for_proposal  # noqa: E402
 from src.agents.scout import run_scout  # noqa: E402
 from src.agents.strategist import run_strategist_for_candidate  # noqa: E402
-from src.config import MAX_CRITIC_REVISIONS, QUICK_FILL_INPUTS  # noqa: E402
+from src.config import MAX_CRITIC_REVISIONS  # noqa: E402
 from src.db import ReachBridgeDB  # noqa: E402
 from src.llm_router import FreeLLMRouter, NoLLMProviderError  # noqa: E402
 from src.schemas import (  # noqa: E402
@@ -48,6 +48,57 @@ from src.schemas import (  # noqa: E402
 from src.tools.deterministic import apply_deterministic_filters, compute_margin_limits  # noqa: E402
 from src.tools.feeds import USER_AGENT  # noqa: E402
 from src.tools.grounding import enforce_grounded_analysis  # noqa: E402
+
+BENCHMARK_TARGETS: Dict[str, dict] = {
+    "Cal.com — Open-Source Scheduling (vs Calendly / SavvyCal)": {
+        "name": "Cal.com",
+        "url": "https://cal.com",
+        "one_liner": "Open-source scheduling infrastructure for individuals, teams, and enterprise workflows.",
+        "target_icp": "SaaS founders, agencies, developer teams, and sales/customer success orgs",
+        "niche_keywords": ["scheduling SaaS", "open source", "productivity"],
+        "verified_capabilities": [
+            "Open-source self-hostable scheduling infrastructure",
+            "Team round-robin routing and workflow automations",
+            "API and embeddable booking components",
+        ],
+        "competitors": ["Calendly", "SavvyCal"],
+        "ltv_eur": 240.0,
+        "gross_margin_pct": 82.0,
+        "weekly_hours": 2.5,
+    },
+    "PostHog — Product Analytics & Session Replay (vs Mixpanel / Amplitude)": {
+        "name": "PostHog",
+        "url": "https://posthog.com",
+        "one_liner": "All-in-one developer platform for product analytics, session replay, feature flags, and A/B testing.",
+        "target_icp": "Product engineers, indie builders, and seed-to-Series-B startups",
+        "niche_keywords": ["product analytics", "developer tools", "open source"],
+        "verified_capabilities": [
+            "Product analytics, funnels, and session replay in one SDK",
+            "Feature flags and A/B experimentation",
+            "Generous free tier and open-source core",
+        ],
+        "competitors": ["Mixpanel", "Amplitude"],
+        "ltv_eur": 300.0,
+        "gross_margin_pct": 80.0,
+        "weekly_hours": 2.5,
+    },
+    "Dub.co — Modern Link Attribution (vs Bitly / Short.io)": {
+        "name": "Dub.co",
+        "url": "https://dub.co",
+        "one_liner": "Open-source link management and conversion attribution infrastructure for modern marketing teams.",
+        "target_icp": "Growth marketers, indie founders, and newsletter/creator operators",
+        "niche_keywords": ["growth marketing", "link attribution", "creator tools"],
+        "verified_capabilities": [
+            "Custom short links with real-time click and conversion analytics",
+            "Partner and affiliate conversion tracking",
+            "Open-source core and developer API",
+        ],
+        "competitors": ["Bitly", "Short.io"],
+        "ltv_eur": 180.0,
+        "gross_margin_pct": 82.0,
+        "weekly_hours": 2.0,
+    },
+}
 
 
 def _run_analyst_raw(
@@ -188,7 +239,7 @@ def run_pipeline_modes_for_preset(
     """Run full_pipeline, ablation_verifier_off, and ablation_critic_off on live-discovered channels."""
     rows: List[PresetBenchmarkRow] = []
     avail = router.available_providers()
-    if not avail and not router.allow_deterministic_fallback:
+    if not avail:
         for mode in ("ablation_verifier_off", "ablation_critic_off", "full_pipeline"):
             rows.append(
                 PresetBenchmarkRow(
@@ -308,7 +359,7 @@ def run_pipeline_modes_for_preset(
             summarize_preset_mode(
                 preset=preset_name,
                 mode="ablation_verifier_off",
-                provider_model=model_labels[-1] if model_labels else "extractive",
+                provider_model=model_labels[-1] if model_labels else "none",
                 audited=ver_off_audited,
                 stripped_quotes_by_verifier=0,
                 duration_secs=scout_filter_secs + analyst_secs + (time.perf_counter() - t0),
@@ -352,7 +403,7 @@ def run_pipeline_modes_for_preset(
             summarize_preset_mode(
                 preset=preset_name,
                 mode="ablation_critic_off",
-                provider_model=model_labels[-1] if model_labels else "extractive",
+                provider_model=model_labels[-1] if model_labels else "none",
                 audited=crit_off_audited,
                 stripped_quotes_by_verifier=stripped_total,
                 duration_secs=scout_filter_secs + analyst_secs + (time.perf_counter() - t0),
@@ -378,6 +429,7 @@ def run_pipeline_modes_for_preset(
         full_props: Dict[str, DealProposal] = {}
         critiques: Dict[str, CritiqueResult] = {}
         strat_meta: Dict[str, Tuple[str, str]] = {}
+        revisions_triggered = 0
 
         for rev in range(MAX_CRITIC_REVISIONS):
             for cand in verified_cands:
@@ -386,6 +438,7 @@ def run_pipeline_modes_for_preset(
                     continue
                 feedback: Optional[List[str]] = None
                 if prev:
+                    revisions_triggered += 1
                     feedback = list(prev.deterministic_violations) + list(prev.critic_issues)
                     if prev.revision_instructions:
                         feedback.append(prev.revision_instructions)
@@ -421,10 +474,9 @@ def run_pipeline_modes_for_preset(
             if all(c.passed for c in critiques.values()):
                 break
 
-        # Surfaced recommendations exclude critic-rejected candidates when verifier + critic pass
+        # Surfaced recommendations strictly exclude critic-rejected candidates.
         surfaced_full = [c for c in verified_cands if critiques.get(c.id) and critiques[c.id].passed]
-        if not surfaced_full:
-            surfaced_full = verified_cands
+        critic_rejected = len(verified_cands) - len(surfaced_full)
         full_audited = audit_pipeline_candidates(
             candidates=surfaced_full,
             proposals=full_props,
@@ -436,9 +488,11 @@ def run_pipeline_modes_for_preset(
             summarize_preset_mode(
                 preset=preset_name,
                 mode="full_pipeline",
-                provider_model=model_labels[-1] if model_labels else "extractive",
+                provider_model=model_labels[-1] if model_labels else "none",
                 audited=full_audited,
                 stripped_quotes_by_verifier=stripped_total,
+                critic_rejected=critic_rejected,
+                critic_revisions_triggered=revisions_triggered,
                 duration_secs=scout_filter_secs + analyst_secs + (time.perf_counter() - t0),
             )
         )
@@ -475,13 +529,12 @@ def main() -> int:
         router = FreeLLMRouter(
             db=db,
             check_local_ollama=use_ollama,
-            allow_deterministic_fallback=False,
         )
         print(f"Benchmark detected LLM providers: {router.available_providers()}")
 
         all_rows: List[PresetBenchmarkRow] = []
         with httpx.Client(headers={"User-Agent": USER_AGENT}, follow_redirects=True) as client:
-            for preset_name, pdict in QUICK_FILL_INPUTS.items():
+            for preset_name, pdict in BENCHMARK_TARGETS.items():
                 profile = StartupProfile.model_validate(pdict)
                 margin_limits = compute_margin_limits(profile)
                 print(f"\n>>> Benchmarking preset: {preset_name}")
@@ -510,7 +563,8 @@ def main() -> int:
                     print(
                         f"    {pr.mode}: {pr.status} | exists={pr.channels_exist}/{pr.channels_evaluated} "
                         f"| active<=45d={pr.active_le_45d}/{pr.channels_evaluated} "
-                        f"| verifiable={pr.verifiable_claims}/{pr.total_claims} | fab={pr.fabricated_quotes} | fw_viol={pr.firewall_violations}"
+                        f"| verifiable={pr.verifiable_claims}/{pr.total_claims} | fab={pr.fabricated_quotes} "
+                        f"| fw_viol={pr.firewall_violations} | critic_rej={pr.critic_rejected}"
                     )
                 all_rows.extend(pipe_rows)
 

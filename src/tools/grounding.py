@@ -192,12 +192,30 @@ def validate_pitch_antislop(
 
     real_titles = [ev.title.strip() for ev in candidate.evidence_items if ev.title.strip()]
     if real_titles:
-        cited_found = any(
-            normalize_text(title[:35]) in normalize_text(proposal.pitch_body)
-            or normalize_text(proposal.cited_episode_title[:35]) in normalize_text(title)
-            for title in real_titles
-        )
-        if not cited_found:
+        norm_pitch = normalize_text(proposal.pitch_body)
+        norm_cited = normalize_text(proposal.cited_episode_title)
+
+        def _matches_title(raw_title: str) -> bool:
+            norm_title = normalize_text(raw_title)
+            if not norm_title:
+                return False
+            if len(norm_title) >= 6:
+                if norm_title[:35] in norm_pitch:
+                    return True
+            elif re.search(rf"\b{re.escape(norm_title)}\b", norm_pitch):
+                return True
+
+            if not norm_cited:
+                return False
+            if norm_cited == norm_title:
+                return True
+            return (
+                len(norm_cited) >= 6
+                and len(norm_title) >= 6
+                and (norm_cited[:35] in norm_title or norm_title[:35] in norm_cited)
+            )
+
+        if not any(_matches_title(title) for title in real_titles):
             violations.append(
                 "MISSING_REAL_CITATION: Pitch must explicitly reference a real fetched episode/post title."
             )

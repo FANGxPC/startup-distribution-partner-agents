@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+from typing import Optional
+
 from src.config import MAX_PITCH_WORDS
-from src.llm_router import FreeLLMRouter
+from src.llm_router import FreeLLMRouter, NoLLMProviderError
 from src.schemas import (
     CritiqueResult,
     DealProposal,
@@ -26,8 +28,9 @@ def run_critic_for_proposal(
     strategist_provider: str,
     strategist_model_label: str,
     max_pitch_words: int = MAX_PITCH_WORDS,
+    max_tokens: Optional[int] = None,
 ) -> CritiqueResult:
-    """Run deterministic firewall first, then cross-model Red-Team Critic."""
+    """Run deterministic firewall first, then cross-model Red-Team Critic (falling back to deterministic firewall if quota runs out)."""
     det_violations = validate_pitch_antislop(
         proposal, candidate, profile, margin_limits, max_pitch_words=max_pitch_words
     )
@@ -51,25 +54,39 @@ def run_critic_for_proposal(
         f"Pitch Body:\n{proposal.pitch_body}\n"
     )
 
-    llm_eval, critic_provider, critic_model = router.call_structured(
-        role="critic",
-        system_prompt=sys_prompt,
-        user_prompt=user_prompt,
-        schema_cls=LLMCritiqueOutput,
-        run_id=run_id,
-        node_name=f"critic:{candidate.id}:iter{iteration}",
-        avoid_provider=strategist_provider,
-    )
-
-    passed = (len(det_violations) == 0) and llm_eval.passed
-    return CritiqueResult(
-        partner_id=candidate.id,
-        iteration=iteration,
-        passed=passed,
-        deterministic_violations=det_violations,
-        critic_issues=llm_eval.issues,
-        revision_instructions=llm_eval.revision_instructions,
-        strategist_model=strategist_model_label,
-        critic_model=f"{critic_provider}:{critic_model}",
-    )
+    try:
+        llm_eval, critic_provider, critic_model = router.call_structured(
+            role="critic",
+            system_prompt=sys_prompt,
+            user_prompt=user_prompt,
+            schema_cls=LLMCritiqueOutput,
+            run_id=run_id,
+            node_name=f"critic:{candidate.id}:iter{iteration}",
+            avoid_provider=strategist_provider,
+            max_tokens=max_tokens,
+        )
+        passed = (len(det_violations) == 0) and llm_eval.passed
+        return CritiqueResult(
+            partner_id=candidate.id,
+            iteration=iteration,
+            passed=passed,
+            deterministic_violations=det_violations,
+            critic_issues=llm_eval.issues,
+            revision_instructions=llm_eval.revision_instructions,
+            strategist_model=strategist_model_label,
+            critic_model=f"{critic_provider}:{critic_model}",
+        )
+    except NoLLMProviderError:
+        passed = len(det_violations) == 0
+        note = "LLM critic skipped due to provider rate/quota limit; deterministic anti-slop & margin firewall applied."
+        return CritiqueResult(
+            partner_id=candidate.id,
+            iteration=iteration,
+            passed=passed,
+            deterministic_violations=det_violations,
+            critic_issues=[note],
+            revision_instructions="; ".join(det_violations) if det_violations else "",
+            strategist_model=strategist_model_label,
+            critic_model="deterministic_firewall",
+        )
 

@@ -68,11 +68,10 @@ export const KitsWorkspace: React.FC<KitsWorkspaceProps> = ({
             Outreach / Awaiting verdict
           </span>
           <h2 className="font-display text-[28px] sm:text-[32px] leading-[1.05] font-bold tracking-[-0.035em] text-[#17243d] max-w-md mt-3 text-balance">
-            No approved outreach kits yet
+            No outreach drafts yet
           </h2>
           <p className="text-[13px] text-[#5c6770] max-w-sm mt-2.5 leading-relaxed">
-            Approve a partner in the Decision Desk and the correspondence pack is drafted here —
-            nothing leaves the desk until you commit a verdict.
+            Approve a partner offer in Review offers and ReachBridge drafts the message here. You decide what to do with it; nothing is sent from the app.
           </p>
 
           {onOpenApprovals && (
@@ -81,7 +80,7 @@ export const KitsWorkspace: React.FC<KitsWorkspaceProps> = ({
               onClick={onOpenApprovals}
               className="btn-primary h-9 px-4 mt-5 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
             >
-              Go to Decision Desk <ArrowRight className="w-3.5 h-3.5" />
+              Review partner offers <ArrowRight className="w-3.5 h-3.5" />
             </button>
           )}
 
@@ -109,11 +108,14 @@ export const KitsWorkspace: React.FC<KitsWorkspaceProps> = ({
   }
 
   const { cand, prop, dec } = activePair!;
-  const base = startupUrl || "https://example.com";
+  const trimmedUrl = startupUrl.trim();
+  const hasStartupUrl = /^https?:\/\//i.test(trimmedUrl);
   const utmSlug = prop.utm_campaign || `reachbridge-${cand.id}`;
-  const utmUrl = `${base}${base.includes("?") ? "&" : "?"}utm_source=reachbridge&utm_medium=partner&utm_campaign=${encodeURIComponent(
-    utmSlug
-  )}`;
+  const utmUrl = hasStartupUrl
+    ? `${trimmedUrl}${trimmedUrl.includes("?") ? "&" : "?"}utm_source=reachbridge&utm_medium=partner&utm_campaign=${encodeURIComponent(
+        utmSlug
+      )}`
+    : "";
   const pitchWords = dec.edited_pitch.trim().split(/\s+/).filter(Boolean).length;
   const pitchWithinLimit = pitchWords <= maxPitchWords;
 
@@ -149,6 +151,12 @@ export const KitsWorkspace: React.FC<KitsWorkspaceProps> = ({
                   className="btn-secondary px-2.5 py-1 text-[11px] font-medium inline-flex items-center gap-1"
                 >
                   <FileSpreadsheet className="w-3 h-3 text-[#0E7A52]" /> Tracker (.csv)
+                </a>
+                <a
+                  href={`/api/threads/${threadId}/export/ics`}
+                  className="btn-secondary px-2.5 py-1 text-[11px] font-medium inline-flex items-center gap-1"
+                >
+                  <CalendarClock className="w-3 h-3 text-[#5342BD]" /> Follow-ups (.ics)
                 </a>
               </>
             )}
@@ -223,14 +231,18 @@ export const KitsWorkspace: React.FC<KitsWorkspaceProps> = ({
               <div className="text-[11px] font-mono uppercase tracking-wider text-[#5c6770]">
                 Tracked UTM Attribution Link
               </div>
-              <div className="font-mono text-xs text-[#17243d] truncate mt-0.5" title={utmUrl}>
-                {utmUrl}
+              <div
+                className="font-mono text-xs text-[#17243d] truncate mt-0.5"
+                title={utmUrl || "Add your startup website URL in Startup setup to generate a UTM link"}
+              >
+                {utmUrl || "Add your startup website URL in Startup setup to generate a live UTM link"}
               </div>
             </div>
             <button
               type="button"
+              disabled={!utmUrl}
               onClick={() => onCopy(`utm-${cand.id}`, utmUrl)}
-              className="btn-secondary h-8 px-2.5 text-[11px] font-medium inline-flex items-center gap-1 cursor-pointer shrink-0"
+              className="btn-secondary h-8 px-2.5 text-[11px] font-medium inline-flex items-center gap-1 cursor-pointer shrink-0 disabled:opacity-45"
             >
               {copiedId === `utm-${cand.id}` ? <Check className="w-3 h-3 text-[#0E7A52]" /> : <Copy className="w-3 h-3" />}
               {copiedId === `utm-${cand.id}` ? "Copied" : "Copy UTM"}
@@ -254,15 +266,16 @@ export const KitsWorkspace: React.FC<KitsWorkspaceProps> = ({
                   role="tab"
                   aria-selected={active}
                   onClick={() => setActiveTab(id)}
-                  className={`relative px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
-                    active ? "text-[#FFFFFF] font-semibold" : "text-[#5c6770] hover:text-[#17243d]"
+                  className={`relative px-3.5 py-1.5 rounded-full text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                    active ? "text-[#3F3F46] font-semibold" : "text-[#52525B] hover:text-[#3F3F46]"
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="kits-seq-pill"
                       transition={{ type: "spring", stiffness: 450, damping: 35 }}
-                      className="absolute inset-0 rounded-lg bg-[#17243d]"
+                      className="absolute inset-0 rounded-full bg-[#C8E0F4]"
+                      style={{ boxShadow: "var(--neu-control-pressed)" }}
                       aria-hidden="true"
                     />
                   )}

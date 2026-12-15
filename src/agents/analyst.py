@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Tuple
+from typing import Optional, Tuple
 
 from src.llm_router import FreeLLMRouter
 from src.schemas import PartnerCandidate, StartupProfile, TopicGapAnalysis
@@ -15,6 +15,9 @@ def run_analyst_for_candidate(
     profile: StartupProfile,
     router: FreeLLMRouter,
     run_id: str,
+    max_evidence_items: int = 5,
+    excerpt_chars: int = 650,
+    max_tokens: Optional[int] = None,
 ) -> Tuple[PartnerCandidate, int]:
     """Analyze real fetched evidence items and strip any quote not grounded in source text."""
     if not candidate.evidence_items:
@@ -24,13 +27,13 @@ def run_analyst_for_candidate(
         f"[{idx + 1}] Title: {ev.title}\n"
         f"Published: {ev.published_at}\n"
         f"URL: {ev.source_url}\n"
-        f"Excerpt: {ev.raw_excerpt[:650]}"
-        for idx, ev in enumerate(candidate.evidence_items[:5])
+        f"Excerpt: {ev.raw_excerpt[:excerpt_chars]}"
+        for idx, ev in enumerate(candidate.evidence_items[:max_evidence_items])
     )
 
     sys_prompt = (
         "You are a distribution content analyst. Analyze ONLY the real fetched episodes/posts below. "
-        "Summarize the channel's real audience, identify 1-2 specific topic gaps relevant to the startup's ICP, "
+        "Summarize the channel's real audience concisely, identify 1-2 specific topic gaps relevant to the startup's ICP, "
         "and extract up to 2 short VERBATIM quotes copied word-for-word from the Excerpt or Title fields. "
         "Never invent quotes, URLs, or facts not present in the provided text."
     )
@@ -49,6 +52,7 @@ def run_analyst_for_candidate(
         schema_cls=TopicGapAnalysis,
         run_id=run_id,
         node_name=f"analyst:{candidate.id}",
+        max_tokens=max_tokens,
     )
 
     cleaned, stripped_count, claims = build_verified_claims(analysis, candidate.evidence_items)

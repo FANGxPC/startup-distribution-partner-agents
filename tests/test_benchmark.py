@@ -149,5 +149,93 @@ def test_ablation_audit_and_csv_markdown_export():
 
     assert "ablation_verifier_off" in csv_out
     assert "full_pipeline" in md_out
+    assert "Critic Rejected" in md_out
     assert len(agg) == 2
+
+
+def test_full_pipeline_excludes_critic_rejected_candidates(tmp_path, monkeypatch):
+    import benchmark.run_benchmark as rb_bench
+    from src.schemas import CritiqueResult, TopicGapAnalysis
+
+    db = ReachBridgeDB(tmp_path / "bench_critic_reject.db")
+    profile = _profile()
+    limits = compute_margin_limits(profile)
+    now = datetime.now(timezone.utc)
+    active_cand = PartnerCandidate(
+        id="pod_1",
+        name="Real SaaS Show",
+        channel_type="podcast",
+        homepage_url="https://realshow.example.com",
+        http_status=200,
+        status="active",
+        days_inactive=5,
+        evidence_items=[
+            EvidenceItem(
+                source_url="https://realshow.example.com/ep12",
+                title="Ep 12: Scheduling Stack Review",
+                published_at=(now - timedelta(days=5)).isoformat(),
+                raw_excerpt="We tested Calendly routing across 12 sales teams.",
+                http_status=200,
+            )
+        ],
+    )
+    bad_prop = DealProposal(
+        partner_id="pod_1",
+        deal_format="Capped Affiliate",
+        offer_summary="Unsafe offer",
+        proposed_cpa_eur=999.0,
+        proposed_rev_share_pct=50.0,
+        cited_episode_title="Ep 12: Scheduling Stack Review",
+        pitch_subject="Partner idea",
+        pitch_body="Hope this finds you well! Loved Ep 12: Scheduling Stack Review and Calendly routing.",
+        newsletter_blurb="Cal.com offers open-source scheduling routing.",
+        talking_points=["Point 1", "Point 2"],
+        day5_followup="Checking back in 5 days.",
+        day12_followup="Final note in 12 days.",
+    )
+
+    class DummyRouter:
+        allow_deterministic_fallback = False
+
+        def available_providers(self):
+            return ["groq"]
+
+    monkeypatch.setattr(rb_bench, "run_scout", lambda p, r, d, run_id: [active_cand])
+    monkeypatch.setattr(rb_bench, "apply_deterministic_filters", lambda raw, p, k, b, d, c: [active_cand])
+    monkeypatch.setattr(
+        rb_bench,
+        "_run_analyst_raw",
+        lambda cand, p, r, run_id: (
+            TopicGapAnalysis(
+                audience_summary="SaaS teams and founders",
+                topic_gaps=["Scheduling workflow automation"],
+                extracted_quotes=[],
+            ),
+            "groq",
+            "llama",
+        ),
+    )
+    monkeypatch.setattr(rb_bench, "run_strategist_for_candidate", lambda **kwargs: (bad_prop, "groq", "groq:llama"))
+    monkeypatch.setattr(
+        rb_bench,
+        "run_critic_for_proposal",
+        lambda **kwargs: CritiqueResult(
+            partner_id="pod_1",
+            iteration=kwargs["iteration"],
+            passed=False,
+            deterministic_violations=["MARGIN_CPA_EXCEEDED"],
+            critic_issues=["Margin violation"],
+            revision_instructions="Lower CPA",
+        ),
+    )
+
+    with httpx.Client() as client:
+        rows = rb_bench.run_pipeline_modes_for_preset(
+            "Cal.com", profile, limits, DummyRouter(), db, client, top_k=1
+        )
+    full_row = next(r for r in rows if r.mode == "full_pipeline")
+    assert full_row.channels_evaluated == 0
+    assert full_row.critic_rejected == 1
+    assert full_row.critic_revisions_triggered == 1
+    assert full_row.firewall_violations == 0
 

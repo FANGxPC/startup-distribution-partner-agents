@@ -187,6 +187,9 @@ def test_full_langgraph_cyclic_critic_and_hitl_resume(tmp_path, monkeypatch):
         offer_type="Zero-Cash Swap",
         offer_value="Guest spot + 50-word swap",
         edited_pitch=paused["proposals"]["pod_live_1"]["pitch_body"],
+        evidence_reviewed=True,
+        offer_reviewed=True,
+        pitch_reviewed=True,
         rationale="Direct Linear triage audience overlap and zero cash risk.",
         allocated_minutes=25,
         predicted_outcome="published",
@@ -197,9 +200,17 @@ def test_full_langgraph_cyclic_critic_and_hitl_resume(tmp_path, monkeypatch):
     outcomes = db.list_outcomes()
     assert len(outcomes) == 1
     assert outcomes[0]["partner_name"] == "Product Ops Podcast"
-    assert outcomes[0]["status"] == "pitched"
+    assert outcomes[0]["status"] == "approved"
     assert outcomes[0]["predicted_outcome"] == "published"
     assert outcomes[0]["predicted_signups"] == 4
+    assert outcomes[0]["actual_signups"] is None
+    assert outcomes[0]["actuals_recorded"] is False
+    snapshot = outcomes[0]["experiment_snapshot"]
+    assert snapshot["human_decision"]["rationale"] == decision.rationale
+    assert snapshot["margin_limits"]["max_safe_cpa_eur"] == 56.0
+    assert snapshot["evidence"][0]["source_url"] == "https://productops.example.com/ep9"
+    assert snapshot["evidence"][0]["quote_verified"] is True
+    assert "https://productops.example.com/rss" not in db.get_previously_pitched_keys()
 
 
 def test_override_log_and_outcome_update(tmp_path):
@@ -253,4 +264,182 @@ def test_override_log_and_outcome_update(tmp_path):
     assert outcomes[0]["signups_driven"] == 7
     assert outcomes[0]["predicted_outcome"] == "published"
     assert outcomes[0]["predicted_signups"] == 5
+
+
+def test_single_provider_compact_quota_budget_and_graceful_degradation(tmp_path, monkeypatch):
+    from src.llm_router import NoLLMProviderError
+
+    db = ReachBridgeDB(tmp_path / "compact_budget.db")
+    router = FreeLLMRouter(
+        db=db,
+        api_keys={"groq": "only_groq"},
+        ollama_url="",
+        check_local_ollama=False,
+    )
+    profile = StartupProfile(
+        name="SyncPulse",
+        url="https://syncpulse.dev",
+        one_liner="Turns engineering calls into Linear tickets.",
+        target_icp="Seed B2B SaaS teams",
+        verified_capabilities=["Two-way Linear sync", "Timestamped citations"],
+        competitors=["Linear"],
+        niche_keywords=["developer tools"],
+        ltv_eur=200.0,
+        gross_margin_pct=80.0,
+        weekly_hours=2.0,
+    )
+
+    now = datetime.now(timezone.utc)
+    active_cands = [
+        PartnerCandidate(
+            id=f"pod_{idx}",
+            name=f"Ops Show {idx}",
+            channel_type="podcast",
+            feed_url=f"https://opsshow{idx}.example.com/rss",
+            homepage_url=f"https://opsshow{idx}.example.com",
+            submission_url=f"https://opsshow{idx}.example.com/guest",
+            evidence_items=[
+                EvidenceItem(
+                    source_url=f"https://opsshow{idx}.example.com/ep{idx}",
+                    title=f"Ep {idx}: Linear triage automation",
+                    published_at=(now - timedelta(days=idx)).isoformat(),
+                    raw_excerpt="Founders lose hours copying Zoom notes into Linear every week.",
+                    http_status=200,
+                )
+            ],
+        )
+        for idx in (1, 2, 3)
+    ]
+
+    monkeypatch.setattr("src.agents.scout.discover_podcasts_itunes", lambda *args, **kwargs: active_cands)
+    monkeypatch.setattr("src.agents.scout.discover_newsletters_and_blogs", lambda *args, **kwargs: [])
+    monkeypatch.setattr("src.agents.scout.discover_hn_newsletter_blogs", lambda *args, **kwargs: [])
+
+    recorded_roles = []
+
+    def fake_compact_calls(role, system_prompt, user_prompt, schema_cls, run_id, node_name, **kwargs):
+        recorded_roles.append((role, kwargs.get("max_tokens")))
+        if role == "scout":
+            raise AssertionError("Compact single-provider mode should skip Scout LLM when competitors/keywords exist")
+        if role == "analyst":
+            pid = node_name.split(":")[1]
+            idx = pid.split("_")[1]
+            return (
+                TopicGapAnalysis(
+                    audience_summary="Seed B2B SaaS teams",
+                    topic_gaps=["Call-to-Linear automation"],
+                    extracted_quotes=[
+                        ExtractedQuote(
+                            episode_or_post_title=f"Ep {idx}: Linear triage automation",
+                            source_url=f"https://opsshow{idx}.example.com/ep{idx}",
+                            verbatim_quote="Founders lose hours copying Zoom notes into Linear every week.",
+                            competitor_mentioned="Linear",
+                        )
+                    ],
+                ),
+                "groq",
+                "llama-3.3-70b-versatile",
+            )
+        if role == "strategist":
+            pid = node_name.split(":")[1]
+            idx = pid.split("_")[1]
+            return (
+                DealProposal(
+                    partner_id=pid,
+                    deal_format="Podcast Guest",
+                    offer_summary="Zero-cash guest workflow walkthrough (€0 cash)",
+                    proposed_cpa_eur=0.0,
+                    proposed_rev_share_pct=0.0,
+                    cited_episode_title=f"Ep {idx}: Linear triage automation",
+                    pitch_subject=f"Ep {idx} follow-up: Linear call handoff",
+                    pitch_body=(
+                        f"Hi team, in 'Ep {idx}: Linear triage automation' you covered manual Zoom-to-Linear triage. "
+                        "We built two-way Linear sync with timestamped citations at SyncPulse and can share concrete benchmarks."
+                    ),
+                    newsletter_blurb="SyncPulse converts engineering calls into Linear tickets with timestamped citations.",
+                    talking_points=["Automated triage", "Timestamped audit trails"],
+                    day5_followup=f"Following up on Ep {idx}: Linear triage automation.",
+                    day12_followup=f"Final follow-up on Ep {idx}: Linear triage automation.",
+                ),
+                "groq",
+                "llama-3.3-70b-versatile",
+            )
+        if role == "critic":
+            raise NoLLMProviderError("429 quota exceeded during critic")
+        raise AssertionError(f"Unexpected role {role}")
+
+    monkeypatch.setattr(router, "call_structured", fake_compact_calls)
+
+    graph = build_reachbridge_graph(db, router)
+    thread_cfg = {"configurable": {"thread_id": "thread_compact_1"}}
+    state = graph.invoke(initial_graph_state("run_compact_1", profile), thread_cfg)
+
+    assert len(state["analyzed_ids"]) == 1
+    assert len(state["proposals"]) == 1
+    assert all(crit["critic_model"] == "deterministic_firewall" for crit in state["critiques"].values())
+    assert [r[0] for r in recorded_roles] == ["analyst", "strategist", "critic"]
+    assert all(tok is not None and tok <= 480 for _, tok in recorded_roles)
+    snap = graph.get_state(thread_cfg)
+    assert "human_checkpoint" in snap.next
+
+
+def test_zero_provider_runs_discovery_without_ai_offers_or_crash(tmp_path, monkeypatch):
+    db = ReachBridgeDB(tmp_path / "zero_api_discovery.db")
+    router = FreeLLMRouter(
+        db=db,
+        api_keys={},
+        ollama_url="",
+        check_local_ollama=False,
+    )
+    assert router.available_providers() == []
+
+    profile = StartupProfile(
+        name="SyncPulse",
+        url="https://syncpulse.dev",
+        one_liner="Turns engineering calls into Linear tickets.",
+        target_icp="Seed B2B SaaS teams",
+        verified_capabilities=["Two-way Linear sync"],
+        competitors=["Linear"],
+        niche_keywords=["developer tools"],
+        ltv_eur=200.0,
+        gross_margin_pct=80.0,
+        weekly_hours=2.0,
+    )
+    now = datetime.now(timezone.utc)
+    cand = PartnerCandidate(
+        id="pod_disc_1",
+        name="Ops Pod",
+        channel_type="podcast",
+        feed_url="https://opspod.example.com/rss",
+        homepage_url="https://opspod.example.com",
+        submission_url="https://opspod.example.com/guest",
+        evidence_items=[
+            EvidenceItem(
+                source_url="https://opspod.example.com/ep1",
+                title="Ep 1: Linear triage",
+                published_at=(now - timedelta(days=2)).isoformat(),
+                raw_excerpt="Founders triage Linear issues manually.",
+                http_status=200,
+            )
+        ],
+    )
+    monkeypatch.setattr("src.agents.scout.discover_podcasts_itunes", lambda *args, **kwargs: [cand])
+    monkeypatch.setattr("src.agents.scout.discover_newsletters_and_blogs", lambda *args, **kwargs: [])
+    monkeypatch.setattr("src.agents.scout.discover_hn_newsletter_blogs", lambda *args, **kwargs: [])
+    monkeypatch.setattr(
+        router,
+        "call_structured",
+        lambda *args, **kwargs: (_ for _ in ()).throw(AssertionError("0-API mode must not call any LLM")),
+    )
+
+    graph = build_reachbridge_graph(db, router)
+    thread_cfg = {"configurable": {"thread_id": "thread_zero_api"}}
+    state = graph.invoke(initial_graph_state("run_zero_api", profile), thread_cfg)
+
+    assert state["status"] == "completed"
+    assert state["proposals"] == {}
+    assert state["analyzed_ids"] == []
+    assert len(state["candidates"]) == 1
+    assert state["candidates"][0]["competitor_overlap"] == ["Linear"]
+    assert graph.get_state(thread_cfg).next == ()
 

@@ -63,6 +63,8 @@ class PresetBenchmarkRow(BaseModel):
     fabricated_quotes: int
     firewall_violations: int
     stripped_quotes_by_verifier: int = 0
+    critic_rejected: int = 0
+    critic_revisions_triggered: int = 0
     duration_secs: float = 0.0
     status: str = "ok"
     error_detail: str = ""
@@ -259,6 +261,8 @@ def summarize_preset_mode(
     provider_model: str,
     audited: Sequence[AuditedChannelResult],
     stripped_quotes_by_verifier: int = 0,
+    critic_rejected: int = 0,
+    critic_revisions_triggered: int = 0,
     duration_secs: float = 0.0,
     status: str = "ok",
     error_detail: str = "",
@@ -286,6 +290,8 @@ def summarize_preset_mode(
         fabricated_quotes=fab_quotes,
         firewall_violations=fw_violations,
         stripped_quotes_by_verifier=stripped_quotes_by_verifier,
+        critic_rejected=critic_rejected,
+        critic_revisions_triggered=critic_revisions_triggered,
         duration_secs=round(duration_secs, 2),
         status=status,
         error_detail=error_detail,
@@ -312,6 +318,8 @@ def aggregate_by_mode(rows: Sequence[PresetBenchmarkRow]) -> List[Dict[str, Any]
         f_qu = sum(r.fabricated_quotes for r in ok_rows)
         fw_v = sum(r.firewall_violations for r in ok_rows)
         st_q = sum(r.stripped_quotes_by_verifier for r in ok_rows)
+        cr_rej = sum(r.critic_rejected for r in ok_rows)
+        cr_rev = sum(r.critic_revisions_triggered for r in ok_rows)
         dur = round(sum(r.duration_secs for r in mrows), 2)
         summary.append(
             {
@@ -324,6 +332,8 @@ def aggregate_by_mode(rows: Sequence[PresetBenchmarkRow]) -> List[Dict[str, Any]
                 "fabricated_quotes": f_qu,
                 "firewall_violations": fw_v,
                 "verifier_stripped": st_q,
+                "critic_rejected": cr_rej,
+                "critic_revisions_triggered": cr_rev,
                 "duration_secs": dur,
                 "errors": "; ".join(r.error_detail for r in mrows if r.error_detail),
             }
@@ -338,22 +348,22 @@ def format_markdown_report(rows: Sequence[PresetBenchmarkRow]) -> str:
         "",
         "## Aggregated Comparison Across All 3 Presets",
         "",
-        "| Mode | Presets OK | Channel Exists | Active <=45d | Claims w/ Verifiable Source | Fabricated Quotes | Firewall Violations | Verifier Stripped | Runtime (s) |",
-        "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+        "| Mode | Presets OK | Channel Exists | Active <=45d | Claims w/ Verifiable Source | Fabricated Quotes | Firewall Violations | Verifier Stripped | Critic Rejected | Runtime (s) |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for s in agg:
         lines.append(
             f"| `{s['mode']}` | {s['presets_ok']} | {s['channel_exists']} | {s['active_le_45d']} | "
             f"{s['verifiable_claims']} | {s['fabricated_quotes']} | {s['firewall_violations']} | "
-            f"{s['verifier_stripped']} | {s['duration_secs']} |"
+            f"{s['verifier_stripped']} | {s['critic_rejected']} | {s['duration_secs']} |"
         )
     lines.extend(
         [
             "",
             "## Per-Preset Breakdown",
             "",
-            "| Preset | Mode | Model | Exists | Active <=45d | Verifiable Claims | Fabricated Quotes | Firewall Violations | Status |",
-            "|---|---|---|---:|---:|---:|---:|---:|---|",
+            "| Preset | Mode | Model | Exists | Active <=45d | Verifiable Claims | Fabricated Quotes | Firewall Violations | Critic Rejected | Status |",
+            "|---|---|---|---:|---:|---:|---:|---:|---:|---|",
         ]
     )
     for r in rows:
@@ -363,7 +373,7 @@ def format_markdown_report(rows: Sequence[PresetBenchmarkRow]) -> str:
             f"{r.channels_exist}/{r.channels_evaluated} ({r.channel_exists_pct}%) | "
             f"{r.active_le_45d}/{r.channels_evaluated} ({r.active_le_45d_pct}%) | "
             f"{r.verifiable_claims}/{r.total_claims} ({r.verifiable_source_pct}%) | "
-            f"{r.fabricated_quotes} | {r.firewall_violations} | {r.status} |"
+            f"{r.fabricated_quotes} | {r.firewall_violations} | {r.critic_rejected} | {r.status} |"
         )
     return "\n".join(lines) + "\n"
 
@@ -387,6 +397,8 @@ def rows_to_csv(rows: Sequence[PresetBenchmarkRow]) -> str:
             "fabricated_quotes",
             "firewall_violations",
             "stripped_quotes_by_verifier",
+            "critic_rejected",
+            "critic_revisions_triggered",
             "duration_secs",
             "status",
             "error_detail",
@@ -409,6 +421,8 @@ def rows_to_csv(rows: Sequence[PresetBenchmarkRow]) -> str:
                 r.fabricated_quotes,
                 r.firewall_violations,
                 r.stripped_quotes_by_verifier,
+                r.critic_rejected,
+                r.critic_revisions_triggered,
                 r.duration_secs,
                 r.status,
                 r.error_detail,

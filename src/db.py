@@ -19,6 +19,7 @@ from src.schemas import (
     StartupProfile,
     utc_now_iso,
 )
+from src.tools.outcome_learning import compute_outcome_metrics, summarize_channel_outcomes
 
 
 def sha256_text(value: str) -> str:
@@ -134,7 +135,24 @@ class ReachBridgeDB:
                     edited_pitch TEXT NOT NULL,
                     rationale TEXT NOT NULL,
                     allocated_minutes INTEGER NOT NULL,
+                    evidence_reviewed INTEGER NOT NULL DEFAULT 0,
+                    offer_reviewed INTEGER NOT NULL DEFAULT 0,
+                    pitch_reviewed INTEGER NOT NULL DEFAULT 0,
+                    critic_flags_reviewed INTEGER NOT NULL DEFAULT 0,
                     decided_at TEXT NOT NULL
+                );
+
+                CREATE TABLE IF NOT EXISTS human_decision_drafts (
+                    thread_id TEXT PRIMARY KEY,
+                    run_id TEXT NOT NULL,
+                    drafts_json TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                );
+
+                CREATE TABLE IF NOT EXISTS human_gate_resume_claims (
+                    thread_id TEXT PRIMARY KEY,
+                    claim_token TEXT NOT NULL,
+                    claimed_at REAL NOT NULL
                 );
 
                 CREATE TABLE IF NOT EXISTS outcomes (
@@ -150,6 +168,13 @@ class ReachBridgeDB:
                     predicted_outcome TEXT DEFAULT '',
                     predicted_signups INTEGER DEFAULT 0,
                     notes TEXT DEFAULT '',
+                    actual_outreach_minutes REAL,
+                    actual_spend_eur REAL,
+                    actual_signups INTEGER,
+                    actual_clicks INTEGER,
+                    actual_impressions INTEGER,
+                    experiment_snapshot_json TEXT NOT NULL DEFAULT '{}',
+                    status_observed INTEGER NOT NULL DEFAULT 0,
                     updated_at TEXT NOT NULL
                 );
 
@@ -186,6 +211,11 @@ class ReachBridgeDB:
                     manual_mins REAL NOT NULL,
                     agent_mins REAL NOT NULL,
                     completed_unassisted INTEGER NOT NULL,
+                    manual_completed INTEGER,
+                    reachbridge_completed INTEGER,
+                    help_received INTEGER,
+                    confidence_score INTEGER,
+                    unsupported_claim_found INTEGER,
                     feedback TEXT DEFAULT '',
                     created_at TEXT NOT NULL
                 );
@@ -204,11 +234,70 @@ class ReachBridgeDB:
                 conn.execute("ALTER TABLE human_decisions ADD COLUMN predicted_signups INTEGER DEFAULT 0")
             if "prediction_notes" not in hd_cols:
                 conn.execute("ALTER TABLE human_decisions ADD COLUMN prediction_notes TEXT DEFAULT ''")
+            human_review_migrations = {
+                "evidence_reviewed": "INTEGER NOT NULL DEFAULT 0",
+                "offer_reviewed": "INTEGER NOT NULL DEFAULT 0",
+                "pitch_reviewed": "INTEGER NOT NULL DEFAULT 0",
+                "critic_flags_reviewed": "INTEGER NOT NULL DEFAULT 0",
+            }
+            for name, definition in human_review_migrations.items():
+                if name not in hd_cols:
+                    conn.execute(f"ALTER TABLE human_decisions ADD COLUMN {name} {definition}")
             out_cols = {r["name"] for r in conn.execute("PRAGMA table_info(outcomes)").fetchall()}
             if "predicted_outcome" not in out_cols:
                 conn.execute("ALTER TABLE outcomes ADD COLUMN predicted_outcome TEXT DEFAULT ''")
             if "predicted_signups" not in out_cols:
                 conn.execute("ALTER TABLE outcomes ADD COLUMN predicted_signups INTEGER DEFAULT 0")
+            legacy_outcomes_schema = "status_observed" not in out_cols
+            outcome_migrations = {
+                "actual_outreach_minutes": "REAL",
+                "actual_spend_eur": "REAL",
+                "actual_signups": "INTEGER",
+                "actual_clicks": "INTEGER",
+                "actual_impressions": "INTEGER",
+                "experiment_snapshot_json": "TEXT NOT NULL DEFAULT '{}'",
+                "status_observed": "INTEGER NOT NULL DEFAULT 0",
+            }
+            for name, definition in outcome_migrations.items():
+                if name not in out_cols:
+                    conn.execute(f"ALTER TABLE outcomes ADD COLUMN {name} {definition}")
+            tester_cols = {r["name"] for r in conn.execute("PRAGMA table_info(tester_logs)").fetchall()}
+            tester_migrations = {
+                "manual_completed": "INTEGER",
+                "reachbridge_completed": "INTEGER",
+                "help_received": "INTEGER",
+                "confidence_score": "INTEGER",
+                "unsupported_claim_found": "INTEGER",
+            }
+            for name, definition in tester_migrations.items():
+                if name not in tester_cols:
+                    # Leave earlier rows NULL. The old single checkbox did not
+                    # distinguish completion in the two conditions.
+                    conn.execute(f"ALTER TABLE tester_logs ADD COLUMN {name} {definition}")
+            # Preserve explicit historical signup counts. A legacy zero was the
+            # default at approval time, so it cannot be treated as an observation.
+            conn.execute(
+                "UPDATE outcomes SET actual_signups = signups_driven "
+                "WHERE actual_signups IS NULL AND signups_driven > 0"
+            )
+            # Older app versions prefilled forecasts without recording whether
+            # the founder had entered them. Keep those legacy forecasts unknown.
+            conn.execute(
+                "UPDATE outcomes SET predicted_outcome = NULL, predicted_signups = NULL "
+                "WHERE experiment_snapshot_json = '{}'"
+            )
+            if legacy_outcomes_schema:
+                # The old graph marked every approval as pitched before any
+                # outreach was sent. Preserve actual legacy evidence when it
+                # exists, but return default-zero plans to an unsent state.
+                conn.execute(
+                    "UPDATE outcomes SET status = 'approved' "
+                    "WHERE status = 'pitched' AND COALESCE(actual_signups, 0) = 0"
+                )
+                conn.execute(
+                    "UPDATE outcomes SET status_observed = 1 "
+                    "WHERE status IN ('pitched', 'replied', 'published', 'declined')"
+                )
 
     # --- Real HTTP response cache ---
     def get_http_cache(self, url: str) -> Optional[Tuple[int, str]]:
@@ -442,8 +531,9 @@ class ReachBridgeDB:
                     INSERT INTO human_decisions
                     (run_id, partner_id, decision, deal_format, offer_type, offer_value,
                      edited_pitch, rationale, allocated_minutes, predicted_outcome,
-                     predicted_signups, prediction_notes, decided_at)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                     predicted_signups, prediction_notes, evidence_reviewed, offer_reviewed,
+                     pitch_reviewed, critic_flags_reviewed, decided_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         run_id,
@@ -458,9 +548,79 @@ class ReachBridgeDB:
                         d.predicted_outcome,
                         d.predicted_signups,
                         d.prediction_notes,
+                        int(d.evidence_reviewed),
+                        int(d.offer_reviewed),
+                        int(d.pitch_reviewed),
+                        int(d.critic_flags_reviewed),
                         utc_now_iso(),
                     ),
                 )
+
+    def save_human_decision_drafts(
+        self, thread_id: str, run_id: str, drafts: Dict[str, Dict[str, Any]]
+    ) -> None:
+        with self.connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO human_decision_drafts (thread_id, run_id, drafts_json, updated_at)
+                VALUES (?, ?, ?, ?)
+                ON CONFLICT(thread_id) DO UPDATE SET
+                    run_id = excluded.run_id,
+                    drafts_json = excluded.drafts_json,
+                    updated_at = excluded.updated_at
+                """,
+                (thread_id, run_id, json.dumps(drafts, ensure_ascii=False), utc_now_iso()),
+            )
+
+    def get_human_decision_drafts(self, thread_id: str) -> Dict[str, Dict[str, Any]]:
+        with self.connect() as conn:
+            row = conn.execute(
+                "SELECT drafts_json FROM human_decision_drafts WHERE thread_id = ?", (thread_id,)
+            ).fetchone()
+        if not row:
+            return {}
+        try:
+            drafts = json.loads(row["drafts_json"] or "{}")
+        except (TypeError, json.JSONDecodeError):
+            return {}
+        return drafts if isinstance(drafts, dict) else {}
+
+    def delete_human_decision_drafts(self, thread_id: str) -> None:
+        with self.connect() as conn:
+            conn.execute("DELETE FROM human_decision_drafts WHERE thread_id = ?", (thread_id,))
+
+    def claim_human_gate_resume(
+        self, thread_id: str, claim_token: str, lease_seconds: int = 900
+    ) -> bool:
+        """Atomically claim a pending gate resume across API worker processes."""
+        now = time.time()
+        with self.connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            row = conn.execute(
+                "SELECT claimed_at FROM human_gate_resume_claims WHERE thread_id = ?",
+                (thread_id,),
+            ).fetchone()
+            if row and now - float(row["claimed_at"]) < lease_seconds:
+                return False
+            conn.execute(
+                """
+                INSERT INTO human_gate_resume_claims (thread_id, claim_token, claimed_at)
+                VALUES (?, ?, ?)
+                ON CONFLICT(thread_id) DO UPDATE SET
+                    claim_token = excluded.claim_token,
+                    claimed_at = excluded.claimed_at
+                """,
+                (thread_id, claim_token, now),
+            )
+            return True
+
+    def release_human_gate_resume(self, thread_id: str, claim_token: str) -> None:
+        """Release only the claim owned by the caller."""
+        with self.connect() as conn:
+            conn.execute(
+                "DELETE FROM human_gate_resume_claims WHERE thread_id = ? AND claim_token = ?",
+                (thread_id, claim_token),
+            )
 
     def save_override_log(
         self,
@@ -512,35 +672,90 @@ class ReachBridgeDB:
         partner_key: str,
         channel_type: str,
         utm_campaign: str,
-        status: str = "pitched",
-        signups_driven: int = 0,
+        status: str = "approved",
+        signups_driven: Optional[int] = None,
         notes: str = "",
         predicted_outcome: Optional[str] = None,
         predicted_signups: Optional[int] = None,
+        experiment_snapshot: Optional[Dict[str, Any]] = None,
+        actuals: Optional[Dict[str, Any]] = None,
     ) -> None:
+        actual_fields = (
+            "actual_outreach_minutes",
+            "actual_spend_eur",
+            "actual_signups",
+            "actual_clicks",
+            "actual_impressions",
+        )
+        if actuals is None and signups_driven is not None:
+            actuals = {
+                "actual_outreach_minutes": None,
+                "actual_spend_eur": None,
+                "actual_signups": signups_driven,
+                "actual_clicks": None,
+                "actual_impressions": None,
+            }
+
         with self.connect() as conn:
             existing = conn.execute(
-                "SELECT id, predicted_outcome, predicted_signups FROM outcomes WHERE partner_id = ?",
-                (partner_id,),
+                "SELECT * FROM outcomes WHERE run_id = ? AND partner_id = ?",
+                (run_id, partner_id),
             ).fetchone()
             if existing:
-                pred_out = predicted_outcome if predicted_outcome is not None else existing["predicted_outcome"]
-                pred_sig = predicted_signups if predicted_signups is not None else existing["predicted_signups"]
+                pred_out = existing["predicted_outcome"]
+                pred_sig = existing["predicted_signups"]
+                if actuals is None:
+                    actual_values = {field: existing[field] for field in actual_fields}
+                else:
+                    actual_values = {field: actuals.get(field) for field in actual_fields}
+                legacy_signups = actual_values["actual_signups"]
+                legacy_signups = int(legacy_signups) if legacy_signups is not None else 0
+                snapshot_json = existing["experiment_snapshot_json"] or "{}"
+                if experiment_snapshot and snapshot_json == "{}":
+                    snapshot_json = json.dumps(experiment_snapshot, ensure_ascii=False)
                 conn.execute(
                     """
                     UPDATE outcomes
-                    SET status = ?, signups_driven = ?, notes = ?, predicted_outcome = ?, predicted_signups = ?, updated_at = ?
-                    WHERE partner_id = ?
+                    SET status = ?, signups_driven = ?, notes = ?, predicted_outcome = ?, predicted_signups = ?,
+                        actual_outreach_minutes = ?, actual_spend_eur = ?, actual_signups = ?,
+                        actual_clicks = ?, actual_impressions = ?, experiment_snapshot_json = ?,
+                        status_observed = ?, updated_at = ?
+                    WHERE run_id = ? AND partner_id = ?
                     """,
-                    (status, signups_driven, notes, pred_out, pred_sig, utc_now_iso(), partner_id),
+                    (
+                        status,
+                        legacy_signups,
+                        notes,
+                        pred_out,
+                        pred_sig,
+                        actual_values["actual_outreach_minutes"],
+                        actual_values["actual_spend_eur"],
+                        actual_values["actual_signups"],
+                        actual_values["actual_clicks"],
+                        actual_values["actual_impressions"],
+                        snapshot_json,
+                        1 if status in {"pitched", "replied", "published", "declined"} else 0,
+                        utc_now_iso(),
+                        run_id,
+                        partner_id,
+                    ),
                 )
             else:
+                actual_values = {field: actuals.get(field) for field in actual_fields} if actuals is not None else {
+                    field: None for field in actual_fields
+                }
+                actual_signup_value = actual_values["actual_signups"]
+                if actual_signup_value is None and signups_driven is not None:
+                    actual_signup_value = signups_driven
+                    actual_values["actual_signups"] = signups_driven
                 conn.execute(
                     """
                     INSERT INTO outcomes
                     (run_id, partner_id, partner_name, partner_key, channel_type, utm_campaign,
-                     status, signups_driven, predicted_outcome, predicted_signups, notes, updated_at)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                     status, signups_driven, predicted_outcome, predicted_signups, notes,
+                     actual_outreach_minutes, actual_spend_eur, actual_signups, actual_clicks,
+                     actual_impressions, experiment_snapshot_json, status_observed, updated_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         run_id,
@@ -550,10 +765,17 @@ class ReachBridgeDB:
                         channel_type,
                         utm_campaign,
                         status,
-                        signups_driven,
-                        predicted_outcome or "",
-                        predicted_signups or 0,
+                        int(actual_signup_value) if actual_signup_value is not None else 0,
+                        predicted_outcome,
+                        predicted_signups,
                         notes,
+                        actual_values["actual_outreach_minutes"],
+                        actual_values["actual_spend_eur"],
+                        actual_values["actual_signups"],
+                        actual_values["actual_clicks"],
+                        actual_values["actual_impressions"],
+                        json.dumps(experiment_snapshot or {}, ensure_ascii=False),
+                        1 if status in {"pitched", "replied", "published", "declined"} else 0,
                         utc_now_iso(),
                     ),
                 )
@@ -561,32 +783,46 @@ class ReachBridgeDB:
     def list_outcomes(self) -> List[Dict[str, Any]]:
         with self.connect() as conn:
             rows = conn.execute("SELECT * FROM outcomes ORDER BY updated_at DESC").fetchall()
-            return [dict(r) for r in rows]
+            outcomes: List[Dict[str, Any]] = []
+            for row in rows:
+                outcome = dict(row)
+                try:
+                    snapshot = json.loads(outcome.pop("experiment_snapshot_json", "{}") or "{}")
+                except (TypeError, json.JSONDecodeError):
+                    snapshot = {}
+                outcome["experiment_snapshot"] = snapshot
+                actuals = {
+                    field: outcome.get(field)
+                    for field in (
+                        "actual_outreach_minutes",
+                        "actual_spend_eur",
+                        "actual_signups",
+                        "actual_clicks",
+                        "actual_impressions",
+                    )
+                }
+                outcome["actuals_recorded"] = any(value is not None for value in actuals.values())
+                outcome["outcome_metrics"] = compute_outcome_metrics(snapshot, actuals)
+                outcomes.append(outcome)
+            return outcomes
 
     def get_previously_pitched_keys(self) -> set[str]:
         with self.connect() as conn:
-            rows = conn.execute("SELECT DISTINCT partner_key FROM outcomes").fetchall()
+            rows = conn.execute(
+                "SELECT DISTINCT partner_key FROM outcomes WHERE status IN ('pitched', 'replied', 'published', 'declined')"
+            ).fetchall()
             return {str(r["partner_key"]).lower() for r in rows}
 
+    def get_channel_learning_stats(self) -> Dict[str, Dict[str, Any]]:
+        """Return transparent, sample-aware summaries from explicitly resolved outcomes."""
+        return summarize_channel_outcomes(self.list_outcomes())
+
     def get_channel_conversion_boosts(self) -> Dict[str, float]:
-        """Compute historical conversion boost (0 to 10 pts) per channel type from real logged outcomes."""
-        with self.connect() as conn:
-            rows = conn.execute(
-                """
-                SELECT channel_type,
-                       COUNT(*) as total,
-                       SUM(CASE WHEN status IN ('replied', 'published') OR signups_driven > 0 THEN 1 ELSE 0 END) as wins
-                FROM outcomes
-                GROUP BY channel_type
-                """
-            ).fetchall()
-            boosts: Dict[str, float] = {}
-            for r in rows:
-                total = int(r["total"])
-                wins = int(r["wins"] or 0)
-                if total > 0:
-                    boosts[str(r["channel_type"])] = round((wins / total) * 10.0, 1)
-            return boosts
+        """Compatibility helper exposing the new bounded adjustment, not raw win rates."""
+        return {
+            channel: float(summary["rank_adjustment"])
+            for channel, summary in self.get_channel_learning_stats().items()
+        }
 
     # --- LLM Usage HUD ---
     def log_llm_usage(self, run_id: str, rec: LLMUsageRecord) -> None:
@@ -654,13 +890,20 @@ class ReachBridgeDB:
         agent_mins: float,
         completed_unassisted: bool,
         feedback: str,
+        manual_completed: Optional[bool] = None,
+        reachbridge_completed: Optional[bool] = None,
+        help_received: Optional[bool] = None,
+        confidence_score: Optional[int] = None,
+        unsupported_claim_found: Optional[bool] = None,
     ) -> None:
         with self.connect() as conn:
             conn.execute(
                 """
                 INSERT INTO tester_logs
-                (tester_label, startup_tested, manual_mins, agent_mins, completed_unassisted, feedback, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
+                (tester_label, startup_tested, manual_mins, agent_mins, completed_unassisted,
+                 manual_completed, reachbridge_completed, help_received, confidence_score,
+                 unsupported_claim_found, feedback, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     tester_label,
@@ -668,6 +911,11 @@ class ReachBridgeDB:
                     manual_mins,
                     agent_mins,
                     1 if completed_unassisted else 0,
+                    None if manual_completed is None else int(manual_completed),
+                    None if reachbridge_completed is None else int(reachbridge_completed),
+                    None if help_received is None else int(help_received),
+                    confidence_score,
+                    None if unsupported_claim_found is None else int(unsupported_claim_found),
                     feedback,
                     utc_now_iso(),
                 ),

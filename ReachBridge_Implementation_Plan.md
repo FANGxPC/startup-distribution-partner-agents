@@ -1,5 +1,7 @@
 # ReachBridge — Detailed Engineering Implementation Plan
 
+> **Historical proposal:** This plan predates the shipped React/FastAPI product and contains aspirational integrations and behaviors that are not implemented. Use [ReachBridge_Project_Blueprint.md](ReachBridge_Project_Blueprint.md) for the as-built scope and [README.md](README.md) for current setup and evidence. Do not present this file's proposals as shipped capabilities.
+
 > **Engineering Mandate:**
 > 1. **Zero Hallucination:** Every channel, URL, episode/article title, publish date, quote, and `/partners` link must come from a live fetched response and pass deterministic verification before display.
 > 2. **Zero Mock / Fake Data:** Production code contains **no** hardcoded mock channels, synthetic partner lists, or pre-baked demo results. Quick-fill demo presets populate **only** real startup input fields (e.g., actual public startup descriptions & real competitors) and trigger genuine live execution every time.

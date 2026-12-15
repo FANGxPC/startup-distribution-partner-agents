@@ -1,5 +1,7 @@
 # Progressive Disclosure Flow — Implementation Plan
 
+> **Historical frontend plan:** This describes an earlier UI polish pass, not current feature scope. The frontend is considered sufficient for this project phase; prioritize evidence, founder decision quality, and outcome learning as described in [README.md](README.md) and [HACKATHON_EVIDENCE_PLAN.md](HACKATHON_EVIDENCE_PLAN.md).
+
 ## Guiding Principle
 **Nothing important is removed.** Everything the user needs is still reachable, but the default view is streamlined. Information is revealed step-by-step as the user clicks through a professional workflow, exactly as the user requested: "when user click this then he need to see further information, like that's how actually things work ... a flow of info, very professionally."
 

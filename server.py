@@ -7,23 +7,25 @@ import threading
 import time
 import uuid
 from pathlib import Path
-from typing import Any, Dict, Generator, List, Optional
+from typing import Any, Dict, Generator, List, Literal, Optional
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, PlainTextResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from langgraph.types import Command
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, ValidationError
 
-from src.config import PARAMETER_DOCS, QUICK_FILL_INPUTS
+from src.config import PARAMETER_DOCS
 from src.db import ReachBridgeDB
 from src.graph import build_reachbridge_graph, initial_graph_state
 from src.llm_router import FreeLLMRouter, NoLLMProviderError, list_ollama_models
-from src.schemas import CritiqueResult, DealProposal, HumanDecision, MarginLimits, PartnerCandidate, RunParameters, StartupProfile
+from src.schemas import CritiqueResult, DealProposal, HumanDecision, HumanDecisionDraft, MarginLimits, PartnerCandidate, RunParameters, StartupProfile
 from src.tools.deterministic import build_decision_brief
+from src.tools.human_gate import HumanGateError, validate_human_decisions
 from src.tools.exporters import (
     export_ai_disclosure_markdown,
+    export_followups_ics,
     export_pipeline_csv,
     export_pitches_markdown,
 )
@@ -33,7 +35,6 @@ from src.tools.profile_extractor import extract_startup_from_url
 load_dotenv()
 
 FRONTEND_DIST = Path(__file__).resolve().parent / "frontend" / "dist"
-DEMO_SNAPSHOT_PATH = Path(__file__).resolve().parent / "data" / "demo_snapshot.json"
 app = FastAPI(title="ReachBridge API", version="2.1.0")
 if (FRONTEND_DIST / "assets").exists():
     app.mount("/assets", StaticFiles(directory=str(FRONTEND_DIST / "assets")), name="assets")
@@ -43,6 +44,13 @@ db = ReachBridgeDB()
 # Live progress registry for background LangGraph runs
 _RUN_PROGRESS_LOCK = threading.Lock()
 _RUN_PROGRESS: Dict[str, Dict[str, Any]] = {}
+_THREAD_RESUME_LOCKS_LOCK = threading.Lock()
+_THREAD_RESUME_LOCKS: Dict[str, threading.Lock] = {}
+
+
+def _thread_resume_lock(thread_id: str) -> threading.Lock:
+    with _THREAD_RESUME_LOCKS_LOCK:
+        return _THREAD_RESUME_LOCKS.setdefault(thread_id, threading.Lock())
 
 
 class ProviderCredentials(BaseModel):
@@ -52,7 +60,6 @@ class ProviderCredentials(BaseModel):
     huggingface: str = ""
     ollama_url: str = "http://localhost:11434"
     use_local_ollama: bool = True
-    allow_zero_key_fallback: bool = True
 
 
 class ExtractProfileRequest(BaseModel):
@@ -71,18 +78,30 @@ class ResumeRequest(BaseModel):
     providers: ProviderCredentials = ProviderCredentials()
 
 
+class HumanDecisionDraftsRequest(BaseModel):
+    drafts: Dict[str, Dict[str, Any]]
+
+
 class NegotiateRequest(BaseModel):
     run_id: str = "negotiation"
     profile: StartupProfile
     partner_name: str
     asked_flat_fee_eur: float
-    asked_rev_share_pct: float = 0.0
+    asked_rev_share_pct: float
     estimated_reach: Optional[int] = None
-    assumed_ctr_pct: float = 2.0
-    assumed_signup_conv_pct: float = 2.5
+    assumed_ctr_pct: Optional[float] = None
+    assumed_signup_conv_pct: Optional[float] = None
     partner_reply_text: str = ""
     providers: ProviderCredentials = ProviderCredentials()
     parameters: RunParameters = RunParameters()
+
+
+class OutcomeActuals(BaseModel):
+    actual_outreach_minutes: Optional[float] = Field(default=None, ge=0, le=10080)
+    actual_spend_eur: Optional[float] = Field(default=None, ge=0)
+    actual_signups: Optional[int] = Field(default=None, ge=0)
+    actual_clicks: Optional[int] = Field(default=None, ge=0)
+    actual_impressions: Optional[int] = Field(default=None, ge=0)
 
 
 class OutcomeRequest(BaseModel):
@@ -92,17 +111,23 @@ class OutcomeRequest(BaseModel):
     partner_key: str
     channel_type: str
     utm_campaign: str
-    status: str
-    signups_driven: int = 0
+    status: Literal["approved", "pitched", "replied", "published", "declined"] = "approved"
+    signups_driven: Optional[int] = Field(default=None, ge=0)
+    actuals: Optional[OutcomeActuals] = None
     notes: str = ""
 
 
 class TesterRequest(BaseModel):
     tester_label: str
     startup_tested: str
-    manual_mins: float
-    agent_mins: float
-    completed_unassisted: bool = True
+    manual_mins: float = Field(gt=0, le=10080)
+    agent_mins: float = Field(gt=0, le=10080)
+    completed_unassisted: bool = False
+    manual_completed: Optional[bool] = None
+    reachbridge_completed: Optional[bool] = None
+    help_received: Optional[bool] = None
+    confidence_score: Optional[int] = Field(default=None, ge=1, le=5)
+    unsupported_claim_found: Optional[bool] = None
     feedback: str = ""
 
 
@@ -117,7 +142,6 @@ def _make_router(creds: ProviderCredentials) -> FreeLLMRouter:
         },
         ollama_url=creds.ollama_url if creds.use_local_ollama else "",
         check_local_ollama=creds.use_local_ollama,
-        allow_deterministic_fallback=creds.allow_zero_key_fallback,
     )
 
 
@@ -180,53 +204,13 @@ def _load_thread_payload(thread_id: str, run_id: str, router: FreeLLMRouter) -> 
         "run_id": effective_run_id,
         "thread_id": thread_id,
         "state": values,
+        "human_gate_pending": bool(snap and "human_checkpoint" in (getattr(snap, "next", ()) or ())),
+        "decision_drafts": db.get_human_decision_drafts(thread_id),
         "usage": usage,
         "run_meta": run_meta,
         "competitor_matrix": comp_matrix,
         "override_logs": db.list_override_logs(limit=50),
     }
-
-
-def _seed_demo_snapshot(target_db: ReachBridgeDB, snapshot_path: Path = DEMO_SNAPSHOT_PATH) -> Optional[str]:
-    """Hydrate one verified real-feed Cal.com snapshot into an empty SQLite DB on cold start."""
-    if target_db.list_runs(limit=1) or not snapshot_path.exists():
-        return None
-    try:
-        payload = json.loads(snapshot_path.read_text(encoding="utf-8"))
-        run_id = str(payload["run_id"])
-        thread_id = str(payload["thread_id"])
-        state_vals = dict(payload["state"])
-        state_vals["elapsed_secs"] = float(payload.get("agent_duration_secs", 0.0))
-        profile = StartupProfile.model_validate(state_vals["startup_profile"])
-        target_db.save_run_start(run_id, thread_id, profile)
-        target_db.update_run_status(
-            run_id,
-            status="awaiting_human",
-            agent_duration_secs=float(payload.get("agent_duration_secs", 0.0)),
-            manual_baseline_mins=float(payload.get("manual_baseline_mins", 390.0)),
-        )
-        cands = [PartnerCandidate.model_validate(c) for c in state_vals.get("candidates", [])]
-        if cands:
-            target_db.save_candidates(run_id, cands)
-        for d in state_vals.get("debate_history", []):
-            target_db.save_debate(run_id, CritiqueResult.model_validate(d))
-        for u in payload.get("usage_logs", []):
-            from src.schemas import LLMUsageRecord
-
-            target_db.log_llm_usage(run_id, LLMUsageRecord.model_validate(u))
-
-        router = _make_router(ProviderCredentials(use_local_ollama=False, allow_zero_key_fallback=True))
-        graph = build_reachbridge_graph(target_db, router)
-        cfg = {"configurable": {"thread_id": thread_id}}
-        graph.update_state(cfg, state_vals, as_node="critic")
-        for _ in graph.stream(None, cfg):
-            pass
-        return thread_id
-    except Exception:
-        return None
-
-
-_seed_demo_snapshot(db)
 
 
 @app.get("/api/health")
@@ -235,7 +219,6 @@ def healthcheck() -> Dict[str, Any]:
         "status": "ok",
         "version": app.version,
         "frontend_built": (FRONTEND_DIST / "index.html").exists(),
-        "demo_snapshot_available": DEMO_SNAPSHOT_PATH.exists(),
     }
 
 
@@ -253,20 +236,20 @@ def bootstrap() -> Dict[str, Any]:
     router = _make_router(creds)
     avail = router.available_providers()
     ollama_models = list_ollama_models(creds.ollama_url)
-    runs = db.list_runs(limit=20)
-    demo_thread_id = next(
-        (str(r["thread_id"]) for r in runs if str(r.get("run_id", "")).startswith("run_calcom_demo")),
-        str(runs[0]["thread_id"]) if runs else "",
-    )
+    runs = [
+        run
+        for run in db.list_runs(limit=50)
+        if not str(run.get("run_id", "")).startswith("run_calcom_demo")
+    ][:20]
     return {
-        "presets": QUICK_FILL_INPUTS,
         "parameter_docs": PARAMETER_DOCS,
         "default_parameters": RunParameters().model_dump(),
         "available_providers": avail,
         "ollama_models": ollama_models,
         "past_runs": runs,
-        "demo_thread_id": demo_thread_id,
+        "resume_thread_id": str(runs[0]["thread_id"]) if runs else "",
         "outcomes": db.list_outcomes(),
+        "channel_learning": list(db.get_channel_learning_stats().values()),
         "override_logs": db.list_override_logs(limit=50),
         "tester_logs": db.list_tester_logs(),
     }
@@ -292,25 +275,34 @@ def extract_profile(req: ExtractProfileRequest) -> Dict[str, Any]:
         raise HTTPException(status_code=400, detail=str(exc))
 
 
+def _start_background_worker(target: Any) -> None:
+    threading.Thread(target=target, daemon=True).start()
+
+
 @app.post("/api/runs/start")
 def start_run(req: StartRunRequest) -> Dict[str, Any]:
     router = _make_router(req.providers)
     avail = router.available_providers()
-    if not avail and not req.providers.allow_zero_key_fallback:
-        raise HTTPException(
-            status_code=400,
-            detail="No free LLM provider is configured or reachable. Enable Zero-Key Extractive Mode or add a free API key.",
-        )
 
     run_id = f"run_{uuid.uuid4().hex[:8]}"
     thread_id = f"thread_{uuid.uuid4().hex[:10]}"
     db.save_run_start(run_id, thread_id, req.profile)
 
-    mode_msg = (
-        f"Initialized mission for {req.profile.name} using {', '.join(avail)}"
-        if avail
-        else f"Initialized mission for {req.profile.name} in Zero-Key Extractive NLP Mode (live feeds + deterministic BM25)"
-    )
+    if not avail:
+        mode_msg = (
+            f"Initialized discovery-only scan for {req.profile.name} (0 APIs connected — "
+            "running live public feeds and 0-token verification only; no AI offers drafted)."
+        )
+    else:
+        compact = router.is_compact_mode(req.parameters.quota_mode)
+        mode_label = (
+            "minimal single-API quota-saver mode (1 top channel)"
+            if compact
+            else "balanced partial-API mode"
+            if len(avail) == 2 and req.parameters.quota_mode == "auto"
+            else "full multi-agent mode"
+        )
+        mode_msg = f"Initialized mission for {req.profile.name} using {', '.join(avail)} ({mode_label})"
 
     with _RUN_PROGRESS_LOCK:
         _RUN_PROGRESS[run_id] = {
@@ -328,19 +320,30 @@ def start_run(req: StartRunRequest) -> Dict[str, Any]:
         try:
             graph = build_reachbridge_graph(db, router, progress_cb=on_progress)
             init_state = initial_graph_state(run_id, req.profile, params=req.parameters)
-            result = graph.invoke(init_state, {"configurable": {"thread_id": thread_id}})
+            cfg = {"configurable": {"thread_id": thread_id}}
+            result = graph.invoke(init_state, cfg)
+            snap = graph.get_state(cfg)
             cands = result.get("candidates", [])
             active_n = sum(
                 1
                 for c in cands
                 if c.get("status") not in ("killed_inactive", "killed_unreachable", "killed_critic")
             )
-            _set_progress(
-                run_id,
-                "checkpoint",
-                f"Ready at Human Judgment Gate ({active_n} viable / {len(cands)} total channels).",
-                status="awaiting_human",
-            )
+            at_human_gate = bool(snap and "human_checkpoint" in (getattr(snap, "next", ()) or ()))
+            if at_human_gate:
+                _set_progress(
+                    run_id,
+                    "checkpoint",
+                    f"Ready at Human Judgment Gate ({active_n} viable / {len(cands)} total channels).",
+                    status="awaiting_human",
+                )
+            else:
+                _set_progress(
+                    run_id,
+                    "completed",
+                    f"Live discovery complete ({active_n} viable / {len(cands)} total channels; no AI offers drafted).",
+                    status="completed",
+                )
         except NoLLMProviderError as exc:
             db.update_run_status(run_id, "failed_no_provider")
             _set_progress(run_id, "error", str(exc), status="failed", error=str(exc))
@@ -348,7 +351,7 @@ def start_run(req: StartRunRequest) -> Dict[str, Any]:
             db.update_run_status(run_id, "failed")
             _set_progress(run_id, "error", f"{type(exc).__name__}: {exc}", status="failed", error=str(exc))
 
-    threading.Thread(target=worker, daemon=True).start()
+    _start_background_worker(worker)
     return {"run_id": run_id, "thread_id": thread_id}
 
 
@@ -361,7 +364,17 @@ def get_run_status(run_id: str) -> Dict[str, Any]:
         run_row = next((r for r in db.list_runs(limit=30) if r["run_id"] == run_id), None)
         if not run_row:
             raise HTTPException(status_code=404, detail="Run not found")
-        prog = {"stage": run_row["status"], "status": run_row["status"], "thread_id": run_row["thread_id"], "logs": [], "error": ""}
+        if run_row["status"] == "running":
+            db.update_run_status(run_id, "failed")
+            prog = {
+                "stage": "error",
+                "status": "failed",
+                "thread_id": run_row["thread_id"],
+                "logs": [],
+                "error": "Previous scan ended before completion. Start a new scan.",
+            }
+        else:
+            prog = {"stage": run_row["status"], "status": run_row["status"], "thread_id": run_row["thread_id"], "logs": [], "error": ""}
 
     payload: Dict[str, Any] = {"run_id": run_id, "progress": prog}
     if prog.get("status") in ("awaiting_human", "completed") and prog.get("thread_id"):
@@ -384,16 +397,20 @@ def stream_run_status(run_id: str) -> StreamingResponse:
 
     def event_gen() -> Generator[str, None, None]:
         last_sent = ""
-        for _ in range(180):
+        for tick in range(900):
             payload = get_run_status(run_id)
             serialized = json.dumps(payload)
             if serialized != last_sent:
                 yield f"data: {serialized}\n\n"
                 last_sent = serialized
+            elif tick > 0 and tick % 20 == 0:
+                yield ": keepalive\n\n"
             status = payload.get("progress", {}).get("status", "")
-            if status in ("awaiting_human", "completed", "failed"):
-                break
+            if status in ("awaiting_human", "completed", "failed", "failed_no_provider"):
+                return
             time.sleep(0.8)
+        final_payload = get_run_status(run_id)
+        yield f"data: {json.dumps(final_payload)}\n\n"
 
     return StreamingResponse(event_gen(), media_type="text/event-stream")
 
@@ -407,33 +424,76 @@ def get_thread(thread_id: str) -> Dict[str, Any]:
     return payload
 
 
+@app.put("/api/threads/{thread_id}/decision-drafts")
+@app.post("/api/threads/{thread_id}/decision-drafts")
+def save_decision_drafts(thread_id: str, req: HumanDecisionDraftsRequest) -> Dict[str, Any]:
+    with _thread_resume_lock(thread_id):
+        current = _load_thread_payload(thread_id, "", _make_router(ProviderCredentials()))
+        if not current["state"]:
+            raise HTTPException(status_code=404, detail="Thread state not found")
+        if not current["human_gate_pending"]:
+            raise HTTPException(status_code=409, detail="This founder review is no longer awaiting decisions.")
+
+        expected_ids = set((current["state"].get("proposals") or {}).keys())
+        if set(req.drafts) != expected_ids:
+            raise HTTPException(status_code=422, detail="Drafts must include exactly the partners in this review queue.")
+
+        validated_drafts: Dict[str, Dict[str, Any]] = {}
+        try:
+            for partner_id, raw_draft in req.drafts.items():
+                payload = dict(raw_draft)
+                submitted_partner_id = payload.get("partner_id")
+                if submitted_partner_id and submitted_partner_id != partner_id:
+                    raise HTTPException(
+                        status_code=422,
+                        detail="A draft partner ID does not match its review queue entry.",
+                    )
+                if payload.get("decision") == "":
+                    payload["decision"] = None
+                payload["partner_id"] = partner_id
+                validated_drafts[partner_id] = HumanDecisionDraft.model_validate(payload).model_dump(mode="json")
+        except HTTPException:
+            raise
+        except ValidationError as exc:
+            raise HTTPException(status_code=422, detail=f"Unable to save review progress: {exc.errors()[0]['msg']}") from exc
+
+        db.save_human_decision_drafts(thread_id, current["run_id"], validated_drafts)
+        return {"ok": True, "saved": len(validated_drafts)}
+
+
 @app.post("/api/threads/{thread_id}/resume")
 def resume_thread(thread_id: str, req: ResumeRequest) -> Dict[str, Any]:
-    router = _make_router(req.providers)
-    current = _load_thread_payload(thread_id, "", router)
-    if not current["state"]:
-        raise HTTPException(status_code=404, detail="Thread state not found")
+    with _thread_resume_lock(thread_id):
+        router = _make_router(req.providers)
+        current = _load_thread_payload(thread_id, "", router)
+        if not current["state"]:
+            raise HTTPException(status_code=404, detail="Thread state not found")
+        if not current["human_gate_pending"]:
+            raise HTTPException(status_code=409, detail="This founder review is not awaiting decisions or was already committed.")
 
-    profile = StartupProfile.model_validate(current["state"]["startup_profile"])
-    total_mins = sum(d.allocated_minutes for d in req.decisions if d.decision != "reject")
-    budget_mins = int(profile.weekly_hours * 60)
-    if total_mins > budget_mins:
-        raise HTTPException(
-            status_code=400,
-            detail=f"Weekly focus cap exceeded: selected partners require {total_mins} mins > {budget_mins} min budget.",
-        )
+        try:
+            decisions = validate_human_decisions(current["state"], req.decisions)
+        except HumanGateError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
 
-    graph = build_reachbridge_graph(db, router)
-    graph.invoke(
-        Command(resume=[d.model_dump() for d in req.decisions]),
-        {"configurable": {"thread_id": thread_id}},
-    )
-    run_id = current["run_id"]
-    if run_id:
-        _set_progress(run_id, "completed", "Human decisions locked. Partner pack ready!", status="completed")
-    payload = _load_thread_payload(thread_id, run_id, router)
-    payload["outcomes"] = db.list_outcomes()
-    return payload
+        claim_token = uuid.uuid4().hex
+        if not db.claim_human_gate_resume(thread_id, claim_token):
+            raise HTTPException(status_code=409, detail="Another request is already committing this founder review.")
+        try:
+            graph = build_reachbridge_graph(db, router)
+            graph.invoke(
+                Command(resume=[d.model_dump() for d in decisions]),
+                {"configurable": {"thread_id": thread_id}},
+            )
+            run_id = current["run_id"]
+            db.delete_human_decision_drafts(thread_id)
+            if run_id:
+                _set_progress(run_id, "completed", "Human decisions locked. Partner pack ready!", status="completed")
+            payload = _load_thread_payload(thread_id, run_id, router)
+            payload["outcomes"] = db.list_outcomes()
+            return payload
+        finally:
+            db.release_human_gate_resume(thread_id, claim_token)
 
 
 @app.post("/api/negotiate")
@@ -467,19 +527,47 @@ def save_outcome(req: OutcomeRequest) -> Dict[str, Any]:
         status=req.status,
         signups_driven=req.signups_driven,
         notes=req.notes,
+        actuals=req.actuals.model_dump() if req.actuals is not None else None,
     )
-    return {"ok": True, "outcomes": db.list_outcomes()}
+    return {
+        "ok": True,
+        "outcomes": db.list_outcomes(),
+        "channel_learning": list(db.get_channel_learning_stats().values()),
+    }
 
 
 @app.post("/api/testers")
 def save_tester(req: TesterRequest) -> Dict[str, Any]:
+    paired_fields = (req.manual_completed, req.reachbridge_completed, req.help_received)
+    if any(value is not None for value in paired_fields) and any(value is None for value in paired_fields):
+        raise HTTPException(
+            status_code=422,
+            detail="Record completion and help status for both task conditions.",
+        )
+    paired_unassisted = (
+        req.manual_completed is True
+        and req.reachbridge_completed is True
+        and req.help_received is False
+    )
+    # Preserve compatibility with old clients, but new paired submissions are
+    # judged only from the explicit condition fields above.
+    completed_unassisted = (
+        paired_unassisted
+        if any(value is not None for value in paired_fields)
+        else req.completed_unassisted
+    )
     db.save_tester_log(
         tester_label=req.tester_label,
         startup_tested=req.startup_tested,
         manual_mins=req.manual_mins,
         agent_mins=req.agent_mins,
-        completed_unassisted=req.completed_unassisted,
+        completed_unassisted=completed_unassisted,
         feedback=req.feedback,
+        manual_completed=req.manual_completed,
+        reachbridge_completed=req.reachbridge_completed,
+        help_received=req.help_received,
+        confidence_score=req.confidence_score,
+        unsupported_claim_found=req.unsupported_claim_found,
     )
     return {"ok": True, "tester_logs": db.list_tester_logs()}
 
@@ -527,6 +615,13 @@ def export_pack(thread_id: str, fmt: str) -> Response:
             content,
             media_type="text/csv",
             headers={"Content-Disposition": f'attachment; filename="{slug}_pipeline.csv"'},
+        )
+    if fmt == "ics":
+        content = export_followups_ics(profile, approved)
+        return Response(
+            content,
+            media_type="text/calendar",
+            headers={"Content-Disposition": f'attachment; filename="{slug}_followups.ics"'},
         )
     raise HTTPException(status_code=400, detail="Unsupported export format")
 

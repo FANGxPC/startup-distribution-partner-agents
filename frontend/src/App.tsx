@@ -53,6 +53,42 @@ const WORKSPACE_STEPS = [
   ["breakeven", "Offer calculator"],
 ] as const;
 
+const NEW_SESSION_STORAGE_KEY = "reachbridge:new-session:v1";
+
+function readNewSessionPreference(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.localStorage.getItem(NEW_SESSION_STORAGE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function writeNewSessionPreference(isNewSession: boolean) {
+  if (typeof window === "undefined") return;
+  try {
+    if (isNewSession) window.localStorage.setItem(NEW_SESSION_STORAGE_KEY, "1");
+    else window.localStorage.removeItem(NEW_SESSION_STORAGE_KEY);
+  } catch {
+    // The current tab can still start a new session when storage is unavailable.
+  }
+}
+
+function createEmptyStartupProfile(): StartupProfile {
+  return {
+    name: "",
+    url: "",
+    one_liner: "",
+    target_icp: "",
+    niche_keywords: [],
+    verified_capabilities: [],
+    competitors: [],
+    ltv_eur: 0,
+    gross_margin_pct: 0,
+    weekly_hours: 0,
+  };
+}
+
 function pickHeroCandidate(cands: PartnerCandidate[]): PartnerCandidate | null {
   if (!cands?.length) return null;
   return (
@@ -65,18 +101,8 @@ function pickHeroCandidate(cands: PartnerCandidate[]): PartnerCandidate | null {
 }
 
 export default function App() {
-  const [profile, setProfile] = useState<StartupProfile>({
-    name: "",
-    url: "",
-    one_liner: "",
-    target_icp: "",
-    niche_keywords: [],
-    verified_capabilities: [],
-    competitors: [],
-    ltv_eur: 0,
-    gross_margin_pct: 0,
-    weekly_hours: 0,
-  });
+  const [profile, setProfile] = useState<StartupProfile>(createEmptyStartupProfile);
+  const [isNewSession, setIsNewSession] = useState<boolean>(readNewSessionPreference);
   const [capsText, setCapsText] = useState("");
   const [keywordsText, setKeywordsText] = useState("");
   const [competitorsText, setCompetitorsText] = useState("");
@@ -162,6 +188,48 @@ export default function App() {
     setCompetitorsText(Array.isArray(p.competitors) ? p.competitors.join(", ") : p.competitors);
   };
 
+  const handleNewSession = () => {
+    if (status === "running" || extracting || computingNeg || resuming) return;
+
+    writeNewSessionPreference(true);
+    setIsNewSession(true);
+    activeScanRunRef.current = "";
+    clearScanListeners();
+
+    applyProfile(createEmptyStartupProfile());
+    setRunParams({ ...DEFAULT_PARAMETERS });
+    setRunData(null);
+    setRunId("");
+    setThreadId("");
+    setStatus("idle");
+    setRunError("");
+    setSetupNote("");
+    setLivePartial(null);
+    setSelectedCand(null);
+    setGraphFilter("viable");
+    setReachOverrides({});
+    setSelectedNegCandId(null);
+    setDraftDecisions({});
+    setHydratedDecisionThread("");
+    setDraftSaveStatus("idle");
+    setCheckpointError("");
+    setResuming(false);
+    setNegPartner("");
+    setNegFee(null);
+    setNegRev(null);
+    setNegReach("");
+    setNegCtr(null);
+    setNegConv(null);
+    setNegReply("");
+    setNegResult(null);
+    setNegError("");
+    setDisclosureMd("");
+    setSelectedRunThread("");
+    setDrawer(null);
+    setCopiedId("");
+    navigateWorkspace("overview");
+  };
+
   const applyRunProgressPayload = useCallback(
     (
       payload: {
@@ -245,7 +313,7 @@ export default function App() {
         setChannelLearning(boot.channel_learning || []);
         setOverrideLogs(boot.override_logs || []);
 
-        if (boot.resume_thread_id) {
+        if (boot.resume_thread_id && !readNewSessionPreference()) {
           fetch(`/api/threads/${boot.resume_thread_id}`)
             .then((r) => (r.ok ? r.json() : null))
             .then((data: RunDataPayload | null) => {
@@ -545,6 +613,8 @@ export default function App() {
       return;
     }
 
+    writeNewSessionPreference(true);
+    setIsNewSession(true);
     activeScanRunRef.current = "";
     clearScanListeners();
     setStatus("running");
@@ -579,6 +649,8 @@ export default function App() {
 
       setRunId(body.run_id);
       setThreadId(body.thread_id);
+      writeNewSessionPreference(false);
+      setIsNewSession(false);
       activeScanRunRef.current = body.run_id;
 
       const es = new EventSource(`/api/runs/${body.run_id}/stream`);
@@ -622,6 +694,8 @@ export default function App() {
     setRunData(data);
     setRunId(data.run_id);
     setThreadId(data.thread_id);
+    writeNewSessionPreference(false);
+    setIsNewSession(false);
     if (data.state?.startup_profile) {
       applyProfile(data.state.startup_profile);
     }
@@ -807,7 +881,7 @@ export default function App() {
     breakeven: "Offer calculator",
     audit: "Outcomes",
   };
-  const isFirstRun = !runData && !runId && pastRuns.length === 0 && status !== "running";
+  const isFirstRun = isNewSession || (!runData && !runId && pastRuns.length === 0 && status !== "running");
   const hasModelProvider =
     availableProviders.length > 0 ||
     Boolean(creds.groq.trim() || creds.gemini.trim() || creds.openrouter.trim() || creds.huggingface.trim()) ||
@@ -865,6 +939,8 @@ export default function App() {
             status={effectiveStatus}
             extracting={extracting}
             onAutoExtract={handleAutoExtract}
+            onNewSession={handleNewSession}
+            newSessionDisabled={status === "running" || extracting || computingNeg || resuming}
             onLaunchScan={handleLaunchScan}
             onStopStream={handleStopStream}
             onOpenGuardrails={openGuardrailsDrawer}

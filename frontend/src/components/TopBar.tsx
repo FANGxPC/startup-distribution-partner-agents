@@ -1,5 +1,5 @@
 import React from "react";
-import { Globe, Loader2, Play, Square } from "lucide-react";
+import { Globe, Loader2, Play, Plus, Square } from "lucide-react";
 import type { StartupProfile, WorkspaceId } from "../types";
 
 export interface TopBarProps {
@@ -8,6 +8,8 @@ export interface TopBarProps {
   status: string;
   extracting: boolean;
   onAutoExtract: () => void;
+  onNewSession: () => void;
+  newSessionDisabled?: boolean;
   onLaunchScan: () => void;
   onStopStream: () => void;
   onOpenGuardrails: () => void;
@@ -22,6 +24,8 @@ export const TopBar: React.FC<TopBarProps> = ({
   status,
   extracting,
   onAutoExtract,
+  onNewSession,
+  newSessionDisabled = false,
   onLaunchScan,
   onStopStream,
   onOpenGuardrails,
@@ -79,7 +83,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           <span className="text-[#3F3F46] font-medium">{workspaceLabel}</span>
         </div>
 
-        <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex items-center flex-wrap gap-2.5 min-w-0">
           <button
             type="button"
             onClick={onOpenGuardrails}
@@ -118,6 +122,21 @@ export const TopBar: React.FC<TopBarProps> = ({
               {statusChip.label}
             </span>
           )}
+
+          <button
+            type="button"
+            onClick={onNewSession}
+            disabled={newSessionDisabled}
+            className="btn-secondary h-8.5 px-3 text-xs font-semibold shrink-0 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+            title={
+              newSessionDisabled
+                ? "Wait for the current task to finish before starting a new session"
+                : "Start a blank session. Saved scans stay in history."
+            }
+          >
+            <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>New session</span>
+          </button>
         </div>
       </div>
 

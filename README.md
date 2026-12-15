@@ -13,6 +13,18 @@ app_port: 7860
 
 > **Live-first startup:** No company profile, scan, quote, or outcome is preloaded. Enter your own verified startup details, connect a free-tier model provider or local Ollama, and run a live scan against public sources. The template-only fallback is off unless you explicitly enable it in model settings.
 
+## Product Screenshots
+
+The first screen starts empty by design. The calculator image shows a hypothetical quote scenario entered by hand; it is not a scan result or observed partner data.
+
+![ReachBridge first-run overview, with startup setup and model connection actions](docs/screenshots/reachbridge-overview.png)
+
+*First-run Overview — add your company details and model provider before starting a live search.*
+
+![ReachBridge offer calculator with example-only quote assumptions and margin analysis](docs/screenshots/reachbridge-offer-calculator.png)
+
+*Offer calculator — an example-only scenario showing break-even assumptions and margin limits.*
+
 ### Three-Minute Judge Walkthrough
 
 1. **Start at Overview:** Run a live search, then review the strongest active partner matches, verified competitor mentions, source links, and any draft offer.
@@ -26,15 +38,30 @@ app_port: 7860
 
 ```mermaid
 flowchart LR
-    A["01. Scout<br/>iTunes · Substack/RSS · HN Blogs"] --> B["02. Firewall (0 Tokens)<br/>HTTP 200 · ≤45d Recency · Paths"]
-    B --> C["03. Analyst<br/>Verbatim Quote & Citation Verify"]
-    C --> D["04. Strategist<br/>Margin-Capped Offers & Kits"]
-    D --> E["05. Red-Team Critic<br/>Anti-Slop · LTV Margin Ceiling"]
-    E -- "Revise (max 2 rounds)" --> D
-    E --> F["06. Human Judgment Gate<br/>Case For / Against / Unverified Briefs"]
-    F --> G["Approved experiment receipt · kit draft (not sent)"]
-    G -. "later: founder records actuals" .-> H["Outcome receipt"]
-    H -. "after ≥5 resolved outcomes" .-> I["Conservative ranking tie-break"]
+    Founder["Founder"] --> UI["React + TypeScript Studio<br/>Overview · Discovery · Review · Calculator · Outcomes"]
+    UI <-->|"REST · scan progress stream"| API["FastAPI<br/>profile · runs · review · exports"]
+
+    API --> Scout["Scout<br/>search public channels"]
+    Sources["iTunes Podcasts<br/>RSS / newsletter feeds<br/>HN Algolia + public blogs"] --> Scout
+    Scout --> Filter["Deterministic filters<br/>reachability · recency · overlap · margin caps"]
+    Filter --> Analyst["Evidence Analyst<br/>ground quotes in fetched text"]
+    Analyst --> Strategist["Deal Strategist<br/>draft capped offers + partner kits"]
+    Strategist --> Critic["Red-Team Critic<br/>margin rules · anti-slop review"]
+    Critic -- "revise · max 2 rounds" --> Strategist
+    Critic -- "complete or flagged" --> Gate["Durable founder checkpoint<br/>LangGraph interrupt · approve / reject / override"]
+    Critic -- "no proposals" --> Finalize["Finalize scan + approved decisions<br/>save receipts when applicable"]
+    Gate --> Finalize
+    Finalize --> Drafts["Founder-reviewed drafts + exports<br/>no outreach is sent"]
+
+    UI -->|"record observed results"| API
+    API --> Outcomes["Outcome learning<br/>nullable actuals · conservative tie-break"]
+    Outcomes -->|"after ≥5 resolved outcomes"| Filter
+
+    API <--> DB["SQLite<br/>graph checkpoints · runs · evidence · decisions<br/>outcomes · caches · usage · override log"]
+    Filter <--> DB
+    Analyst <--> DB
+    Gate <--> DB
+    Finalize <--> DB
 ```
 
 ---

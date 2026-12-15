@@ -15,15 +15,27 @@ app_port: 7860
 
 ## Product Screenshots
 
-The first screen starts empty by design. The calculator image shows a hypothetical quote scenario entered by hand; it is not a scan result or observed partner data.
+ReachBridge starts without a profile, scan, quote, or outcome. These captures show a populated Amazon.in example session to illustrate the interface; those results are not preloaded into a new workspace. Partner reach stays unknown until it is verified.
 
-![ReachBridge first-run overview, with startup setup and model connection actions](docs/screenshots/reachbridge-overview.png)
+![ReachBridge overview with source-backed partner opportunities and three offers awaiting founder review](docs/screenshots/reachbridge-overview-session.png)
 
-*First-run Overview — add your company details and model provider before starting a live search.*
+*Overview — source-backed opportunities and a clear handoff to founder review.*
 
-![ReachBridge offer calculator with example-only quote assumptions and margin analysis](docs/screenshots/reachbridge-offer-calculator.png)
+![ReachBridge discovery graph connecting Amazon.in to competitors and public channels](docs/screenshots/reachbridge-discovery-graph.png)
 
-*Offer calculator — an example-only scenario showing break-even assumptions and margin limits.*
+*Find channels — graph view distinguishes competitor overlap, adjacent channels, and dropped results.*
+
+![ReachBridge verified channel list with recency, evidence, and review tiers](docs/screenshots/reachbridge-discovery-list.png)
+
+*Find channels — list view makes source evidence and review status easy to scan.*
+
+![ReachBridge review offers workspace showing case for, risks, gaps, and linked public-source evidence](docs/screenshots/reachbridge-review-offers.png)
+
+*Review offers — the founder checks fit, risks, unknowns, and source evidence before choosing a verdict.*
+
+![ReachBridge outcomes workspace with outcome calibration and the HTTP evidence ledger](docs/screenshots/reachbridge-outcomes-ledger.png)
+
+*Outcomes — calibration remains empty until partner experiments are recorded; the evidence ledger keeps quotes tied to fetch records.*
 
 ### Three-Minute Judge Walkthrough
 

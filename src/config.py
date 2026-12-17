@@ -121,13 +121,13 @@ PROVIDER_SPECS: Dict[str, ProviderSpec] = {
     "groq": ProviderSpec(
         name="groq",
         default_models={
-            "scout": os.getenv("REACHBRIDGE_SCOUT_MODEL", "llama-3.1-8b-instant"),
-            "analyst": os.getenv("REACHBRIDGE_ANALYST_MODEL", "llama-3.3-70b-versatile"),
-            "strategist": os.getenv("REACHBRIDGE_STRATEGIST_MODEL", "llama-3.3-70b-versatile"),
-            "critic": os.getenv("REACHBRIDGE_CRITIC_MODEL", "llama-3.3-70b-versatile"),
+            "scout": os.getenv("REACHBRIDGE_SCOUT_MODEL", "openai/gpt-oss-20b"),
+            "analyst": os.getenv("REACHBRIDGE_ANALYST_MODEL", "openai/gpt-oss-120b"),
+            "strategist": os.getenv("REACHBRIDGE_STRATEGIST_MODEL", "openai/gpt-oss-120b"),
+            "critic": os.getenv("REACHBRIDGE_CRITIC_MODEL", "openai/gpt-oss-120b"),
         },
-        free_tier_note="Groq Developer Free Tier (~30 RPM, daily token limits; no credit card required)",
-        fallback_models=["llama-3.1-8b-instant", "llama-3.3-70b-versatile"],
+        free_tier_note="Groq Free plan; model and organization limits vary (check the live limits page)",
+        fallback_models=["openai/gpt-oss-20b", "openai/gpt-oss-120b"],
     ),
     "gemini": ProviderSpec(
         name="gemini",
@@ -148,7 +148,7 @@ PROVIDER_SPECS: Dict[str, ProviderSpec] = {
             "strategist": os.getenv("REACHBRIDGE_OPENROUTER_MODEL", "meta-llama/llama-3.3-70b-instruct:free"),
             "critic": os.getenv("REACHBRIDGE_OPENROUTER_CRITIC_MODEL", "meta-llama/llama-3.3-70b-instruct:free"),
         },
-        free_tier_note="OpenRouter Free `:free` Models (zero-cost tier with daily request limits)",
+        free_tier_note="OpenRouter free model (`:free`); currently 20 RPM and 50 RPD without purchased credits",
         fallback_models=["meta-llama/llama-3.3-70b-instruct:free"],
     ),
     "huggingface": ProviderSpec(
@@ -159,7 +159,7 @@ PROVIDER_SPECS: Dict[str, ProviderSpec] = {
             "strategist": os.getenv("REACHBRIDGE_HF_MODEL", "Qwen/Qwen2.5-72B-Instruct"),
             "critic": os.getenv("REACHBRIDGE_HF_MODEL", "Qwen/Qwen2.5-72B-Instruct"),
         },
-        free_tier_note="Hugging Face Free Inference API (rate-limited free account)",
+        free_tier_note="Hugging Face Inference Providers Free account has no included monthly credits; not a verified free runtime route",
         fallback_models=["meta-llama/Llama-3.1-8B-Instruct", "Qwen/Qwen2.5-72B-Instruct"],
     ),
     "ollama": ProviderSpec(

@@ -240,7 +240,8 @@ def export_ai_disclosure_markdown(usage_summary: Dict[str, Any]) -> str:
     lines = [
         "# AI Disclosure Statement (Auto-Generated from ReachBridge Telemetry)",
         "",
-        f"- **Runtime AI Spend:** ${usage_summary.get('estimated_cost_usd', 0.0):.2f} (100% Free-Tier / Open-Weight)",
+        f"- **Runtime AI Cost Estimate:** ${usage_summary.get('estimated_cost_usd', 0.0):.2f} (app estimate; not verified against provider billing)",
+        "- **Free-access check:** The app cannot inspect the billing plan attached to an API key. For a compliant run, the team must use only a currently free model/API tier or a local open-weight model; do not use paid credits or paid inference routes.",
         f"- **Total LLM Calls:** {usage_summary.get('total_calls', 0)} "
         f"({usage_summary.get('live_calls', 0)} live, {usage_summary.get('cache_hits', 0)} cached)",
         f"- **Total Tokens Used (Live):** {usage_summary.get('total_tokens', 0)} "

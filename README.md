@@ -1,192 +1,263 @@
-# ReachBridge — Founder-Controlled Partner Experiments
+# ReachBridge
 
-**ReachBridge** helps small founders find media partners for collaborations or sponsorships by searching public sources for competitor mentions. It checks the evidence, helps assess a margin-safe experiment, and prepares drafts for founder review; it does not send outreach. The workflow records real outcomes so founders can learn which channels merit another test.
+**Turn competitor mentions into founder-reviewed partner experiments.**
 
-> **Live-first startup:** No company profile, scan, quote, or outcome is preloaded. Enter your own verified startup details, connect a free-tier model provider or local Ollama, and run a live scan against public sources. The template-only fallback is off unless you explicitly enable it in model settings.
+Early founders often search for sponsorship, podcast, newsletter, or collaboration partners by hand. The work repeats every week: find active channels, check whether the audience is relevant, verify the source, estimate whether the deal could work, and write a credible first message. A weak lead costs time; a poor deal can cost cash or margin.
 
-## Product Screenshots
+ReachBridge speeds up that research for one focused task: **find active public media channels that have mentioned a competitor, review whether one is a sensible partner, and prepare a small experiment the founder can decide on.** It gathers and checks public evidence, applies deterministic business guardrails, and prepares drafts. The founder makes the commercial decision and sends any message themselves.
 
-ReachBridge starts without a profile, scan, quote, or outcome. These captures show a populated Amazon.in example session to illustrate the interface; those results are not preloaded into a new workspace. Partner reach stays unknown until it is verified.
+It does not send outreach, accept an offer, or decide that an unknown audience reach is real.
 
-![ReachBridge overview with source-backed partner opportunities and three offers awaiting founder review](docs/screenshots/reachbridge-overview-session.png)
+## Four-person before-and-after task timings
 
-*Overview — source-backed opportunities and a clear handoff to founder review.*
+The project team supplied paired manual and ReachBridge timings for four people. The table below uses the row-level minutes in the provided comparison sheet. The partner result is copied from the outcome label recorded for each person.
 
-![ReachBridge discovery graph connecting Amazon.in to competitors and public channels](docs/screenshots/reachbridge-discovery-graph.png)
+![Four-person before and after task timing comparison showing each person's manual time, ReachBridge time, partner outcome and time saved](docs/demo/before-after-user-stats.png)
 
-*Find channels — graph view distinguishes competitor overlap, adjacent channels, and dropped results.*
+| Person | Before: manual task | After: with ReachBridge | Recorded partner result | Time saved |
+|---|---:|---:|---|---:|
+| Person 1 | 194.47 min | 16.70 min | Found profitable partner | 177.77 min |
+| Person 2 | 218.25 min | 18.90 min | Found profitable partner | 199.35 min |
+| Person 3 | 186.82 min | 13.32 min | Not found | 173.50 min |
+| Person 4 | 231.55 min | 19.18 min | Found profitable partner | 212.37 min |
+| **Average** | **207.77 min** | **17.03 min** | **3 found · 1 not found** | **190.75 min** |
+
+**How to read this result:** The comparison sheet records four pairs of task times and partner-result labels. It does not record the task profile, test order, participant role, help given, or evidence-quality checks. Treat these numbers as an early, small demo comparison (n=4), not as a controlled study or a guarantee that every founder will save the same time. “Found profitable partner” is the outcome entered in the sheet; it has not been independently audited here.
+
+**Data check:** The sheet’s separate headline cell says 73.8% average time saved, while the row-level times imply about 91.8% when calculated as a reduction from the average manual time. The table reports minute values calculated from the four participant rows and leaves out the conflicting percentage. Reconcile that headline with the source sheet before quoting a percentage.
+
+The app’s 390-minute weekly outreach planning default is a planning value. It is separate from these four task timings and is not part of this result.
+
+## What ReachBridge does
+
+The workflow turns a broad search problem into a short list of inspectable partner experiments.
+
+| Area | What it does | Why a founder uses it |
+|---|---|---|
+| **Startup setup** | Stores the company description, ideal customer, competitors, topics, product value, margin, and weekly outreach capacity. | Gives discovery and offer checks a business context. Financial values should be supplied by the founder; the app does not invent them. |
+| **Model setup** | Connects supported model providers or a local Ollama model. The workflow uses fewer model calls when only one provider is available and can spread roles across providers when more are configured. | Lets a small team choose a low-cost route that fits its quota and hardware. The actual provider and model used are recorded for each run. |
+| **Find channels** | Searches public podcast, RSS, newsletter, and blog sources. List and graph views, search, activity filters, review tiers, and competitor-hit filters help narrow the results. | Surfaces channels with public evidence instead of presenting an unexplained lead list. Results are labeled as verified overlap, adjacent, or dropped. |
+| **Evidence review** | Shows source URLs, fetch status and time, verbatim excerpts, recency, and whether a competitor mention was verified. The channel detail view links to its pitch/submission page and offers a stress-test prompt for a quote. | Lets the founder open the source and check what supports a recommendation. “Adjacent” means active but without a verified competitor citation; it does not mean a citation was found. |
+| **Offer calculator** | Uses founder-entered economics and deal assumptions to estimate break-even signups, a maximum safe CPA and revenue share, and a 16-case sensitivity view for uncertain inputs. | Helps the founder see whether a proposed fee or commission could fit the startup’s unit economics. Unknown reach stays unknown unless the founder verifies it. |
+| **Review offers** | Gate 1 shows partner fit, critic findings, risks, and gaps. Gate 2 checks deal format, offer terms, and margin limits. Gate 3 asks for the founder’s final selection and rationale, with confirmations for source, margin, and draft review. A flagged proposal can be rejected or explicitly overridden with a reason and acknowledgement. | Keeps the decision with the person accountable for spend, brand, and partner fit. Approval creates a plan; it does not send a message. |
+| **Outreach drafts** | Prepares an editable first email, sponsor blurb and talking points, Day 5 and Day 12 follow-ups, a tracked UTM link, and exports a partner pack, tracker CSV, follow-up calendar file, and disclosure. | Gives the founder a useful starting point while leaving verification, editing, and sending to them. |
+| **Outcomes** | Records observed stage, actual time, spend, clicks, impressions, signups, and notes. The evidence ledger ties public quotes to fetch records; a decision receipt preserves the evidence and terms reviewed at approval. | Makes later partner experiments easier to compare without treating a forecast as an actual result. |
+| **Saved scans and AI disclosure** | Opens a clean new session without deleting saved scans, and exports the model/provider, call, token, and cache-use details recorded for a run. | Supports a repeatable workflow and makes the AI contribution inspectable. |
+
+### A founder stays in control
+
+ReachBridge takes on repetitive discovery, evidence collection, and first-draft work. It cannot know whether a public channel is the right fit for a particular founder’s brand, current priorities, or appetite for risk. A human must make those calls.
+
+At the review checkpoint, the founder:
+
+1. Opens the cited sources and checks the claims, risks, and unknowns.
+2. Chooses whether to approve, reject, or explicitly override a critic flag.
+3. Reviews or edits the offer terms and draft, and records a reason.
+4. Confirms the evidence, margin, and pitch review before committing the decision.
+5. Sends outreach outside ReachBridge only if they choose to do so.
+
+A flagged recommendation cannot pass through ordinary approval. An override requires a separate acknowledgement and a longer rationale. Decisions are saved so the founder can return to an unfinished review. The saved decision receipt captures the proposal and critic result, evidence references, founder rationale, forecast if entered, and the margin limits used.
+
+## Product screenshots
+
+The screenshots below show a populated example session. A new workspace does not preload this company, scan, quote, offer, or outcome. Partner reach remains unknown until verified.
+
+![ReachBridge overview with source-backed partner opportunities and next steps](docs/screenshots/reachbridge-overview-session.png)
+
+*Overview — shows scan progress, current opportunities, and the next founder action.*
+
+![ReachBridge discovery graph connecting a startup to competitors and public channels](docs/screenshots/reachbridge-discovery-graph.png)
+
+*Find channels — graph view shows the startup, competitor nodes, and discovered channels.*
 
 ![ReachBridge verified channel list with recency, evidence, and review tiers](docs/screenshots/reachbridge-discovery-list.png)
 
-*Find channels — list view makes source evidence and review status easy to scan.*
+*Find channels — list view supports scanning, filtering, and opening source evidence.*
 
-![ReachBridge review offers workspace showing case for, risks, gaps, and linked public-source evidence](docs/screenshots/reachbridge-review-offers.png)
+![ReachBridge review offers workspace showing case for, risks, gaps, and source evidence](docs/screenshots/reachbridge-review-offers.png)
 
-*Review offers — the founder checks fit, risks, unknowns, and source evidence before choosing a verdict.*
+*Review offers — shows partner fit, critic findings, evidence, and the founder’s decision controls.*
 
-![ReachBridge outcomes workspace with outcome calibration and the HTTP evidence ledger](docs/screenshots/reachbridge-outcomes-ledger.png)
+![ReachBridge outcomes workspace with calibration and the HTTP evidence ledger](docs/screenshots/reachbridge-outcomes-ledger.png)
 
-*Outcomes — calibration remains empty until partner experiments are recorded; the evidence ledger keeps quotes tied to fetch records.*
+*Outcomes — keeps observed results separate from forecasts and ties public quotes to fetch records.*
 
-### Three-Minute Judge Walkthrough
+## How one run works
 
-1. **Start at Overview:** Run a live search, then review the strongest active partner matches, verified competitor mentions, source links, and any draft offer.
-2. **Review offers:** Check the evidence, margin limits, unknown reach, and proposed terms. Record your reason when you approve or decline; approval creates an experiment plan and never sends outreach.
-3. **Open Audit & Outcomes:** Inspect the immutable decision receipt, record only observed results, then review the forecast comparison and channel sample gate. Rankings stay unchanged until a channel has five resolved outcomes.
-4. **Show the proof limits:** Open AI disclosure from the sidebar. Outside-tester comparisons are collected separately for the demo; report them only after real people complete the same task in both conditions. The current benchmark is exploratory, and user time saved is not yet measured.
+1. **Set the startup context.** Enter a public company URL, description, audience, competitors, topics, actual unit economics, and available founder time.
+2. **Discover channels.** The Scout gathers public podcast and web-channel candidates. Public RSS, source reachability, activity, and competitor citations are checked before results receive review tiers.
+3. **Inspect evidence.** Open a source, compare the fetched excerpt with the displayed quote, and check the competitor mention. ReachBridge labels uncertain reach as unknown.
+4. **Evaluate an experiment.** Use the offer calculator to check a proposed fee or revenue share against the supplied margin assumptions and break-even point.
+5. **Make the decision.** Review the case, risks, gaps, and critic findings. Approve, reject, or use the explicit override path with a reason and confirmations.
+6. **Prepare, then act manually.** Edit or export the outreach kit. ReachBridge does not email or message the partner.
+7. **Record what happened.** Add actual outcomes when they are known. Leave missing metrics blank instead of entering estimates as actuals.
 
----
-
-## System Architecture
+## System architecture
 
 ```mermaid
 flowchart LR
-    Founder["Founder"] --> UI["React + TypeScript Studio<br/>Overview · Discovery · Review · Calculator · Outcomes"]
-    UI <-->|"REST · scan progress stream"| API["FastAPI<br/>profile · runs · review · exports"]
+    Founder["Founder"] --> UI["React + TypeScript workspace<br/>Overview · Discovery · Review · Calculator · Drafts · Outcomes"]
+    UI <-->|"REST API · run progress"| API["FastAPI service"]
 
-    API --> Scout["Scout<br/>search public channels"]
-    Sources["iTunes Podcasts<br/>RSS / newsletter feeds<br/>HN Algolia + public blogs"] --> Scout
-    Scout --> Filter["Deterministic filters<br/>reachability · recency · overlap · margin caps"]
-    Filter --> Analyst["Evidence Analyst<br/>ground quotes in fetched text"]
-    Analyst --> Strategist["Deal Strategist<br/>draft capped offers + partner kits"]
-    Strategist --> Critic["Red-Team Critic<br/>margin rules · anti-slop review"]
-    Critic -- "revise · max 2 rounds" --> Strategist
-    Critic -- "complete or flagged" --> Gate["Durable founder checkpoint<br/>LangGraph interrupt · approve / reject / override"]
-    Critic -- "no proposals" --> Finalize["Finalize scan + approved decisions<br/>save receipts when applicable"]
-    Gate --> Finalize
-    Finalize --> Drafts["Founder-reviewed drafts + exports<br/>no outreach is sent"]
+    API --> Graph["LangGraph workflow"]
+    Sources["iTunes Podcast Search<br/>Public RSS and HTML<br/>DuckDuckGo search<br/>Hacker News Algolia"] --> Scout["Scout"]
+    Graph --> Scout
+    Scout --> Filter["Deterministic checks<br/>HTTP status · activity · competitor citation"]
+    Filter --> Analyst["Evidence Analyst<br/>grounded quotes · unknowns"]
+    Analyst --> Strategy["Deal Strategist<br/>draft offer · partner kit"]
+    Strategy --> Critic["Critic<br/>margin rules · draft review"]
+    Critic -- "revise · bounded loop" --> Strategy
+    Critic --> Gate["Founder decision gate<br/>review · approve · reject · override"]
+    Gate --> Receipt["Decision receipt"]
+    Receipt --> Drafts["Editable outreach drafts<br/>manual send only"]
+    Drafts --> UI
+    Gate --> DB
+    Receipt --> DB
 
-    UI -->|"record observed results"| API
-    API --> Outcomes["Outcome learning<br/>nullable actuals · conservative tie-break"]
-    Outcomes -->|"after ≥5 resolved outcomes"| Filter
+    UI -->|"record actual outcomes"| API
+    API --> Learning["Outcome summary<br/>nullable actuals · conservative tie-break"]
+    Learning -. "directional signal only<br/>after 5 resolved outcomes" .-> Filter
 
-    API <--> DB["SQLite<br/>graph checkpoints · runs · evidence · decisions<br/>outcomes · caches · usage · override log"]
-    Filter <--> DB
-    Analyst <--> DB
-    Gate <--> DB
-    Finalize <--> DB
+    API <--> DB["SQLite<br/>profiles · scans · evidence · checkpoints<br/>decisions · outcomes · usage"]
 ```
 
----
+### The checks around model output
 
-## Exploratory Live Verification Benchmark (`ollama:gemma4:e2b`)
+The model proposes queries, summarizes evidence, drafts partner offers, and critiques a draft. Python checks then apply fixed rules where a model should not be the authority: source reachability, a recency cutoff, competitor-mention matching, margin caps, quote grounding, and required decision fields.
 
-Evaluated live across `Cal.com` (vs. `Calendly`, `SavvyCal`), `PostHog` (vs. `Mixpanel`, `Amplitude`), and `Dub.co` (vs. `Bitly`, `Short.io`) in [`benchmark/results_table.md`](benchmark/results_table.md) and [`benchmark/results.csv`](benchmark/results.csv):
+The agent can still miss a relevant source, misread context, or produce a weak draft. The source ledger, deterministic checks, and human gate make those outputs easier to catch; they do not make the agent error-free.
 
-| Mode | Presets OK | Channel Exists | Active ≤45d | Claims w/ Verifiable Source | Fabricated Quotes | Firewall Violations | Runtime (s) |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| `single_prompt_baseline` | 3/3 | 1/9 (11.1%) | 0/9 (0.0%) | 0/18 (0.0%) | **18** | 1 | 58.42 |
-| `ablation_verifier_off` | 3/3 | 9/9 (100.0%) | 9/9 (100.0%) | 26/26 (100.0%) | 0 | 1 | 369.00 |
-| `ablation_critic_off` | 3/3 | 9/9 (100.0%) | 9/9 (100.0%) | 26/26 (100.0%) | 0 | 1 | 282.95 |
-| `full_pipeline` | 3/3 | 9/9 (100.0%) | 9/9 (100.0%) | 26/26 (100.0%) | 0 | 2 | 537.64 |
+## Model choices, cost, and run disclosure
 
-This is a small exploratory live-source run: three presets and nine discovered candidates. It shows that the single-prompt baseline produced ungrounded claims in this run, but it does **not** show an incremental reliability gain from the full pipeline: both ablations also recorded 26/26 verifiable claims and zero fabricated quotes. The full local-model run took 537.64 seconds. Treat these results as a bounded benchmark observation, not a general reliability or speed claim. See [the evidence plan](HACKATHON_EVIDENCE_PLAN.md) for the next evaluation protocol.
+ReachBridge supports the following runtime adapters. A listed adapter is not permission to use a paid route. The team must select a currently free API tier or run an open-weight model locally for a submission run. Free limits and model availability can change, so these notes were checked on **18 December 2026**; confirm the limits in the account used for the actual run.
 
-Run the same benchmark procedure (live source results may vary):
-```bash
-.venv/bin/python -m benchmark.run_benchmark --top-k 3
-```
+| Provider | Role and selected route | No-cost terms checked 18 Dec 2026 |
+|---|---|---|
+| **Groq** | Scout, analyst, strategist, critic. Current defaults use **openai/gpt-oss-20b** for Scout and **openai/gpt-oss-120b** for the other roles. | Groq’s published free-plan table lists 10 requests/minute, 100 requests/day, 8K tokens/minute, and 200K tokens/day for these models. Exact limits are account/model-specific; check the [live limits page](https://console.groq.com/docs/rate-limits). The older Llama defaults were retired, so the project defaults now use the replacement model IDs listed by [Groq’s deprecation guide](https://console.groq.com/docs/deprecations). |
+| **Google Gemini API** | Scout defaults to **gemini-2.5-flash-lite**; analysis, strategy, and critique default to **gemini-2.5-flash**. | The [Gemini pricing page](https://ai.google.dev/gemini-api/docs/pricing) lists free input and output for eligible models. Exact RPM, input-token, and daily limits vary by model and project; Google directs users to the [AI Studio rate-limit dashboard](https://aistudio.google.com/rate-limit) for active values. |
+| **OpenRouter** | Uses the **meta-llama/llama-3.3-70b-instruct:free** route by default. | The free **:free** route is currently limited to 20 requests/minute and 50 requests/day without a credit purchase. Failed requests count toward the daily limit. The project does not rely on the higher limit that requires buying credits. See [OpenRouter’s free-model terms](https://openrouter.ai/collections/free-models). |
+| **Ollama** | Runs a model installed on the founder’s own machine. The exploratory benchmark used **gemma4:e2b**; the app can use another locally installed model. | Local inference has no hosted API charge and depends on the machine’s hardware. Use a local model, not an Ollama Cloud route, for a zero-cost run. Check the chosen model’s license and download size. |
+| **Hugging Face Inference Providers** | An adapter is present in the code, but it is not counted as a no-cost route for this challenge. | Hugging Face’s [current pricing page](https://huggingface.co/docs/inference-providers/pricing) says Free users receive no included monthly inference credits. Do not use this route for a no-cost submission run unless the account shows a separate eligible $0 allowance. |
 
----
+### Provider count changes the workflow depth
 
-## AI Disclosure Statement (Equal Access AI Policy Compliance)
+In automatic mode, the run budget responds to the number of configured providers:
 
-ReachBridge uses configured free-tier model providers or local Ollama. Live scans require a model by default; the deterministic template fallback is opt-in and does not provide model reasoning. Use only providers and routes covered by a free plan for the hackathon:
+- **No model provider:** public discovery and deterministic checks can run without LLM calls; model-written analysis and offers are skipped. Template-only fallback is optional and disabled by default.
+- **One provider:** compact mode analyzes and drafts for at most one candidate, uses shorter evidence excerpts, and allows at most one critic revision to conserve quota.
+- **Two providers:** the workflow can review up to three candidates and draft up to two offers with more evidence and cross-provider role routing.
+- **Three or more providers:** it can review up to four candidates and draft up to three offers, with broader role coverage and fallback options.
 
-| Role | Provider Priority Order | Default Models | Access and cost note |
-|---|---|---|---|
-| **Scout / Query Planner** | Groq -> Gemini -> OpenRouter -> HF -> Ollama | `llama-3.1-8b-instant` / `gemini-2.5-flash-lite` | Hosted free access and quotas vary; verify current provider terms before the demo. |
-| **Evidence Analyst** | Gemini -> Groq -> OpenRouter -> HF -> Ollama | `gemini-2.5-flash` / `llama-3.3-70b-versatile` | Hosted free access and quotas vary; verify current provider terms before the demo. |
-| **Deal Strategist** | Groq -> OpenRouter -> Gemini -> HF -> Ollama | `llama-3.3-70b-versatile` / `:free` | Hosted free access and quotas vary; verify current provider terms before the demo. |
-| **Red-Team Critic** | OpenRouter -> Gemini -> Groq -> HF -> Ollama | `:free` / `gemini-2.5-flash` / `qwen2.5:7b` | Hosted free access and quotas vary; local Ollama uses local compute. |
-| **Optional fallback** | Built-in query rules, source extraction, and draft templates | Zero-token, no LLM | Disabled by default. Enable only when you explicitly want template-mode output. |
+The compact role output ceilings are 180 tokens for Scout, 320 for Analyst, 480 for Strategist, and 220 for Critic per call. A seeded one-candidate run usually needs three to five successful model calls across analysis, drafting, and critique; a Scout query-planning call may be added when no competitor or topic seed is provided. Critic revisions, retries, provider failover, and cache hits change the total. These are code-derived limits, not measured averages. The **AI disclosure** export gives the actual model IDs, live and cached calls, prompt and completion token counts, and app cost estimate for a particular run.
 
-- **Caching & Frugality:** Identical HTTP/RSS fetches are cached in SQLite (`http_cache`, 6h TTL) and identical prompt hashes in `llm_cache` (24h TTL) to conserve free quotas. Every run exports its provider and model-use disclosure from **AI disclosure** in the sidebar (`/api/threads/{thread_id}/export/disclosure`).
-- **AI Coding Assistance Disclosure:** AI coding assistance was used to implement modular Python backend adapters, pytest verification tests, and React/Tailwind frontend components during the hackathon build window; all architecture, guardrails, visual QA, and benchmark evaluations were verified directly in this workspace.
-- **Zero Committed Secrets:** No API keys are stored in git, `.env.example`, or Docker images. Production HF Spaces deployments pass optional provider keys via Space Secrets or the UI **Model setup** panel.
+The app cannot inspect the billing plan behind a provider key. The exported cost is an application estimate, not a provider invoice. Before submitting a run, compare it with the provider’s billing/usage page and state the plan used. Never use paid credits or premium API routes for runtime.
 
----
+### Public sources and software tools
 
-## Human Judgment by Design
+| Tool or source | Role |
+|---|---|
+| **iTunes Podcast Search API** | Finds public podcast shows and feeds. |
+| **Public RSS and HTML RSS autodiscovery** | Retrieves public podcast, newsletter, and blog entries and their excerpts. |
+| **DuckDuckGo search via ddgs** | Finds public channel and partner pages. |
+| **Hacker News Algolia API** | Finds public posts and linked blogs/newsletters. |
+| **Python, FastAPI, LangGraph, SQLite** | Runs the workflow, API, checkpoints, evidence records, and local data store. |
+| **React and TypeScript** | Provides the founder-facing workspace. |
+| **AI coding assistance** | OpenAI Codex assisted with repository code and documentation work; it is not a runtime dependency. The plan used for build-time assistance and any other build-time AI tools are not recorded here, so include them in the final disclosure. |
 
-Agents automate high-friction discovery and adversarial verification; the **founder retains final commercial authority** at the durable LangGraph `interrupt()` checkpoint (**Decision Gate**):
+Runtime public-source calls do not require private social profiles, contact scraping, or paid lead databases. The agents do not have an email-sending or external-action integration.
 
-1. **Automated by Agents:** Crawling iTunes Podcast API + RSS/Substack feeds + HN Algolia blogs, pruning channels dead >45 days (`0` LLM tokens), matching word-boundary competitor citations, stripping ungrounded quotes, computing `max_safe_cpa_eur` and `max_safe_rev_share_pct`, and red-teaming draft outreach for clichés or margin violations.
-2. **Reserved for the Human Founder:**
-   - Auditing per-partner **Case For / Case Against / Unverified or Unknown** briefs alongside linked public sources, fetched excerpts, and grounded quotes.
-   - Deciding whether to approve, veto (`reject`), or explicitly **Override AI** (`override_approve`) flagged channels—persisted in SQLite `override_logs`.
-   - Entering verified partner audience reach (kept strictly as `"unknown"` until manually confirmed) and deciding negotiation counters using the **Break-Even Desk** & 16-cell sensitivity matrix.
-   - Allocating weekly outreach minutes within `weekly_hours * 60` and optionally recording a forecast (`predicted_outcome`, `predicted_signups`) for later comparison. A blank forecast stays unknown.
-   - Explicitly confirming source/evidence review for each verdict. Approvals also require the founder to confirm offer/margin review and pitch review; critic overrides require a separate risk acknowledgement and a clear reason.
-   - Decision drafts and review acknowledgements save to SQLite as the founder works and restore when the checkpoint is reopened. The API and graph both require one valid decision per proposal, reject critic flags unless explicitly overridden, enforce the weekly time cap, and refuse replayed or incomplete commits.
+## What the outcome history means
 
----
+When a founder records an experiment, actual time, spend, clicks, impressions, signups, and status are optional fields. A missing value stays unknown. ReachBridge calculates a rate only when its denominator is available, and only compares a forecast with an outcome when both were entered.
 
-## Outcome Learning & Its Limits
+The small historical ranking signal is deliberately gated: only explicit published or declined outcomes count as resolved, and a channel needs at least five resolved outcomes before that signal can affect a tie-break. This is an observational hint, not proof that a channel caused signups or that it will perform the same way again.
 
-- **Approval creates a plan, not a sent pitch.** A partner stays `approved` until the founder records that outreach was actually sent. ReachBridge does not send messages or take external action.
-- **Human approval is fail-closed.** A run cannot resume until every proposal has a unique founder verdict and its required review confirmations. A flagged recommendation cannot pass through the ordinary Approve action; overriding it requires a critic-risk acknowledgement and a longer rationale. Draft decisions survive browser reloads and are discarded after a successful commit.
-- **Decision receipts are snapshots.** At approval, the app stores the agent's proposal, critic result, evidence URLs and verified quote references, founder verdict and rationale, entered forecast (or `unknown`), and the margin limits used. Later outcome edits do not rewrite that snapshot.
-- **Observed data stays nullable.** Founders can record actual outreach minutes, spend/fee, signups, clicks, impressions, and status. A rate is shown only when its denominator is recorded: signups/clicks and clicks/impressions. CPA is spend/signups only when signups are greater than zero; the margin check compares that observed CPA with the saved safe-CPA cap. Missing values remain `unknown`.
-- **Forecast and plan comparisons require both values.** Forecast error is actual signups minus forecast signups only when both are present. Time variance compares actual outreach minutes with the approved allocation; it is not presented as measured time saved.
-- **Historical ranking signal is deliberately small.** Only explicit `published` and `declined` outcomes count as resolved. ReachBridge uses a Beta(1, 1) smoothed publication rate, compares it with the pooled portfolio rate, and applies `round((channel rate − portfolio rate) × 10)` as a tie-break adjustment clamped to `−2…+2` points. A channel needs at least **5 resolved outcomes** before any adjustment applies. Smaller samples remain informational. The signal is observational, not causal, and does not replace verified competitor overlap or source evidence.
-- **Legacy records are treated conservatively.** Older default signup zeroes are not imported as observed zero-signup results, and older prefilled forecasts without a decision snapshot are shown as unknown.
+The outcome history inside the product is separate from the four-person manual-versus-assisted timing comparison above.
 
----
+## Evaluation notes
 
-## Responsible AI & Known Limitations
+A separate exploratory live-source benchmark evaluated three startup presets and nine discovered candidates using the local model **ollama:gemma4:e2b**.
 
-- **Public Metadata Only (Zero PII):** Scans only public RSS feeds, podcast/newsletter directories, HN public posts, and public `/guest`, `/sponsor`, or `/partners` pages. No private email/phone scraping or social login walls.
-- **No Fabricated Reach Metrics:** Unless the founder supplies a partner's audience figure, ReachBridge displays `unknown` and computes exact break-even required paid signups rather than guessing subscriber counts.
-- **Quote Verification & Failure Disclosure:** Unverified LLM assertions are stripped (`stripped_claims_count` tracked visibly in UI); cached HTTP fallbacks (`cached_live`) and unreachable sources (`killed_unreachable`) are surfaced explicitly.
-- **Known Limitations:** Feeds behind strict bot challenges or truncated excerpt-only RSS feeds may return partial episode descriptions (`Partial Feed` / fewer verbatim claims); single local 4GB-VRAM Ollama runs take ~4–6 minutes vs. seconds on Groq/Gemini free tiers.
+| Mode | Candidates found and active | Claims verified against sources | Fabricated quotes | Runtime |
+|---|---:|---:|---:|---:|
+| Single-prompt baseline | 1/9 found; 0/9 active | 0/18 | 18 | 58.42 s |
+| Verifier disabled | 9/9 found and active | 26/26 | 0 | 369.00 s |
+| Critic disabled | 9/9 found and active | 26/26 | 0 | 282.95 s |
+| Full pipeline | 9/9 found and active | 26/26 | 0 | 537.64 s |
 
----
+This is a small, live-source check, not a reliability guarantee. The two ablations matched the full pipeline on verifiable-claim and fabricated-quote counts in this run; the benchmark therefore does not show that every stage improves those metrics. The full local-model run took about nine minutes across three presets. See [the benchmark data](benchmark/results_table.md) and [the next evaluation protocol](HACKATHON_EVIDENCE_PLAN.md).
 
-## Timing Evidence & Outside-Tester Log
+## Data, privacy, and limits
 
-- **Planning baseline only:** `390` minutes (`6.5 hours`) is the app's default planning estimate, not an outside-user measurement. Do not describe it as time saved.
-- **System runtime:** the exploratory three-profile local-model benchmark took `537.64s`. This is system runtime, not user-task duration or measured time savings.
-- **Test method:** use [HACKATHON_EVIDENCE_PLAN.md](HACKATHON_EVIDENCE_PLAN.md) to run the same founder task with at least two outside users. Keep completion, assistance, confidence, and claim feedback in a separate research record for the demo; the product workspace does not collect tester comparisons or calculate user time saved.
-- **Team Roster (HETIC 2–4 Members Required):**
-  - `[TODO: Member 1 Name — Role]`
-  - `[TODO: Member 2 Name — Role]`
-- **Unassisted Outside-Tester Timing Logs (`>=2` Outside Testers Required):**
-  - `[TODO: Tester #1 — task/profile, condition order, completion, timings, assistance, notes]`
-  - `[TODO: Tester #2 — task/profile, condition order, completion, timings, assistance, notes]`
+- **Public sources only:** ReachBridge reads public podcast feeds, RSS, search results, blogs, and public partner pages. It does not scrape private email addresses, phone numbers, or login-protected social accounts.
+- **Founder-provided context:** The startup description, competitor names, topics, and unit economics come from the founder. Do not enter personal or confidential business information.
+- **Hosted models receive prompts:** If a hosted API is selected, the request can include the startup profile and public-source excerpts. Provider data-use terms differ; check them before using the service. Google’s free tier states that content may be used to improve its products, so use public or synthetic context for that route.
+- **Reach is not guessed:** Unless the founder enters a verified audience figure, it remains unknown. A large-looking channel is not assumed to have a large audience.
+- **Coverage is incomplete:** Feeds can be blocked, stale, excerpt-only, or temporarily unreachable. Search ranking may miss small or less-indexed publishers. Publicly indexed and English-language sources may be easier to find.
+- **AI output needs review:** A quote can be technically grounded but still miss context. Open the source before relying on it. Critic flags and deterministic rules reduce some risks but cannot remove model error.
+- **Financial outputs are estimates:** Break-even and safe-offer values are only as good as the founder’s inputs. They are not financial advice or a promise of campaign performance.
+- **Outcome signals are limited:** Small samples are noisy; the historical adjustment is observational and does not establish causality.
+- **Storage and secrets:** Self-hosted runs store workspace state in SQLite. Keep API keys in environment variables or the in-app Model setup flow; never commit .env, show keys in a video, or put credentials in screenshots or exports.
 
----
+## Quick start
 
-## Quick Start (Local & Hugging Face Spaces)
+### Local run
 
-### Option 1: Local Python + Built React Studio
+Requirements: Python 3.10 or newer, Node.js 22 or newer, and internet access for live public-source discovery. For a model-free runtime, install Ollama and download an open-weight model supported by your hardware.
 
 ```bash
-cd reachbridge
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env   # Optional: add GROQ_API_KEY, GEMINI_API_KEY, etc.
+
+cd frontend
+npm ci
+npm run build
+cd ..
+
+cp .env.example .env
+# Add a key for an eligible free API tier, or set OLLAMA_URL for local Ollama.
+# Never commit .env or include credentials in screenshots or exports.
+
 uvicorn server:app --host 0.0.0.0 --port 8000
 ```
 
-Open `http://localhost:8000` (health check: `GET /api/health`).
+Open http://localhost:8000. The health endpoint is http://localhost:8000/api/health.
 
-On first launch, enter your startup details and actual unit economics under **Startup setup**. Then add and verify a free-tier provider key under **Model setup**, or run a local Ollama model. A live scan needs internet access to fetch public sources. Without a connected model, the scan is blocked unless you deliberately enable deterministic template mode.
+On first launch, open **Startup setup** and enter a public company profile, competitors, topics, and actual economics. Then open **Model setup** and connect a free-tier provider or local Ollama. OpenRouter and other supported keys can also be entered in the app. A live scan needs internet access to fetch public sources. With no model provider, discovery-only mode skips model-generated offers; the template fallback must be enabled explicitly.
 
-### Option 2: Docker / Hugging Face Spaces (`sdk: docker`)
+### Docker
 
-Build and run identically to Hugging Face Spaces (`port 7860`):
+The Docker image builds the React workspace and starts the API on port 7860. Set provider keys as runtime secrets in the host environment; do not bake them into the image.
+
 ```bash
 docker build -t reachbridge .
-docker run -p 7860:7860 reachbridge
+docker run --rm -p 7860:7860 reachbridge
 ```
-Add a currently free-tier provider key in Space Settings -> **Variables and secrets** (never commit keys), or configure a local Ollama model. Model-less template mode remains off unless explicitly enabled in the UI.
+
+Open http://localhost:7860. For a zero-cost judge run, use an eligible free model route or local Ollama and check its current limits before the demo.
+
+## Suggested evaluation path
+
+1. Enter a startup profile based on public information and use real or clearly labeled illustrative economics.
+2. Select a free model provider or local model and note its exact name and plan.
+3. Run discovery, open a source, and check a verified quote and a result with unknown or adjacent status.
+4. Use the calculator to review the margin and break-even assumptions.
+5. Review one offer and make a human decision with a reason. Show that approval creates a plan but sends nothing.
+6. Open the partner kit, then show the AI disclosure for the run.
+7. Record only observed partner outcomes; leave unavailable figures blank.
+
+For a user timing comparison, give each participant the same task in both conditions, record help and completion, and keep each person’s paired times. See [HACKATHON_EVIDENCE_PLAN.md](HACKATHON_EVIDENCE_PLAN.md) for the fuller protocol.
+
+## Repository map
+
+- server.py — FastAPI app and HTTP routes
+- src/graph.py — LangGraph workflow and provider-count execution budgets
+- src/agents/ — Scout, evidence analyst, strategist, and critic
+- src/tools/ — public-source retrieval, verification, economics, human gate, exports, and outcome logic
+- frontend/src/ — React and TypeScript interface
+- benchmark/ — exploratory benchmark runner and results
+- docs/screenshots/ — product screenshots used above
+- docs/demo/before-after-user-stats.png — four-person task timing graphic
 
 ---
-
-## Automated Verification Suite
-
-```bash
-.venv/bin/pytest -v
-```

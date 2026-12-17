@@ -9,4 +9,12 @@ frontend/node_modules/
 *.db-wal
 *.db-shm
 exports/
+frontend/dist/
+.impeccable/
+frontend/.impeccable/
+.review/
+.taste-skill/
+User-stats-before-after.xlsx
+IMPLEMENTATION_PLAN.md
+docs/superpowers/plans/
 

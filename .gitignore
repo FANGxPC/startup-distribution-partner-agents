@@ -9,4 +9,13 @@ __pycache__/
 .pytest_cache/
 .DS_Store
 exports/
+frontend/dist/
+.impeccable/
+frontend/.impeccable/
+.review/
+.taste-skill/
+User-stats-before-after.xlsx
+IMPLEMENTATION_PLAN.md
+docs/superpowers/plans/
+docs/demo/before-after-sample.png
 
